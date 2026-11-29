@@ -429,6 +429,7 @@ function renderColorPick(){
 const AMO = () => settings.theme===1;
 const progress = load('od-progress', {stars:{}});
 if(!progress.unlocks) progress.unlocks={};
+if(!progress.beaten) progress.beaten={};
 const MAPS=[
   ['random','Classic',5],['core','Core world',5],['rings','Orbiting star',5],['center','Surrounded',5],
   ...Object.entries(SHAPE_MAPS).map(([k,v])=>['shape:'+k,v.name,v.max]),
@@ -1612,18 +1613,20 @@ function hideOv(){ $('ov').hidden=true; stopPreviews(); }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{ audioInit(); sfx.click(); show(b.dataset.go); }));
 function fillMapSel(){
   const sel=$('mapSel'); if(sel.options.length) return;
-  sel.innerHTML='<optgroup label="Layouts">'+MAPS.slice(0,4).map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('')+'</optgroup>'
-    +'<optgroup label="Constellations">'+MAPS.slice(4).map(m=>`<option value="${m[0]}">${esc(m[1])} · up to ${m[2]} players</option>`).join('')+'</optgroup>'
+  sel.innerHTML='<optgroup label="Layouts">'+MAPS.slice(0,4).map(m=>`<option value="${m[0]}" data-label="${esc(m[1])}">${esc(m[1])}</option>`).join('')+'</optgroup>'
+    +'<optgroup label="Constellations">'+MAPS.slice(4).map(m=>`<option value="${m[0]}" data-label="${esc(m[1])} · up to ${m[2]} players">${esc(m[1])} · up to ${m[2]} players</option>`).join('')+'</optgroup>'
     +'<optgroup label="Other"><option value="shapes">Random constellation</option></optgroup>';
   sel.addEventListener('change',()=>{ skirm.lay=sel.value; const mx=skirm.lay==='shapes'?5:mapMax(skirm.lay); if(skirm.rivals>mx-1) skirm.rivals=mx-1; save(DESK?'od-skirm-d':'od-skirm-m',skirm); syncSegs(); });
 }
 function syncSegs(){
   fillMapSel();
   if(!MAPS.some(m=>m[0]===skirm.lay) && skirm.lay!=='shapes') skirm.lay='random';
+  for(const o of $('mapSel').options) if(o.dataset.label) o.textContent=(progress.beaten[o.value]?'✓ ':'')+o.dataset.label;
   $('mapSel').value=skirm.lay;
   const mx=skirm.lay==='shapes'?5:mapMax(skirm.lay);
   document.querySelectorAll('[data-opt="rivals"] button').forEach(b=>{ b.disabled=+b.dataset.v>mx-1; });
-  $('mapNote').textContent = mx<5 ? `This map has room for ${mx} empires, so up to ${mx-1} rival${mx-1>1?'s':''}.` : '';
+  const nb=MAPS.filter(m=>progress.beaten[m[0]]).length;
+  $('mapNote').textContent = (progress.beaten[skirm.lay]?'✓ Beaten. ':'') + (mx<5 ? `Room for ${mx} empires, so up to ${mx-1} rival${mx-1>1?'s':''}. ` : '') + `${nb} of ${MAPS.length} maps beaten.`;
 
   document.querySelectorAll('[data-opt]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(skirm[s.dataset.opt])===b.dataset.v)));
   document.querySelectorAll('[data-set]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(settings[s.dataset.set])===b.dataset.v)));
@@ -1735,6 +1738,7 @@ function end(win, why){
   let st=0;
   const rw=$('endReward'); rw.hidden=true;
   rw.classList.remove('soft');
+  if(win && G.level==null){ progress.beaten[G.shape?'shape:'+G.shape:G.lay]=true; save('od-progress',progress); }
   if(win){
     const before=progress.wins||0; progress.wins=before+1; save('od-progress',progress);
     const fresh=SKINS.filter(k=>k.need>0 && before<k.need && progress.wins>=k.need);

@@ -1106,7 +1106,7 @@ function draw(){
 }
 const mini=$('mini'), mctx=mini.getContext('2d');
 function drawMini(){
-  if(!DESK || state==='menu' || !G) { mini.hidden=true; return; }
+  if(!DESK || state==='menu' || !G || cam.z<1.05) { mini.hidden=true; return; }
   mini.hidden=false; mini.style.bottom=(($('bar').offsetHeight||60)+6)+'px';
   const W=220, H=Math.round(Math.min(160,Math.max(90,W*world.h/world.w)));
   if(mini.height!==H*2){ mini.width=W*2; mini.height=H*2; mini.style.width=W+'px'; mini.style.height=H+'px'; }

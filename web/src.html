@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#04060d">
+<meta name="theme-color" content="#010309">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Orbital Dominion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,7 @@
    PICTURE: the battlefield itself, full screen
    COLOUR/TYPE: deep space black-blue, faction neon accents; Orbitron + Exo 2
    LAYOUT: canvas full bleed, thin HUD strip top, command bar bottom */
-:root{color-scheme:dark;--bg:#04060d;--ink:#e6eefc;--dim:#8a97b3;--panel:rgba(10,16,32,.8);--line:rgba(120,160,255,.22);--you:#4fc3ff;--gold:#ffd54a}
+:root{color-scheme:dark;--bg:#010309;--ink:#e6eefc;--dim:#8a97b3;--panel:rgba(10,16,32,.8);--line:rgba(120,160,255,.22);--you:#4fc3ff;--gold:#ffd54a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Exo 2",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -57,7 +57,7 @@ kbd{font:600 10px "Exo 2",sans-serif;border:1px solid var(--line);border-radius:
 #tip[hidden]{display:none}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);font:600 13px "Exo 2";background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:6}
 #toast.show{opacity:1}
-.ov{position:fixed;inset:0;display:flex;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(ellipse at 50% 30%,rgba(30,50,110,.6),rgba(2,3,8,.93));z-index:5;overflow:auto;touch-action:pan-y}
+.ov{position:fixed;inset:0;display:flex;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(ellipse at 50% 30%,rgba(10,20,52,.7),rgba(1,2,6,.96));z-index:5;overflow:auto;touch-action:pan-y}
 .ov[hidden]{display:none}
 .card{width:min(500px,100%);margin:auto}
 .card[hidden]{display:none}
@@ -192,7 +192,7 @@ td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums
     <div class="row"><span>Rivals</span><div class="seg" data-opt="rivals"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
     <div class="row"><span>Difficulty</span><div class="seg" data-opt="diff"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></div></div>
     <div class="row"><span>Galaxy size</span><div class="seg" data-opt="size"><button data-v="0">Small</button><button data-v="1">Medium</button><button data-v="2">Large</button></div></div>
-    <div class="row"><span>Layout</span><div class="seg" data-opt="lay"><button data-v="random">Classic</button><button data-v="core">Core</button><button data-v="rings">Orbiting</button></div></div>
+    <div class="row"><span>Layout</span><div class="seg" data-opt="lay"><button data-v="random">Classic</button><button data-v="core">Core</button><button data-v="rings">Orbiting</button><button data-v="shapes">Shapes</button></div></div>
     <div class="row"><span>Fog of war</span><div class="seg" data-opt="fog"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <div class="row"><span>Supply lines</span><div class="seg" data-opt="sup"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <button class="big" id="skirmStart">Launch</button>
@@ -268,7 +268,7 @@ const PERS = {
   opportunist:{name:'Opportunist', reserve:3, margin:1.2,  upg:.4,  enemyBias:1.1, weakBias:2.4, patience:30,  mix:[['fighter',.45],['bomber',.3],['scout',.25]]},
 };
 const SIZES = DESK ? [720,900,1120] : [540,660,800];
-const GAP = DESK ? 74 : 58, START_D = DESK ? [130,190] : [110,165];
+const GAP = DESK ? 104 : 84, START_D = DESK ? [160,220] : [135,190];
 const SHIP_CAP = DESK ? 320 : 260, ORBIT_GAP = 7, SUP_R = 280;
 const UP_COST = [0, 20, 40];
 const E_MAX = 6, E_RATE = 1/10;
@@ -290,7 +290,37 @@ const LEVELS = [
   {n:'Clockwork', b:'A turning system. Own 12 planets at the same time.', riv:['aggressor','turtle'], diff:2, size:1, lay:'rings', goal:{type:'planets',n:12}, par:420},
   {n:'Gauntlet', b:'Three hard rivals hidden in the fog.', riv:['aggressor','opportunist','turtle'], diff:2, size:2, fog:1, goal:{type:'conquer'}, par:900},
   {n:'Dominion', b:'Everything at once: four rivals, fog of war, supply lines. Take the galaxy.', riv:['aggressor','opportunist','turtle','aggressor'], diff:2, size:2, fog:1, sup:1, goal:{type:'conquer'}, par:1200},
+  {n:'The Ring', b:'Constellations begin. Sixteen worlds in a perfect circle around a Core. Go left, go right, or go through the middle.', riv:['opportunist'], diff:1, size:1, shape:'ring', goal:{type:'conquer'}, par:360},
+  {n:'Crossroads', b:'Four arms meet at one Core. Whoever holds the centre can strike anywhere.', riv:['aggressor','turtle','opportunist'], diff:1, size:1, shape:'cross', goal:{type:'conquer'}, par:600},
+  {n:'Spiral Arms', b:'Two arms wind out from a Forge at the heart of the galaxy.', riv:['turtle'], diff:1, size:1, shape:'spiral', goal:{type:'conquer'}, par:420},
+  {n:'The Lattice', b:'A perfect grid, an empire in every corner.', riv:['aggressor','opportunist','turtle'], diff:1, size:1, shape:'grid', goal:{type:'conquer'}, par:600},
+  {n:'Hourglass', b:'Two halves joined by a single Bastion. Hold the neck.', riv:['aggressor'], diff:2, size:1, shape:'hourglass', goal:{type:'conquer'}, par:420},
+  {n:'Twin Galaxies', b:'Two spiral clusters with only thin bridges between them, hidden in the fog.', riv:['opportunist'], diff:1, size:1, fog:1, shape:'twin', goal:{type:'conquer'}, par:480},
+  {n:'Honeycomb', b:'Three empires around rings of worlds, a Core in the middle.', riv:['turtle','aggressor'], diff:2, size:1, shape:'hex', goal:{type:'conquer'}, par:600},
+  {n:'The Chain', b:'One long zig-zag line with supply lines on. Every step forward counts.', riv:['aggressor'], diff:1, size:1, sup:1, shape:'chain', goal:{type:'conquer'}, par:480},
+  {n:'Trinity', b:'A triangle with an empire in every corner. Take the Core and hold it.', riv:['opportunist','aggressor'], diff:2, size:1, shape:'triangle', goal:{type:'core',hold:30}, par:420},
+  {n:'Archipelago', b:'Four island clusters in the dark, a Core between them.', riv:['aggressor','turtle','opportunist'], diff:1, size:2, fog:1, shape:'islands', goal:{type:'conquer'}, par:720},
+  {n:'Diamond', b:'A fortified rival on the far point of the diamond.', riv:['turtle'], diff:2, size:1, eLvl:2, shape:'diamond', goal:{type:'conquer'}, par:540},
+  {n:'Pentagram', b:'The final constellation: five empires on the points of a star.', riv:['aggressor','opportunist','turtle','aggressor'], diff:2, size:2, shape:'star', goal:{type:'conquer'}, par:900},
 ];
+
+// Shaped maps (Cosmos-style constellations). Coordinates are in [-1,1], long axis = x.
+// Each returns {pts:[[x,y,r,type?]], homes:[point index per player, in order]}.
+const ring=(n,rx,ry,ph=0)=>Array.from({length:n},(_,i)=>{const a=ph+i*2*Math.PI/n;return [Math.cos(a)*rx,Math.sin(a)*ry];});
+const SHAPE_MAPS = {
+  ring:{name:'Ring', max:4, round:1, f:()=>{ const p=ring(12,1,1,Math.PI).map(([x,y],i)=>[x,y,i%3===0?34:24]); p.push([0,0,42,'core']); return {pts:p,homes:[0,6,3,9]}; }},
+  cross:{name:'Cross', max:4, round:1, f:()=>{ const p=[[0,0,42,'core']]; for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]) for(const t of [.47,.73,.98]) p.push([dx*t,dy*t,t>.9?34:t>.5?24:20]); return {pts:p,homes:[3,6,9,12]}; }},
+  spiral:{name:'Spiral', max:2, round:1, f:()=>{ const p=[[0,0,38,'forge']]; for(const arm of [0,Math.PI]) for(let t=0;t<7;t++){ const a=arm+t*.6, r=.38+.103*t; p.push([Math.cos(a)*r,Math.sin(a)*r,t===6?34:18+t*1.5]); } return {pts:p,homes:[7,14]}; }},
+  grid:{name:'Lattice', max:4, f:()=>{ const p=[]; for(let j=0;j<3;j++) for(let i=0;i<5;i++) p.push([-1+i*.5,-1+j*1,(i+j)%2?20:26,i===2&&j===1?'forge':undefined]); return {pts:p,homes:[0,14,4,10]}; }},
+  hourglass:{name:'Hourglass', max:2, f:()=>{ const p=[]; for(const sx of [-1,1]){ p.push([sx*.98,0,34]); for(const [x,y] of [[.72,-.62],[.72,.62],[.6,0],[.38,-.3],[.38,.3]]) p.push([sx*x,y,22]); } p.push([0,0,30,'bastion']); return {pts:p,homes:[0,6]}; }},
+  twin:{name:'Twin galaxies', max:2, f:()=>{ const p=[]; for(const sx of [-1,1]){ const c=sx*.58; p.push([c+sx*.38,0,34]); p.push([c,0,30,'forge']); for(const [x,y] of ring(5,.3,.62,sx>0?Math.PI:0).slice(1)) p.push([c+x,y,20]); } p.push([0,-.55,18]); p.push([0,.55,18]); return {pts:p,homes:[0,6]}; }},
+  hex:{name:'Honeycomb', max:3, round:1, f:()=>{ const p=[[0,0,40,'core']]; ring(6,.42,.5,Math.PI/6).forEach(([x,y])=>p.push([x,y,22])); ring(12,.95,.95,0).forEach(([x,y],i)=>p.push([x,y,i%4===0?34:20])); return {pts:p,homes:[7,11,15]}; }},
+  chain:{name:'Chain', max:2, f:()=>{ const p=[]; for(let i=0;i<11;i++) p.push([-1+i*.2,(i%2?.45:-.45)*(i===0||i===10?0:1),i===0||i===10?34:i===5?30:20,i===5?'forge':undefined]); return {pts:p,homes:[0,10]}; }},
+  triangle:{name:'Trinity', max:3, round:1, f:()=>{ const c=ring(3,1,1,-Math.PI/2), p=[]; c.forEach(([x,y])=>p.push([x,y,34])); for(let k=0;k<3;k++){ const [ax,ay]=c[k],[bx,by]=c[(k+1)%3]; for(const t of [.3,.5,.7]) p.push([ax+(bx-ax)*t,ay+(by-ay)*t,t===.5?24:19]); } p.push([0,.1,36,'core']); return {pts:p,homes:[0,1,2]}; }},
+  islands:{name:'Archipelago', max:4, f:()=>{ const p=[]; for(const [cx,cy] of [[-.75,-.65],[.75,.65],[.75,-.65],[-.75,.65]]){ p.push([cx,cy,34]); p.push([cx*.62,cy,19]); p.push([cx,cy*.35,19]); } p.push([0,0,36,'core']); p.push([-.32,0,20]); p.push([.32,0,20]); return {pts:p,homes:[0,3,6,9]}; }},
+  diamond:{name:'Diamond', max:2, f:()=>{ const p=[[-1,0,34],[1,0,34]]; for(const s of [.45,.8]) for(const [x,y] of [[-s,0],[s,0],[0,-s],[0,s]]) if(!(s===.8&&y===0)) p.push([x,y,s<.5?22:24]); p.push([-.4,-.5,18]); p.push([.4,.5,18]); p.push([.4,-.5,18]); p.push([-.4,.5,18]); p.push([0,0,34,'forge']); return {pts:p,homes:[0,1]}; }},
+  star:{name:'Pentagram', max:5, round:1, f:()=>{ const o=ring(5,1,1,-Math.PI/2), i=ring(5,.45,.45,-Math.PI/2+Math.PI/5), p=[]; o.forEach(([x,y])=>p.push([x,y,34])); i.forEach(([x,y])=>p.push([x,y,24])); p.push([0,0,40,'core']); return {pts:p,homes:[0,1,2,3,4]}; }},
+};
 
 // =============== STATE ===============
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -548,7 +578,7 @@ function makeShipSprites(){
 }
 function makeBackground(){
   bgCanvas=document.createElement('canvas'); bgCanvas.width=VW*DPR; bgCanvas.height=VH*DPR;
-  const g=bgCanvas.getContext('2d'); g.fillStyle=AMO()?'#000':'#03050b'; g.fillRect(0,0,bgCanvas.width,bgCanvas.height);
+  const g=bgCanvas.getContext('2d'); g.fillStyle=AMO()?'#000':'#010309'; g.fillRect(0,0,bgCanvas.width,bgCanvas.height);
   let s0=777; const R=()=>(s0=(s0*16807)%2147483647)/2147483647;
   if(AMO()){
     const n=Math.floor(VW*VH/6000);
@@ -556,8 +586,8 @@ function makeBackground(){
     fogCanvas=document.createElement('canvas'); fogCanvas.width=Math.ceil(VW/4); fogCanvas.height=Math.ceil(VH/4); fctx=fogCanvas.getContext('2d');
     return;
   }
-  const neb=[[60,40,140],[20,90,140],[120,30,90],[30,60,120]];
-  for(let i=0;i<5;i++){ const x=R()*bgCanvas.width,y=R()*bgCanvas.height,r=(.3+R()*.5)*Math.max(bgCanvas.width,bgCanvas.height),c=neb[i%4],gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,`rgba(${c},.28)`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(0,0,bgCanvas.width,bgCanvas.height); }
+  const neb=[[12,22,70],[6,30,66],[18,16,58],[8,24,52]];
+  for(let i=0;i<5;i++){ const x=R()*bgCanvas.width,y=R()*bgCanvas.height,r=(.3+R()*.5)*Math.max(bgCanvas.width,bgCanvas.height),c=neb[i%4],gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,`rgba(${c},.22)`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(0,0,bgCanvas.width,bgCanvas.height); }
   const n=Math.floor(VW*VH/900);
   for(let i=0;i<n;i++){ const x=R()*bgCanvas.width,y=R()*bgCanvas.height,b=R(),r=(b>.97?1.6:b>.85?1:.6)*DPR; g.fillStyle=`rgba(${200+R()*55|0},${210+R()*45|0},255,${.25+b*.7})`; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
   fogCanvas=document.createElement('canvas'); fogCanvas.width=Math.ceil(VW/4); fogCanvas.height=Math.ceil(VH/4); fctx=fogCanvas.getContext('2d');
@@ -600,17 +630,34 @@ function buildMap(){
   cam={x:world.w/2,y:world.h/2,z:1}; fitWorld();
   const n=G.rivals.length+1, cx=world.w/2, cy=world.h/2, homes=[];
   const ok=(x,y,r)=>x>r+24 && y>r+30 && x<world.w-r-24 && y<world.h-r-44 && planets.every(p=>Math.hypot(p.x-x,p.y-y)>p.r+r+GAP) && (!star || Math.hypot(x-star.x,y-star.y)>150);
-  if(G.lay==='rings'){
+  if(G.shape){
+    const SM=SHAPE_MAPS[G.shape], sh=SM.f(), port=!SM.round && world.h>world.w;
+    let hx=(port?world.h:world.w)/2-(port?84:70), hy=(port?world.w:world.h)/2-(port?60:84);
+    if(SM.round){ hx=hy=Math.min(world.w/2-62, world.h/2-84); }
+    const pts=sh.pts.map(([x,y,r,t])=>{ const X=x*hx, Y=y*hy; return {x:cx+(port?Y:X), y:cy+(port?X:Y), r, t}; });
+    for(const a of pts){ let d=1e9; for(const b of pts) if(a!==b) d=Math.min(d,Math.hypot(a.x-b.x,a.y-b.y)); a.r=Math.max(13,Math.min(a.r,d/2-GAP*.3)); }
+    pts.forEach((q,i)=>{
+      const hi=sh.homes.indexOf(i), isHome=hi>=0 && hi<n;
+      const p=makePlanet(q.x,q.y,isHome?Math.max(q.r,24):q.r,isHome?hi+1:0,isHome?'normal':(q.t||'normal'));
+      if(!isHome){ p.cost=Math.round(p.r*.45+rr(1,5))+(p.type==='core'?16:0); }
+      if(p.type==='core'){ p.kind='earth'; if(!core) core=p; }
+      if(isHome) homes.push(p);
+      planets.push(p);
+    });
+    // cheap starters: the two neutral planets closest to each home
+    for(const h of homes) planets.filter(p=>!p.owner&&p.type!=='core').sort((a,b)=>dist(a,h)-dist(b,h)).slice(0,2).forEach(p=>{ p.cost=Math.min(p.cost,Math.round(rr(5,8))); });
+    homes.sort((a,b)=>a.owner-b.owner);
+  } else if(G.lay==='rings'){
     star={x:cx,y:cy,r:40};
     const Rmax=Math.min(world.w,world.h)/2-48, lanes=[];
-    for(let R=Rmax; R>=125; R-=(DESK?105:95)) lanes.push(R);
+    for(let R=Rmax; R>=125; R-=(DESK?125:112)) lanes.push(R);
     const wOut=2*Math.PI/320;
     lanes.forEach((R,li)=>{
       const w=wOut*Math.pow(Rmax/R,1.5)*(li%2?-1:1), slot=2*32+GAP*.9;
       let k=Math.max(3,Math.floor(2*Math.PI*R/slot)); const a0=rnd()*7;
       if(li===0){
         const per=Math.max(2,Math.floor(k/n)); k=per*n;
-        const pattern=[]; for(let i=1;i<per;i++) pattern.push(rnd()<.2&&i>1&&i<per-1?null:{r:i===1||i===per-1?rr(16,21):rr(15,Math.min(30,Math.PI*R/k-GAP/2)),t:i===1||i===per-1?'normal':typeRoll(),c:i===1||i===per-1?Math.round(rr(5,9)):0});
+        const pattern=[]; for(let i=1;i<per;i++) pattern.push(rnd()<.45&&i>1&&i<per-1?null:{r:i===1||i===per-1?rr(16,21):rr(15,Math.min(30,Math.PI*R/k-GAP/2)),t:i===1||i===per-1?'normal':typeRoll(),c:i===1||i===per-1?Math.round(rr(5,9)):0});
         for(let h=0;h<n;h++) for(let i=0;i<per;i++){
           const a=a0+(h*per+i)*2*Math.PI/k; let p;
           if(i===0){ p=makePlanet(0,0,34,h+1); homes.push(p); } else { const q=pattern[i-1]; if(!q) continue; p=makePlanet(0,0,q.r,0,q.t); p.cost=q.c; }
@@ -618,7 +665,7 @@ function buildMap(){
           p.lane={R,a,w}; planets.push(p);
         }
       } else for(let i=0;i<k;i++){
-        if(rnd()<.2) continue;
+        if(rnd()<.45) continue;
         const p=makePlanet(0,0,rr(15,Math.min(30,Math.PI*R/k-GAP/2)),0,typeRoll()); p.cost=Math.round(p.r*.45+rr(1,6)); p.lane={R,a:a0+i*2*Math.PI/k,w}; planets.push(p);
       }
     });
@@ -636,7 +683,7 @@ function buildMap(){
       const a=rnd()*7, d=rr(START_D[0],START_D[1]), r=rr(16,22), x=h.x+Math.cos(a)*d, y=h.y+Math.sin(a)*d;
       if(ok(x,y,r)){ const p=makePlanet(x,y,r,0); p.cost=Math.round(rr(5,9)); planets.push(p); placed++; }
     }
-    const target=Math.round(world.w*world.h/(DESK?34000:30000))+4;
+    const target=Math.round((world.w*world.h/(DESK?34000:30000)+4)*2/3);
     for(let k=0;k<4000&&planets.length<target;k++){
       const r=rnd()<.15?rr(36,44):rr(15,32), x=rr(0,world.w), y=rr(0,world.h);
       if(ok(x,y,r)) planets.push(makePlanet(x,y,r,0,typeRoll()));
@@ -945,7 +992,7 @@ function goalLong(g){
 // =============== RENDER ===============
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);
-  if(bgCanvas) ctx.drawImage(bgCanvas,0,0); else { ctx.fillStyle=AMO()?'#000':'#03050b'; ctx.fillRect(0,0,cv.width,cv.height); }
+  if(bgCanvas) ctx.drawImage(bgCanvas,0,0); else { ctx.fillStyle=AMO()?'#000':'#010309'; ctx.fillRect(0,0,cv.width,cv.height); }
   if(state==='menu' || !G) return;
   const sx=shake?(Math.random()-.5)*shake:0, sy=shake?(Math.random()-.5)*shake:0;
   const S=scale*DPR, X=(offX+sx)*DPR, Y=(offY+sy)*DPR, inv=1/scale;
@@ -1014,7 +1061,7 @@ function draw(){
   // fog
   if(G.fog && fctx){
     fctx.globalCompositeOperation='source-over'; fctx.clearRect(0,0,fogCanvas.width,fogCanvas.height);
-    fctx.fillStyle=AMO()?'rgba(0,0,0,.88)':'rgba(3,5,12,.78)'; fctx.fillRect(0,0,fogCanvas.width,fogCanvas.height);
+    fctx.fillStyle=AMO()?'rgba(0,0,0,.88)':'rgba(1,3,9,.82)'; fctx.fillRect(0,0,fogCanvas.width,fogCanvas.height);
     fctx.globalCompositeOperation='destination-out'; fctx.fillStyle='#000';
     const q=scale/4, ox=(offX+sx)/4, oy=(offY+sy)/4;
     fctx.beginPath();
@@ -1269,7 +1316,7 @@ function renderCamp(){
 let briefLevel=0;
 function openBrief(i){
   briefLevel=i; const L=LEVELS[i];
-  const mods=[L.fog&&'Fog of war', L.sup&&'Supply lines', L.lay==='rings'&&'Orbiting planets', L.lay==='core'&&'Core world', L.lay==='center'&&'Surrounded', L.eLvl&&'Fortified rivals'].filter(Boolean);
+  const mods=[L.fog&&'Fog of war', L.sup&&'Supply lines', L.lay==='rings'&&'Orbiting planets', L.lay==='core'&&'Core world', L.lay==='center'&&'Surrounded', L.eLvl&&'Fortified rivals', L.shape&&('Constellation: '+SHAPE_MAPS[L.shape].name)].filter(Boolean);
   $('briefBody').innerHTML=`<p class="sub" style="margin:0">Mission ${i+1}</p><h2>${esc(L.n)}</h2><p>${esc(L.b)}</p>
     <div class="goalbox"><b>Objective:</b> ${esc(goalLong(L.goal))}<br><span style="color:var(--dim)">Par time ${fmt(L.par)} · ${['Easy','Normal','Hard'][L.diff]}</span></div>
     <div>${L.riv.map((r,k)=>`<span class="chip" style="border-color:${FACTIONS[k+2].color}">${FACTIONS[k+2].name} · ${PERS[r].name}</span>`).join('')}</div>
@@ -1304,8 +1351,12 @@ function startGame(cfg){
   aiState=[null,null]; G.rivals.forEach((r,i)=>{ aiState[i+2]={pers:r,t:2+i*.5}; });
   hideOv(); hud(); buildMap(); computeVis(); hud();
 }
-function levelCfg(i){ const L=LEVELS[i]; return {level:i, rivals:L.riv.slice(), diff:L.diff, size:L.size, fog:!!L.fog, sup:!!L.sup, lay:L.lay||'random', goal:L.goal, par:L.par, eLvl:L.eLvl||0, seed:i*7919+13}; }
-function skirmCfg(){ const ks=Object.keys(PERS); return {level:null, rivals:Array.from({length:skirm.rivals},()=>ks[Math.floor(Math.random()*ks.length)]), diff:skirm.diff, size:skirm.size, fog:!!skirm.fog, sup:!!skirm.sup, lay:skirm.lay, goal:{type:'conquer'}, par:null, eLvl:0, seed:null}; }
+function levelCfg(i){ const L=LEVELS[i]; return {level:i, rivals:L.riv.slice(), diff:L.diff, size:L.size, fog:!!L.fog, sup:!!L.sup, lay:L.lay||'random', goal:L.goal, par:L.par, eLvl:L.eLvl||0, seed:i*7919+13, shape:L.shape||null}; }
+function skirmCfg(){
+  const ks=Object.keys(PERS); let shape=null;
+  if(skirm.lay==='shapes'){ const ok=Object.keys(SHAPE_MAPS).filter(k=>SHAPE_MAPS[k].max>=skirm.rivals+1); shape=ok[Math.floor(Math.random()*ok.length)]; }
+  return {level:null, rivals:Array.from({length:skirm.rivals},()=>ks[Math.floor(Math.random()*ks.length)]), diff:skirm.diff, size:skirm.size, fog:!!skirm.fog, sup:!!skirm.sup, lay:shape?'shape':skirm.lay, goal:{type:'conquer'}, par:null, eLvl:0, seed:null, shape};
+}
 $('briefStart').addEventListener('click',()=>startGame(levelCfg(briefLevel)));
 $('skirmStart').addEventListener('click',()=>startGame(skirmCfg()));
 $('againBtn').addEventListener('click',()=>startGame(lastG.level!=null?levelCfg(lastG.level):skirmCfg()));
@@ -1346,7 +1397,7 @@ function frame(now){
 }
 let rT; addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(()=>{ resize(); if(G && !customSkins.length) planets.forEach(p=>{ p.tex=null; }); },150); });
 window.__od={get planets(){return planets}, get ships(){return ships}, toScreen:p=>({x:offX+p.x*scale,y:offY+p.y*scale}), get energy(){return energy}, get state(){return state}, startLevel:i=>startGame(levelCfg(i))};
-function applyTheme(){ document.body.classList.toggle('amoled',AMO()); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=AMO()?'#000000':'#04060d'; if(VW) makeBackground(); }
+function applyTheme(){ document.body.classList.toggle('amoled',AMO()); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=AMO()?'#000000':'#010309'; if(VW) makeBackground(); }
 // Android back button (used by the app version)
 window.__odBack=()=>{
   if(state==='play'){ setPause(!paused); return true; }

@@ -1,0 +1,52 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy latest game into the app
+        run: |
+          cd web && python3 build.py && cd ..
+          cp web/index.html android/app/src/main/assets/index.html
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build signed APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk OrbitalDominion.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrbitalDominion-apk
+          path: OrbitalDominion.apk
+
+      - name: Publish as "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest OrbitalDominion.apk \
+            --title "Orbital Dominion (build ${{ github.run_number }})" \
+            --notes "Open this page on your Android phone, tap OrbitalDominion.apk to download, then open it to install. You may need to allow installs from your browser."

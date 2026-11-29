@@ -139,6 +139,9 @@ td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums
 .unl button{min-height:38px;margin-top:6px}
 .unl button.on{border-color:var(--gold2);color:var(--gold1);box-shadow:none}
 @media (max-width:420px){.unl{grid-template-columns:110px minmax(0,1fr)}.unl canvas{width:110px;height:66px}}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:64%}
+.sw{width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:50%;border:2px solid rgba(0,0,0,.6);backdrop-filter:none}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--gold2)}
 @media (prefers-reduced-motion:reduce){#power i{transition:none}}
 </style>
 </head>
@@ -255,6 +258,7 @@ td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums
     <h2>Settings</h2>
     <div class="row"><span>Sound effects</span><div class="seg" data-set="sfx"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <div class="row"><span>Music</span><div class="seg" data-set="music"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+    <div class="row"><span>Your colour</span><div id="colorPick" class="swatches" role="group" aria-label="Your colour"></div></div>
     <div class="row"><span>Theme</span><div class="seg" data-set="theme"><button data-v="0">Space</button><button data-v="1">AMOLED</button></div></div>
     <div class="row"><span>Screen shake</span><div class="seg" data-set="shake"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <div class="row file"><span>Planet images</span>
@@ -402,7 +406,26 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // =============== STORAGE ===============
 function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)||'null'); return v ? Object.assign(d, v) : d; }catch(_){ return d; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
-const settings = load('od-settings', {sfx:1, music:1, shake:reduceMotion?0:1, theme:0, skin:0});
+const settings = load('od-settings', {sfx:1, music:1, shake:reduceMotion?0:1, theme:0, skin:0, color:0});
+const COLORS=[['Azure','#4fc3ff'],['Crimson','#ff5a5f'],['Verdant','#5dff8a'],['Amber','#ffc145'],['Violet','#c77dff'],['Rose','#ff7ac8'],['Teal','#2ee6c9'],['Tangerine','#ff8c42'],['Pearl','#e8eef8']];
+const RIVAL_DEFAULTS=['Crimson','Verdant','Amber','Violet'];
+function applyColors(){
+  const ci=Math.min(COLORS.length-1,Math.max(0,settings.color||0)), mine=COLORS[ci];
+  FACTIONS[1].color=mine[1];
+  const used=new Set([mine[0]]);
+  for(let f=2;f<=5;f++){
+    let c=COLORS.find(x=>x[0]===RIVAL_DEFAULTS[f-2]);
+    if(used.has(c[0])) c=COLORS.find(x=>!used.has(x[0]) && !RIVAL_DEFAULTS.slice(f-1).includes(x[0]));
+    used.add(c[0]); FACTIONS[f].name=c[0]; FACTIONS[f].color=c[1];
+  }
+  document.documentElement.style.setProperty('--you',mine[1]);
+  if(typeof makeShipSprites==='function' && shipSprites.fighter) makeShipSprites();
+}
+function renderColorPick(){
+  const box=$('colorPick'); if(!box) return;
+  box.innerHTML=COLORS.map((c,i)=>`<button class="sw${(settings.color||0)===i?' on':''}" data-c="${i}" style="background:${c[1]}" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${(settings.color||0)===i}"></button>`).join('');
+  box.querySelectorAll('.sw').forEach(b=>b.addEventListener('click',()=>{ settings.color=+b.dataset.c; save('od-settings',settings); applyColors(); renderColorPick(); sfx.click(); toast(`Your fleet is now ${COLORS[settings.color][0]}`); }));
+}
 const AMO = () => settings.theme===1;
 const progress = load('od-progress', {stars:{}});
 if(!progress.unlocks) progress.unlocks={};
@@ -1582,7 +1605,7 @@ function show(name){
   $('ov').hidden=false;
   for(const [k,id] of Object.entries(SCREENS)) $(id).hidden = k!==name;
   if(name==='unlocks') renderUnlocks(); else stopPreviews();
-  if(name==='camp') renderCamp(); if(name==='stats') renderStats(); if(name==='settings') showSkins();
+  if(name==='camp') renderCamp(); if(name==='stats') renderStats(); if(name==='settings'){ showSkins(); renderColorPick(); }
   syncSegs(); $('ov').scrollTop=0;
 }
 function hideOv(){ $('ov').hidden=true; stopPreviews(); }
@@ -1756,7 +1779,7 @@ window.__odBack=()=>{
   if(cur && cur[0]!=='main'){ show(cur[0]==='brief'?'camp':'main'); return true; }
   return false;
 };
-applyTheme(); makeShipSprites(); resize(); show('main'); requestAnimationFrame(frame);
+applyTheme(); makeShipSprites(); applyColors(); resize(); show('main'); requestAnimationFrame(frame);
 }
 </script>
 </body>

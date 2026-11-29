@@ -43,6 +43,7 @@ button:disabled{opacity:.4;cursor:default}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
 .seg button{border:0;border-radius:0;background:transparent;min-width:36px;padding:0 6px}
 .seg button.on{background:rgba(79,195,255,.18);box-shadow:none}
+.row .seg button{flex:none;min-width:auto;padding:0 9px}
 kbd{font:600 10px "Exo 2",sans-serif;border:1px solid var(--line);border-radius:4px;padding:1px 4px;margin-left:6px;color:var(--dim)}
 .mob kbd,.mob .deskonly,.desk .mobonly{display:none!important}
 .desk #top{padding:8px 14px 6px}
@@ -74,6 +75,11 @@ summary{cursor:pointer;color:var(--ink);font-weight:600;padding:6px 0}
 details ul{padding-left:18px;margin:6px 0}
 details li{margin:4px 0}
 details b{color:var(--ink)}
+.sel{font:600 14px "Exo 2",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;max-width:62%}
+.sel option,.sel optgroup{background:#0a1020;color:#e6eefc}
+.sel:focus-visible{outline:2px solid var(--you);outline-offset:2px}
+#endReward{margin:4px 0 6px;padding:10px 12px;border:1px solid #39c8ff;border-radius:10px;background:rgba(57,200,255,.08);color:#bfeeff}
+#endReward[hidden]{display:none}
 .file input{display:none}
 .file label{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px dashed var(--line);border-radius:10px;cursor:pointer;color:var(--ink)}
 #skinsInfo{font-size:13px;color:var(--dim)}
@@ -195,7 +201,8 @@ td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums
     <div class="row"><span>Rivals</span><div class="seg" data-opt="rivals"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
     <div class="row"><span>Difficulty</span><div class="seg" data-opt="diff"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></div></div>
     <div class="row"><span>Galaxy size</span><div class="seg" data-opt="size"><button data-v="0">Small</button><button data-v="1">Medium</button><button data-v="2">Large</button></div></div>
-    <div class="row"><span>Layout</span><div class="seg" data-opt="lay"><button data-v="random">Classic</button><button data-v="core">Core</button><button data-v="rings">Orbiting</button><button data-v="shapes">Shapes</button></div></div>
+    <div class="row"><label for="mapSel">Map</label><select id="mapSel" class="sel"></select></div>
+    <p class="sub" id="mapNote" style="margin:-4px 0 6px;font-size:13px"></p>
     <div class="row"><span>Fog of war</span><div class="seg" data-opt="fog"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <div class="row"><span>Supply lines</span><div class="seg" data-opt="sup"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <button class="big" id="skirmStart">Launch</button>
@@ -214,6 +221,8 @@ td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums
     <h2>Settings</h2>
     <div class="row"><span>Sound effects</span><div class="seg" data-set="sfx"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <div class="row"><span>Music</span><div class="seg" data-set="music"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+    <div class="row"><span>Fleet skin</span><div class="seg" data-set="skin"><button data-v="0">Classic</button><button data-v="1" id="skinCyberBtn">Obsidian Circuit</button></div></div>
+    <p class="sub" id="skinNote" style="margin:-4px 0 6px;font-size:13px"></p>
     <div class="row"><span>Theme</span><div class="seg" data-set="theme"><button data-v="0">Space</button><button data-v="1">AMOLED</button></div></div>
     <div class="row"><span>Screen shake</span><div class="seg" data-set="shake"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <div class="row file"><span>Planet images</span>
@@ -228,6 +237,7 @@ td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums
     <h2 id="endTitle">Victory</h2>
     <div id="endStars" class="stars"></div>
     <p class="sub" id="endSub"></p>
+    <div id="endReward" hidden></div>
     <button class="big" id="nextBtn">Next mission</button>
     <button class="big" id="againBtn">Play again</button>
     <button class="big alt" id="endMenuBtn">Menu</button>
@@ -322,6 +332,10 @@ const SHAPE_MAPS = {
   triangle:{name:'Trinity', max:3, round:1, f:()=>{ const c=ring(3,1,1,-Math.PI/2), p=[]; c.forEach(([x,y])=>p.push([x,y,34])); for(let k=0;k<3;k++){ const [ax,ay]=c[k],[bx,by]=c[(k+1)%3]; for(const t of [.3,.5,.7]) p.push([ax+(bx-ax)*t,ay+(by-ay)*t,t===.5?24:19]); } p.push([0,.1,36,'core']); return {pts:p,homes:[0,1,2]}; }},
   islands:{name:'Archipelago', max:4, f:()=>{ const p=[]; for(const [cx,cy] of [[-.75,-.65],[.75,.65],[.75,-.65],[-.75,.65]]){ p.push([cx,cy,34]); p.push([cx*.62,cy,19]); p.push([cx,cy*.35,19]); } p.push([0,0,36,'core']); p.push([-.32,0,20]); p.push([.32,0,20]); return {pts:p,homes:[0,3,6,9]}; }},
   diamond:{name:'Diamond', max:2, f:()=>{ const p=[[-1,0,34],[1,0,34]]; for(const s of [.45,.8]) for(const [x,y] of [[-s,0],[s,0],[0,-s],[0,s]]) if(!(s===.8&&y===0)) p.push([x,y,s<.5?22:24]); p.push([-.4,-.5,18]); p.push([.4,.5,18]); p.push([.4,-.5,18]); p.push([-.4,.5,18]); p.push([0,0,34,'forge']); return {pts:p,homes:[0,1]}; }},
+  wheel:{name:'Wheel', max:4, round:1, f:()=>{ const p=[[0,0,40,'core']]; for(let k=0;k<4;k++){ const a=k*Math.PI/2; for(const t of [.4,.68]) p.push([Math.cos(a+.39)*t,Math.sin(a+.39)*t,t<.5?20:24]); } ring(8,1,1,0).forEach(([x,y],i)=>p.push([x,y,i%2?22:34])); return {pts:p,homes:[9,13,11,15]}; }},
+  infinity:{name:'Infinity', max:2, f:()=>{ const p=[]; for(let i=0;i<12;i++){ const t=i*Math.PI/6+Math.PI/12; p.push([Math.cos(t)*.92,Math.sin(2*t)*.62,i%3===1?24:20]); } p.push([1,0,34]); p.push([-1,0,34]); p.push([0,0,32,'forge']); return {pts:p,homes:[12,13]}; }},
+  arena:{name:'Arena', max:2, f:()=>{ const p=[[-1,0,34],[1,0,34]]; for(const sx of [-1,1]){ for(const y of [-.75,.75]) p.push([sx*.62,y,24]); p.push([sx*.62,0,20]); for(const y of [-.38,.38]) p.push([sx*.3,y,18]); } p.push([0,0,30,'forge']); p.push([0,-.8,24,'bastion']); p.push([0,.8,24,'bastion']); return {pts:p,homes:[0,1]}; }},
+  pinwheel:{name:'Pinwheel', max:4, round:1, f:()=>{ const p=[[0,0,36,'forge']]; for(let arm=0;arm<4;arm++) for(let t=0;t<4;t++){ const a=arm*Math.PI/2+t*.5, r=.36+.2*t; p.push([Math.cos(a)*r,Math.sin(a)*r,t===3?34:18+t*2]); } return {pts:p,homes:[4,12,8,16]}; }},
   star:{name:'Pentagram', max:5, round:1, f:()=>{ const o=ring(5,1,1,-Math.PI/2), i=ring(5,.45,.45,-Math.PI/2+Math.PI/5), p=[]; o.forEach(([x,y])=>p.push([x,y,34])); i.forEach(([x,y])=>p.push([x,y,24])); p.push([0,0,40,'core']); return {pts:p,homes:[0,1,2,3,4]}; }},
 };
 
@@ -356,9 +370,16 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // =============== STORAGE ===============
 function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)||'null'); return v ? Object.assign(d, v) : d; }catch(_){ return d; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
-const settings = load('od-settings', {sfx:1, music:1, shake:reduceMotion?0:1, theme:0});
+const settings = load('od-settings', {sfx:1, music:1, shake:reduceMotion?0:1, theme:0, skin:0});
 const AMO = () => settings.theme===1;
+const CYBER = () => settings.skin===1 && progress.unlocks && progress.unlocks.cyber;
 const progress = load('od-progress', {stars:{}});
+if(!progress.unlocks) progress.unlocks={};
+const MAPS=[
+  ['random','Classic',5],['core','Core world',5],['rings','Orbiting star',5],['center','Surrounded',5],
+  ...Object.entries(SHAPE_MAPS).map(([k,v])=>['shape:'+k,v.name,v.max]),
+];
+const mapMax=v=>{ const m=MAPS.find(x=>x[0]===v); return m?m[2]:5; };
 const stats = load('od-stats', {played:0, wins:0, losses:0, fastest:0, kills:0, captured:0, built:0});
 const skirm = load(DESK?'od-skirm-d':'od-skirm-m', {rivals:2, diff:1, size:1, lay:'random', fog:0, sup:0});
 
@@ -563,7 +584,56 @@ const SHAPES = {
   cruiser:{pts:[[12,0],[8,-3],[2,-5],[-8,-5],[-11,-3],[-11,3],[-8,5],[2,5],[8,3]], eng:[[-12,-2.5],[-12,2.5]], cockpit:[3,0,3.5,2], stripe:true},
   bomber:{pts:[[10,0],[2,-3],[-1,-6.5],[-6,-6.5],[-4,-2],[-9,-2],[-9,2],[-4,2],[-6,6.5],[-1,6.5],[2,3]], eng:[[-10,0]], cockpit:[5,0,2.2,1.4], bay:true},
 };
+const CYAN='#39c8ff';
+function makeCyberSprites(){
+  shipSprites.cyber={};
+  const lightsFor={fighter:[[0,0]],scout:[[0,0]],cruiser:[[-3,-3],[3,-3],[-3,3],[3,3],[0,0]],bomber:[[-2.5,0],[2.5,0]]};
+  for(const k of CLASS_ORDER){
+    const c=document.createElement('canvas'), SC=4, U=20; c.width=c.height=U*SC; const g=c.getContext('2d'); g.scale(SC,SC); g.translate(U/2,U/2);
+    const h=k==='cruiser'?7.5:k==='scout'?5:6;
+    // engine glow (ships face +x)
+    const eg=g.createRadialGradient(-h-1,0,0,-h-1,0,4.5); eg.addColorStop(0,'rgba(200,245,255,.9)'); eg.addColorStop(.4,'rgba(57,200,255,.6)'); eg.addColorStop(1,'rgba(57,200,255,0)'); g.fillStyle=eg; g.beginPath(); g.arc(-h-1,0,4.5,0,7); g.fill();
+    // bevelled dark cube seen from above
+    const b=h*.28;
+    g.fillStyle='#2b3440'; g.beginPath(); g.moveTo(-h,-h); g.lineTo(h,-h); g.lineTo(h-b,-h+b); g.lineTo(-h+b,-h+b); g.lineTo(-h+b,h-b); g.lineTo(-h,h); g.closePath(); g.fill();
+    g.fillStyle='#05070a'; g.beginPath(); g.moveTo(h,h); g.lineTo(-h,h); g.lineTo(-h+b,h-b); g.lineTo(h-b,h-b); g.lineTo(h-b,-h+b); g.lineTo(h,-h); g.closePath(); g.fill();
+    g.fillStyle='#10161e'; g.fillRect(-h+b,-h+b,2*(h-b),2*(h-b));
+    g.strokeStyle='rgba(57,200,255,.35)'; g.lineWidth=.35; g.strokeRect(-h+b,-h+b,2*(h-b),2*(h-b));
+    // circuit lines + lights
+    g.strokeStyle='rgba(57,200,255,.55)'; g.lineWidth=.4; g.beginPath(); g.moveTo(-h+b,0); g.lineTo(h-b,0); g.moveTo(0,-h+b); g.lineTo(0,h-b); g.stroke();
+    g.shadowColor=CYAN; g.shadowBlur=3;
+    for(const [x,y] of lightsFor[k]){ g.fillStyle='#bff2ff'; g.fillRect(x-.9,y-.9,1.8,1.8); g.fillStyle=CYAN; g.fillRect(x-1.4,y-1.4,2.8,.4); }
+    g.shadowBlur=0;
+    shipSprites.cyber[k]=c;
+  }
+}
+function makeStation(p){
+  const S=Math.max(64,Math.min(320,Math.round(p.r*2.6*baseScale*DPR*(DESK?1.4:1.1))));
+  const c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d');
+  const m=S/2, h=S*.3, b=h*.16;
+  // halo
+  const hg=g.createRadialGradient(m,m,h*.8,m,m,m); hg.addColorStop(0,'rgba(57,200,255,.25)'); hg.addColorStop(1,'rgba(57,200,255,0)'); g.fillStyle=hg; g.fillRect(0,0,S,S);
+  g.translate(m,m);
+  g.fillStyle='#2a333f'; g.beginPath(); g.moveTo(-h,-h); g.lineTo(h,-h); g.lineTo(h-b,-h+b); g.lineTo(-h+b,-h+b); g.lineTo(-h+b,h-b); g.lineTo(-h,h); g.closePath(); g.fill();
+  g.fillStyle='#040609'; g.beginPath(); g.moveTo(h,h); g.lineTo(-h,h); g.lineTo(-h+b,h-b); g.lineTo(h-b,h-b); g.lineTo(h-b,-h+b); g.lineTo(h,-h); g.closePath(); g.fill();
+  const iw=2*(h-b); g.fillStyle='#0c1118'; g.fillRect(-h+b,-h+b,iw,iw);
+  // grid of panels with lit cells
+  const n=6, cs=iw/n; let sd=p.seed;
+  const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  g.strokeStyle='rgba(57,200,255,.22)'; g.lineWidth=Math.max(1,S/220);
+  for(let i=1;i<n;i++){ g.beginPath(); g.moveTo(-h+b+i*cs,-h+b); g.lineTo(-h+b+i*cs,h-b); g.moveTo(-h+b,-h+b+i*cs); g.lineTo(h-b,-h+b+i*cs); g.stroke(); }
+  g.shadowColor=CYAN; g.shadowBlur=S/40;
+  for(let i=0;i<n;i++) for(let j=0;j<n;j++){ const r=R(); if(r<.22){ g.fillStyle=r<.07?'#e6fbff':CYAN; const q=cs*(r<.07?.36:.2); g.fillRect(-h+b+i*cs+cs/2-q/2,-h+b+j*cs+cs/2-q/2,q,q); } }
+  // circuit traces
+  g.strokeStyle='rgba(57,200,255,.8)'; g.lineWidth=Math.max(1,S/160);
+  for(let t=0;t<7;t++){ let x=-h+b+Math.floor(R()*n)*cs+cs/2, y=-h+b+Math.floor(R()*n)*cs+cs/2; g.beginPath(); g.moveTo(x,y); for(let k=0;k<3;k++){ if(R()<.5) x+=(R()<.5?-1:1)*cs; else y+=(R()<.5?-1:1)*cs; x=Math.max(-h+b+cs/2,Math.min(h-b-cs/2,x)); y=Math.max(-h+b+cs/2,Math.min(h-b-cs/2,y)); g.lineTo(x,y); } g.stroke(); }
+  // core
+  const cg=g.createRadialGradient(0,0,0,0,0,cs*.9); cg.addColorStop(0,'#ffffff'); cg.addColorStop(.35,CYAN); cg.addColorStop(1,'rgba(57,200,255,0)'); g.fillStyle=cg; g.fillRect(-cs,-cs,2*cs,2*cs);
+  g.shadowBlur=0;
+  p.station={c,scale:S/(2*h)};
+}
 function makeShipSprites(){
+  makeCyberSprites();
   for(const k of CLASS_ORDER){
     shipSprites[k] = FACTIONS.map(f=>{
       const c=document.createElement('canvas'), SC=4; c.width=30*SC; c.height=16*SC;
@@ -695,6 +765,7 @@ function buildMap(){
   }
   planets.forEach((p,i)=>{ p.id=i; });
   for(const h of homes){
+    h.home=true;
     if(h.owner>=2 && G.eLvl){ h.level=G.eLvl; h.hp=maxHp(h); }
     for(let i=0;i<16+(h.owner>=2&&G.eLvl?8:0);i++) spawnShip(h,true);
   }
@@ -1035,7 +1106,12 @@ function draw(){
     if(!onScreen(p.x,p.y,p.r*2.5)) continue;
     const ow=p.vis?p.owner:p.seenOwner, col=FACTIONS[ow].color;
     if(ow && !AMO()){ const g=ctx.createRadialGradient(p.x,p.y,p.r*.8,p.x,p.y,p.r*2.1); g.addColorStop(0,hexA(col,.22)); g.addColorStop(1,hexA(col,0)); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*2.1,0,7); ctx.fill(); }
-    if(p.skin) ctx.drawImage(p.skin,p.x-p.r,p.y-p.r,p.r*2,p.r*2);
+    if(p.home && p.owner===1 && CYBER()){
+      if(!p.station) makeStation(p);
+      const sz=p.r*2*p.station.scale*.82, rot=time*.06;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(rot); ctx.globalAlpha=.92+.08*Math.sin(time*2.2); ctx.drawImage(p.station.c,-sz/2,-sz/2,sz,sz); ctx.restore(); ctx.globalAlpha=1;
+    }
+    else if(p.skin) ctx.drawImage(p.skin,p.x-p.r,p.y-p.r,p.r*2,p.r*2);
     else if(p.tex){
       const t=p.tex, full=p.r*2*(1+2*t.padR);
       renderDisc(t);
@@ -1059,10 +1135,10 @@ function draw(){
   // ships
   for(const s of ships){
     if(!s.vis || !onScreen(s.x,s.y,12)) continue;
-    const k=CLASSES[s.c].size, w=30*k*.8, h=16*k*.8, c=Math.cos(s.h), n=Math.sin(s.h);
+    const cy=s.o===1&&CYBER(), k=CLASSES[s.c].size, w=cy?20*k*.8:30*k*.8, h=cy?20*k*.8:16*k*.8, c=Math.cos(s.h), n=Math.sin(s.h);
     ctx.setTransform(S*c,S*n,-S*n,S*c,X+s.x*S,Y+s.y*S);
     if(s.oos) ctx.globalAlpha=.55+.45*Math.abs(Math.sin(time*8+s.j*5));
-    ctx.drawImage(shipSprites[s.c][s.o],-w/2,-h/2,w,h);
+    ctx.drawImage(cy?shipSprites.cyber[s.c]:shipSprites[s.c][s.o],-w/2,-h/2,w,h);
     ctx.globalAlpha=1;
   }
   ctx.setTransform(S,0,0,S,X,Y);
@@ -1360,7 +1436,22 @@ function show(name){
 }
 function hideOv(){ $('ov').hidden=true; }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{ audioInit(); sfx.click(); show(b.dataset.go); }));
+function fillMapSel(){
+  const sel=$('mapSel'); if(sel.options.length) return;
+  sel.innerHTML='<optgroup label="Layouts">'+MAPS.slice(0,4).map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('')+'</optgroup>'
+    +'<optgroup label="Constellations">'+MAPS.slice(4).map(m=>`<option value="${m[0]}">${esc(m[1])} · up to ${m[2]} players</option>`).join('')+'</optgroup>'
+    +'<optgroup label="Other"><option value="shapes">Random constellation</option></optgroup>';
+  sel.addEventListener('change',()=>{ skirm.lay=sel.value; const mx=skirm.lay==='shapes'?5:mapMax(skirm.lay); if(skirm.rivals>mx-1) skirm.rivals=mx-1; save(DESK?'od-skirm-d':'od-skirm-m',skirm); syncSegs(); });
+}
 function syncSegs(){
+  fillMapSel();
+  if(!MAPS.some(m=>m[0]===skirm.lay) && skirm.lay!=='shapes') skirm.lay='random';
+  $('mapSel').value=skirm.lay;
+  const mx=skirm.lay==='shapes'?5:mapMax(skirm.lay);
+  document.querySelectorAll('[data-opt="rivals"] button').forEach(b=>{ b.disabled=+b.dataset.v>mx-1; });
+  $('mapNote').textContent = mx<5 ? `This map has room for ${mx} empires, so up to ${mx-1} rival${mx-1>1?'s':''}.` : '';
+  const un=progress.unlocks.cyber; $('skinCyberBtn').disabled=!un;
+  $('skinNote').textContent = un ? 'Obsidian Circuit: dark cube ships with blue lights and a circuit-grid home base.' : 'Win any battle to unlock the Obsidian Circuit skin.';
   document.querySelectorAll('[data-opt]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(skirm[s.dataset.opt])===b.dataset.v)));
   document.querySelectorAll('[data-set]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(settings[s.dataset.set])===b.dataset.v)));
 }
@@ -1418,7 +1509,9 @@ function levelCfg(i){ const L=LEVELS[i]; return {level:i, rivals:L.riv.slice(), 
 function skirmCfg(){
   const ks=Object.keys(PERS); let shape=null;
   if(skirm.lay==='shapes'){ const ok=Object.keys(SHAPE_MAPS).filter(k=>SHAPE_MAPS[k].max>=skirm.rivals+1); shape=ok[Math.floor(Math.random()*ok.length)]; }
-  return {level:null, rivals:Array.from({length:skirm.rivals},()=>ks[Math.floor(Math.random()*ks.length)]), diff:skirm.diff, size:skirm.size, fog:!!skirm.fog, sup:!!skirm.sup, lay:shape?'shape':skirm.lay, goal:{type:'conquer'}, par:null, eLvl:0, seed:null, shape};
+  else if(String(skirm.lay).startsWith('shape:')) shape=skirm.lay.slice(6);
+  if(shape) skirm.rivals=Math.min(skirm.rivals,SHAPE_MAPS[shape].max-1);
+  return {level:null, rivals:Array.from({length:skirm.rivals},()=>ks[Math.floor(Math.random()*ks.length)]), diff:skirm.diff, size:skirm.size, fog:!!skirm.fog, sup:!!skirm.sup, lay:shape?'shape':(skirm.lay==='center'?'center':skirm.lay), goal:{type:'conquer'}, par:null, eLvl:0, seed:null, shape};
 }
 $('briefStart').addEventListener('click',()=>startGame(levelCfg(briefLevel)));
 $('skirmStart').addEventListener('click',()=>startGame(skirmCfg()));
@@ -1432,6 +1525,12 @@ function end(win, why){
   if(win && (!stats.fastest || time<stats.fastest)) stats.fastest=time;
   save('od-stats',stats);
   let st=0;
+  const rw=$('endReward'); rw.hidden=true;
+  if(win && !progress.unlocks.cyber){
+    progress.unlocks.cyber=true; save('od-progress',progress); settings.skin=1; save('od-settings',settings);
+    rw.innerHTML='<b>Reward unlocked: Obsidian Circuit</b><br>Your fleet now flies dark cube ships lit with blue light, and your home world becomes a circuit-grid citadel. Switch skins any time in Settings.';
+    rw.hidden=false;
+  }
   if(G.level!=null && win){ st=1+(time<=G.par?1:0)+(run.lost===0?1:0); progress.stars[G.level]=Math.max(progress.stars[G.level]||0,st); save('od-progress',progress); }
   $('endTitle').textContent=win?'Victory':'Defeat'; $('endTitle').style.color=win?'#8fe3ff':'#ff7a7a';
   $('endStars').innerHTML=G.level!=null&&win?starsHtml(st):''; $('endStars').hidden=!(G.level!=null&&win);
@@ -1458,7 +1557,7 @@ function frame(now){
   miniT-=dt; if(miniT<=0){ miniT=1/15; drawMini(); }
   requestAnimationFrame(frame);
 }
-let rT; addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(()=>{ resize(); if(G && !customSkins.length) planets.forEach(p=>{ p.tex=null; }); },150); });
+let rT; addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(()=>{ resize(); if(G){ planets.forEach(p=>{ p.station=null; if(!customSkins.length) p.tex=null; }); } },150); });
 window.__od={get planets(){return planets}, get ships(){return ships}, toScreen:p=>({x:offX+p.x*scale,y:offY+p.y*scale}), get energy(){return energy}, get state(){return state}, startLevel:i=>startGame(levelCfg(i))};
 function applyTheme(){ document.body.classList.toggle('amoled',AMO()); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=AMO()?'#000000':'#010309'; if(VW) makeBackground(); }
 // Android back button (used by the app version)

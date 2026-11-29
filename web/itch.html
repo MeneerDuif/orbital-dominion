@@ -58,7 +58,7 @@ kbd{font:600 10px "Exo 2",sans-serif;border:1px solid var(--line);border-radius:
 #tip[hidden]{display:none}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);font:600 13px "Exo 2";background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:6}
 #toast.show{opacity:1}
-.ov{position:fixed;inset:0;display:flex;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(ellipse at 50% 30%,rgba(10,20,52,.7),rgba(1,2,6,.96));z-index:5;overflow:auto;touch-action:pan-y}
+.ov{position:fixed;inset:0;display:flex;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(ellipse at 50% 22%,rgba(16,18,30,.82),rgba(1,1,4,.98) 70%);z-index:5;overflow:auto;touch-action:pan-y}
 .ov[hidden]{display:none}
 .card{width:min(500px,100%);margin:auto}
 .card[hidden]{display:none}
@@ -104,8 +104,7 @@ td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums
 /* AMOLED: true black, minimal */
 .amoled{--bg:#000;--panel:#000;--line:rgba(255,255,255,.16);--dim:#8c8c8c}
 .amoled .ov{background:#000}
-.amoled h1{background:none;color:#fff}
-.amoled .big,.amoled .big.alt{background:#000;border-color:rgba(255,255,255,.35)}
+.amoled .big,.amoled .big.alt{background:#000}
 .amoled button{backdrop-filter:none}
 .amoled button.on{box-shadow:none;border-color:#fff}
 .amoled .seg button.on{background:#1c1c1c}
@@ -113,6 +112,33 @@ td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums
 .amoled .node .num{background:#000;border-color:rgba(255,255,255,.4)}
 .amoled .goalbox{background:#000}
 .amoled #mini{background:#000}
+/* menus: dark with gold accents */
+:root{--gold1:#f3d98b;--gold2:#c9a24a;--goldline:rgba(201,162,74,.32)}
+.ov h1{background:linear-gradient(180deg,#fff6d8 0%,#ecc767 55%,#a97a22 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ov h2{color:var(--gold1)}
+.ov .card>.sub:first-of-type{border-bottom:1px solid var(--goldline);padding-bottom:14px}
+.ov .big{background:linear-gradient(180deg,#1b170d,#0b0a07);border-color:var(--gold2);color:var(--gold1)}
+.ov .big.alt{background:rgba(6,7,12,.88);border-color:var(--goldline);color:var(--ink)}
+.ov .seg{border-color:var(--goldline)}
+.ov .seg button.on{background:rgba(201,162,74,.2);color:#ffe7a6}
+.ov .sel{border-color:var(--goldline)}
+.ov details{border-top-color:var(--goldline)}
+.ov summary{color:var(--gold1)}
+.ov .node{border-color:var(--goldline)}
+.ov .node .num{background:#17130a;border-color:var(--gold2);color:var(--gold1)}
+.ov .goalbox{border-color:var(--goldline);background:rgba(201,162,74,.06)}
+.ov td{border-bottom-color:var(--goldline)}
+#endReward{border-color:var(--gold2);background:rgba(201,162,74,.08);color:#fbecc0}
+#endReward.soft{border-color:var(--goldline);background:transparent;color:var(--dim)}
+.unl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border:1px solid var(--goldline);border-radius:12px;margin:10px 0;background:rgba(8,9,14,.85)}
+.unl canvas{width:150px;height:90px;border-radius:8px;background:#03040a}
+.unl.locked canvas{filter:grayscale(1) brightness(.45)}
+.unl b{color:var(--gold1);font-size:16px}
+.unl p{margin:2px 0 6px;color:var(--dim);font-size:13px}
+.unl .req{font-size:12px;color:var(--gold2)}
+.unl button{min-height:38px;margin-top:6px}
+.unl button.on{border-color:var(--gold2);color:var(--gold1);box-shadow:none}
+@media (max-width:420px){.unl{grid-template-columns:110px minmax(0,1fr)}.unl canvas{width:110px;height:66px}}
 @media (prefers-reduced-motion:reduce){#power i{transition:none}}
 </style>
 </head>
@@ -155,7 +181,8 @@ td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums
     <p class="sub">Build fleets on your worlds, send them out to capture new planets, and wipe out every rival empire.</p>
     <button class="big" data-go="camp">Campaign</button>
     <button class="big alt" data-go="skirm">Skirmish</button>
-    <div class="duo"><button class="big alt" data-go="stats">Stats</button><button class="big alt" data-go="settings">Settings</button></div>
+    <div class="duo"><button class="big alt" data-go="unlocks">Unlocks</button><button class="big alt" data-go="stats">Stats</button></div>
+    <button class="big alt" data-go="settings">Settings</button>
     <details>
       <summary>How to play</summary>
       <ul class="mobonly">
@@ -209,6 +236,13 @@ td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums
     <button class="big alt" data-go="main">Back</button>
   </div>
 
+  <div class="card" id="scrUnlocks" hidden>
+    <h2>Unlocks</h2>
+    <p class="sub" id="unlSub"></p>
+    <div id="unlList"></div>
+    <button class="big alt" data-go="main">Back</button>
+  </div>
+
   <div class="card" id="scrStats" hidden>
     <h2>Stats</h2>
     <table><tbody id="statsT"></tbody></table>
@@ -221,8 +255,6 @@ td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums
     <h2>Settings</h2>
     <div class="row"><span>Sound effects</span><div class="seg" data-set="sfx"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <div class="row"><span>Music</span><div class="seg" data-set="music"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
-    <div class="row"><span>Fleet skin</span><div class="seg" data-set="skin"><button data-v="0">Classic</button><button data-v="1" id="skinCyberBtn">Obsidian Circuit</button></div></div>
-    <p class="sub" id="skinNote" style="margin:-4px 0 6px;font-size:13px"></p>
     <div class="row"><span>Theme</span><div class="seg" data-set="theme"><button data-v="0">Space</button><button data-v="1">AMOLED</button></div></div>
     <div class="row"><span>Screen shake</span><div class="seg" data-set="shake"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <div class="row file"><span>Planet images</span>
@@ -372,7 +404,6 @@ function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)||'null');
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
 const settings = load('od-settings', {sfx:1, music:1, shake:reduceMotion?0:1, theme:0, skin:0});
 const AMO = () => settings.theme===1;
-const CYBER = () => settings.skin===1 && progress.unlocks && progress.unlocks.cyber;
 const progress = load('od-progress', {stars:{}});
 if(!progress.unlocks) progress.unlocks={};
 const MAPS=[
@@ -381,6 +412,17 @@ const MAPS=[
 ];
 const mapMax=v=>{ const m=MAPS.find(x=>x[0]===v); return m?m[2]:5; };
 const stats = load('od-stats', {played:0, wins:0, losses:0, fastest:0, kills:0, captured:0, built:0});
+// lifetime wins for rewards (not cleared by "Reset stats")
+if(progress.wins==null){ progress.wins=Math.max(stats.wins||0, progress.unlocks.cyber?1:0); save('od-progress',progress); }
+const SKINS=[
+  {id:0, name:'Classic', need:0, desc:'Sleek fighters and your own home world.'},
+  {id:1, name:'Obsidian Circuit', need:1, desc:'Dark cube ships with blue lights, launched from a circuit-grid citadel.'},
+  {id:2, name:'Globule', need:5, desc:'Pulsating oily blobs of every size, born from a quivering blob of a home world.'},
+  {id:3, name:'Mycelium', need:10, desc:'A fleet of very silly mushrooms, sprouting from a hairy fungal world.'},
+  {id:4, name:'Dust Armada', need:15, desc:'Grey wedge-shaped battleships rising from a sun-baked desert world.'},
+];
+const skinUnlocked=id=>id===0 || (progress.wins||0)>=SKINS[id].need;
+const SKIN=()=>skinUnlocked(settings.skin||0)?(settings.skin||0):0;
 const skirm = load(DESK?'od-skirm-d':'od-skirm-m', {rivals:2, diff:1, size:1, lay:'random', fog:0, sup:0});
 
 // =============== AUDIO ===============
@@ -607,8 +649,9 @@ function makeCyberSprites(){
     shipSprites.cyber[k]=c;
   }
 }
-function makeStation(p){
-  const S=Math.max(64,Math.min(320,Math.round(p.r*2.6*baseScale*DPR*(DESK?1.4:1.1))));
+function makeStation(p){ p.station=makeStationArt(Math.max(64,Math.min(320,Math.round(p.r*2.6*baseScale*DPR*(DESK?1.4:1.1)))),p.seed); }
+function makeStationArt(S,seed){
+  const p={seed};
   const c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d');
   const m=S/2, h=S*.3, b=h*.16;
   // halo
@@ -630,10 +673,87 @@ function makeStation(p){
   // core
   const cg=g.createRadialGradient(0,0,0,0,0,cs*.9); cg.addColorStop(0,'#ffffff'); cg.addColorStop(.35,CYAN); cg.addColorStop(1,'rgba(57,200,255,0)'); g.fillStyle=cg; g.fillRect(-cs,-cs,2*cs,2*cs);
   g.shadowBlur=0;
-  p.station={c,scale:S/(2*h)};
+  return {c,scale:S/(2*h)};
+}
+// ---- Globule: oily pulsating blobs
+function blobPath(g,R,ph,wob){ g.beginPath(); for(let i=0;i<=30;i++){ const a=i/30*Math.PI*2, r=R*(1+wob*(.09*Math.sin(3*a+ph)+.06*Math.sin(2*a-ph*1.7)+.04*Math.sin(5*a+ph*2.3))); const x=Math.cos(a)*r, y=Math.sin(a)*r; if(i) g.lineTo(x,y); else g.moveTo(x,y); } g.closePath(); }
+function paintOil(g,R,ph){
+  const base=g.createRadialGradient(-R*.3,-R*.35,R*.08,0,0,R*1.15); base.addColorStop(0,'#2c2344'); base.addColorStop(.6,'#0e0b18'); base.addColorStop(1,'#04030a');
+  g.fillStyle=base; g.fill();
+  g.save(); g.clip();
+  const sh=g.createLinearGradient(-R+Math.cos(ph)*R*.5,-R,R,R+Math.sin(ph)*R*.5);
+  sh.addColorStop(0,'rgba(190,80,255,.42)'); sh.addColorStop(.35,'rgba(40,220,200,.34)'); sh.addColorStop(.65,'rgba(255,210,70,.28)'); sh.addColorStop(1,'rgba(80,120,255,.36)');
+  g.globalCompositeOperation='screen'; g.fillStyle=sh; g.fillRect(-R*1.4,-R*1.4,R*2.8,R*2.8);
+  g.globalCompositeOperation='source-over';
+  g.fillStyle='rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(-R*.35,-R*.42,R*.3,R*.14,-.6,0,7); g.fill();
+  g.fillStyle='rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(R*.3,R*.38,R*.12,R*.06,-.6,0,7); g.fill();
+  g.restore();
+  g.lineWidth=Math.max(.5,R*.07); g.strokeStyle='rgba(79,195,255,.45)'; g.stroke();
+}
+function drawBlobHome(g,x,y,r,t){ g.save(); g.translate(x,y); const pul=1+.06*Math.sin(t*2.1); g.scale(pul,2-pul); blobPath(g,r*1.02,t*1.2,1.3); paintOil(g,r*1.02,t*.5); g.restore(); }
+// ---- Mycelium: hairy fungal world + silly shrooms
+function makeFungus(S,seed){
+  const c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d');
+  let sd=(seed%2147483646)+1; const Q=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const m=S/2, R=S*.31; g.translate(m,m);
+  g.lineCap='round';
+  for(let i=0;i<260;i++){ const a=Q()*Math.PI*2, L=R*(.08+Q()*.3), bend=(Q()-.5)*.6, x0=Math.cos(a)*R*.95, y0=Math.sin(a)*R*.95;
+    g.strokeStyle=`rgba(255,255,255,${.35+Q()*.45})`; g.lineWidth=Math.max(.8,S/(240+Q()*200));
+    g.beginPath(); g.moveTo(x0,y0); g.quadraticCurveTo(Math.cos(a+bend*.2)*(R+L*.6),Math.sin(a+bend*.2)*(R+L*.6),Math.cos(a+bend*.35)*(R+L),Math.sin(a+bend*.35)*(R+L)); g.stroke(); }
+  const b=g.createRadialGradient(-R*.3,-R*.35,R*.1,0,0,R); b.addColorStop(0,'#9a7a86'); b.addColorStop(.55,'#5a3b4c'); b.addColorStop(1,'#24141d');
+  g.fillStyle=b; g.beginPath(); g.arc(0,0,R,0,7); g.fill();
+  g.save(); g.beginPath(); g.arc(0,0,R,0,7); g.clip();
+  for(let i=0;i<46;i++){ const a=Q()*7, d=Math.sqrt(Q())*R, rr2=R*(.04+Q()*.16); g.fillStyle=`rgba(${200+Q()*40|0},${180+Q()*40|0},${150+Q()*30|0},${.12+Q()*.2})`; g.beginPath(); g.arc(Math.cos(a)*d,Math.sin(a)*d,rr2,0,7); g.fill(); }
+  for(let i=0;i<22;i++){ const a=Q()*7, d=Math.sqrt(Q())*R*.85, cr=R*(.035+Q()*.05), x=Math.cos(a)*d, y=Math.sin(a)*d;
+    g.fillStyle='#efe4cf'; g.fillRect(x-cr*.25,y,cr*.5,cr*.9);
+    g.fillStyle=Q()<.6?'#d9473f':'#e7a04a'; g.beginPath(); g.arc(x,y,cr,Math.PI,0); g.fill();
+    g.fillStyle='#fff'; g.beginPath(); g.arc(x-cr*.35,y-cr*.45,cr*.18,0,7); g.arc(x+cr*.3,y-cr*.5,cr*.14,0,7); g.fill(); }
+  const sh=g.createRadialGradient(-R*.4,-R*.45,R*.2,0,0,R*1.05); sh.addColorStop(0,'rgba(0,0,0,0)'); sh.addColorStop(.7,'rgba(0,0,0,.15)'); sh.addColorStop(1,'rgba(0,0,0,.65)');
+  g.fillStyle=sh; g.fillRect(-R,-R,2*R,2*R); g.restore();
+  for(let i=0;i<120;i++){ const a=Q()*Math.PI*2, x0=Math.cos(a)*R*.98, y0=Math.sin(a)*R*.98, L=R*(.04+Q()*.07); g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=Math.max(.7,S/400); g.beginPath(); g.moveTo(x0,y0); g.lineTo(x0+Math.cos(a)*L,y0+Math.sin(a)*L); g.stroke(); }
+  return {c,scale:S/(2*R)};
+}
+const SHROOMS={fighter:{cap:'#e5443d',w:9,h:5.2,stem:[3.6,4.6]}, scout:{cap:'#d9a55c',w:6,h:3.6,stem:[2.6,5.6]}, cruiser:{cap:'#8f5cd8',w:11.5,h:6.2,stem:[4.4,4.2]}, bomber:{cap:'#f08a2a',w:11,h:3.4,stem:[3.8,4.4]}};
+function makeShroomSprites(){
+  shipSprites.shroom={};
+  for(const k of CLASS_ORDER){
+    const d=SHROOMS[k], c=document.createElement('canvas'), SC=5, U=14; c.width=c.height=U*SC; const g=c.getContext('2d'); g.scale(SC,SC); g.translate(U/2,U/2+1);
+    const [sw,sh]=d.stem;
+    g.fillStyle='#f3ead6'; g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=.3;
+    g.beginPath(); g.moveTo(-sw/2,0); g.quadraticCurveTo(-sw/2-.4,sh*.6,-sw/2+.2,sh); g.lineTo(sw/2-.2,sh); g.quadraticCurveTo(sw/2+.4,sh*.6,sw/2,0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle='#111'; g.beginPath(); g.arc(-sw*.2,sh*.38,.42,0,7); g.arc(sw*.2,sh*.38,.42,0,7); g.fill();
+    g.fillStyle='#fff'; g.beginPath(); g.arc(-sw*.2+.14,sh*.33,.14,0,7); g.arc(sw*.2+.14,sh*.33,.14,0,7); g.fill();
+    g.strokeStyle='#5a2a20'; g.lineWidth=.28; g.beginPath(); g.arc(0,sh*.55,.6,.2,Math.PI-.2); g.stroke();
+    const cg=g.createLinearGradient(0,-d.h,0,0); cg.addColorStop(0,'#fff8'); cg.addColorStop(.25,d.cap); cg.addColorStop(1,d.cap);
+    g.fillStyle=cg; g.beginPath(); g.ellipse(0,0,d.w/2,d.h,0,Math.PI,0); g.closePath(); g.fill(); g.strokeStyle='rgba(0,0,0,.4)'; g.lineWidth=.3; g.stroke();
+    g.fillStyle='rgba(255,255,255,.9)'; for(const [x,y,r] of [[-d.w*.25,-d.h*.45,.7],[d.w*.18,-d.h*.6,.55],[d.w*.32,-d.h*.22,.4],[-d.w*.05,-d.h*.82,.45]]){ g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
+    g.fillStyle='rgba(79,195,255,.9)'; g.fillRect(-d.w/2+.4,-.5,d.w-.8,.5);
+    shipSprites.shroom[k]=c;
+  }
+}
+// ---- Dust Armada: grey wedge battleships
+function makeWedgeSprites(){
+  shipSprites.wedge={};
+  for(const k of CLASS_ORDER){
+    const c=document.createElement('canvas'), SC=4; c.width=30*SC; c.height=16*SC; const g=c.getContext('2d'); g.scale(SC,SC); g.translate(15,8);
+    const long=k==='scout'?11:13, back=k==='cruiser'?-13:-11, half=k==='bomber'?7.2:k==='scout'?4.6:6.4;
+    for(const y of (k==='cruiser'?[-4.5,-1.5,1.5,4.5]:[-3,0,3])){ const eg=g.createRadialGradient(back-.6,y,0,back-.6,y,3); eg.addColorStop(0,'rgba(235,250,255,.95)'); eg.addColorStop(.45,'rgba(110,190,255,.7)'); eg.addColorStop(1,'rgba(110,190,255,0)'); g.fillStyle=eg; g.beginPath(); g.arc(back-.6,y,3,0,7); g.fill(); }
+    const hg=g.createLinearGradient(0,-half,0,half); hg.addColorStop(0,'#e4e8ec'); hg.addColorStop(.48,'#a7aeb6'); hg.addColorStop(.52,'#7d858f'); hg.addColorStop(1,'#4a5058');
+    g.fillStyle=hg; g.beginPath(); g.moveTo(long,0); g.lineTo(back,-half); g.lineTo(back,half); g.closePath(); g.fill();
+    g.strokeStyle='rgba(30,34,40,.7)'; g.lineWidth=.35; g.stroke();
+    g.strokeStyle='rgba(40,45,52,.75)'; g.lineWidth=.3; g.beginPath(); g.moveTo(long,0); g.lineTo(back,0);
+    for(let t=.25;t<1;t+=.25){ const x=long+(back-long)*t, hh=half*t; g.moveTo(x,-hh); g.lineTo(x,hh); } g.stroke();
+    const tx=back+2.2;
+    g.fillStyle='#c9ced4'; g.fillRect(tx-1.2,-2.2,3.2,4.4); g.fillStyle='#8c939b'; g.fillRect(tx-.6,-1.4,2.2,2.8);
+    g.fillStyle='#d8dde2'; g.fillRect(tx+.4,-2.8,1,1); g.fillRect(tx+.4,1.8,1,1);
+    g.fillStyle='rgba(79,195,255,.9)'; g.fillRect(tx+1.6,-.25,1.4,.5);
+    shipSprites.wedge[k]=c;
+  }
 }
 function makeShipSprites(){
-  makeCyberSprites();
+  makeCyberSprites(); makeShroomSprites(); makeWedgeSprites();
+  shipSprites.blob=[];
+  for(let f=0;f<12;f++){ const c=document.createElement('canvas'), SC=5, U=12; c.width=c.height=U*SC; const g=c.getContext('2d'); g.scale(SC,SC); g.translate(U/2,U/2); const ph=f/12*Math.PI*2; blobPath(g,4.3,ph,1); paintOil(g,4.3,ph); shipSprites.blob.push(c); }
   for(const k of CLASS_ORDER){
     shipSprites[k] = FACTIONS.map(f=>{
       const c=document.createElement('canvas'), SC=4; c.width=30*SC; c.height=16*SC;
@@ -765,7 +885,7 @@ function buildMap(){
   }
   planets.forEach((p,i)=>{ p.id=i; });
   for(const h of homes){
-    h.home=true;
+    h.home=h.owner===1;
     if(h.owner>=2 && G.eLvl){ h.level=G.eLvl; h.hp=maxHp(h); }
     for(let i=0;i<16+(h.owner>=2&&G.eLvl?8:0);i++) spawnShip(h,true);
   }
@@ -776,7 +896,7 @@ function buildMap(){
 // =============== SHIPS ===============
 function spawnShip(p, instant){
   const C=CLASSES[p.build], a=rnd()*Math.PI*2;
-  const s={x:p.x+Math.cos(a)*p.r,y:p.y+Math.sin(a)*p.r,vx:0,vy:0,o:p.owner,c:p.build,hp:C.hp,cd:rnd(),st:0,p,path:null,a,or:p.r+ORBIT_GAP+rnd()*14,w:(.5+rnd()*.5)*(rnd()<.5?1:-1)*.9,h:a,j:rr(-1,1),dead:false,oos:false,vis:true};
+  const s={x:p.x+Math.cos(a)*p.r,y:p.y+Math.sin(a)*p.r,vx:0,vy:0,o:p.owner,c:p.build,hp:C.hp,cd:rnd(),st:0,p,path:null,a,or:p.r+ORBIT_GAP+rnd()*14,w:(.5+rnd()*.5)*(rnd()<.5?1:-1)*.9,h:a,j:rr(-1,1),sz:rnd(),dead:false,oos:false,vis:true};
   if(instant){ s.x=p.x+Math.cos(a)*s.or; s.y=p.y+Math.sin(a)*s.or; }
   ships.push(s);
   if(!instant && p.owner===1) run.built++;
@@ -1106,10 +1226,21 @@ function draw(){
     if(!onScreen(p.x,p.y,p.r*2.5)) continue;
     const ow=p.vis?p.owner:p.seenOwner, col=FACTIONS[ow].color;
     if(ow && !AMO()){ const g=ctx.createRadialGradient(p.x,p.y,p.r*.8,p.x,p.y,p.r*2.1); g.addColorStop(0,hexA(col,.22)); g.addColorStop(1,hexA(col,0)); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*2.1,0,7); ctx.fill(); }
-    if(p.home && p.owner===1 && CYBER()){
+    const hs=p.home && p.owner===1 ? SKIN() : 0;
+    if(hs===1){
       if(!p.station) makeStation(p);
       const sz=p.r*2*p.station.scale*.82, rot=time*.06;
       ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(rot); ctx.globalAlpha=.92+.08*Math.sin(time*2.2); ctx.drawImage(p.station.c,-sz/2,-sz/2,sz,sz); ctx.restore(); ctx.globalAlpha=1;
+    }
+    else if(hs===2) drawBlobHome(ctx,p.x,p.y,p.r,time);
+    else if(hs===3){
+      if(!p.fungus) p.fungus=makeFungus(Math.max(64,Math.min(360,Math.round(p.r*3.2*baseScale*DPR*(DESK?1.4:1.1)))),p.seed);
+      const sz=p.r*2*p.fungus.scale; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(time*.05); ctx.drawImage(p.fungus.c,-sz/2,-sz/2,sz,sz); ctx.restore();
+    }
+    else if(hs===4){
+      if(!p.dtex){ const d={r:p.r,kind:'desert',seed:p.seed+77}; makeTexture(d); p.dtex=d.tex; }
+      const t=p.dtex, full=p.r*2*(1+2*t.padR); t.rot=time*.012; renderDisc(t);
+      ctx.drawImage(t.under,p.x-full/2,p.y-full/2,full,full); ctx.drawImage(t.disc,p.x-p.r,p.y-p.r,p.r*2,p.r*2);
     }
     else if(p.skin) ctx.drawImage(p.skin,p.x-p.r,p.y-p.r,p.r*2,p.r*2);
     else if(p.tex){
@@ -1146,12 +1277,18 @@ function draw(){
     else if(p===hover){ ctx.lineWidth=1.5*inv; ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+ORBIT_GAP+18,0,7); ctx.stroke(); }
   }
   // ships
+  const skinNow=SKIN();
   for(const s of ships){
     if(!s.vis || !onScreen(s.x,s.y,12)) continue;
-    const cy=s.o===1&&CYBER(), k=CLASSES[s.c].size, w=cy?20*k*.8:30*k*.8, h=cy?20*k*.8:16*k*.8, c=Math.cos(s.h), n=Math.sin(s.h);
-    ctx.setTransform(S*c,S*n,-S*n,S*c,X+s.x*S,Y+s.y*S);
+    const sk=s.o===1?skinNow:0, k=CLASSES[s.c].size;
     if(s.oos) ctx.globalAlpha=.55+.45*Math.abs(Math.sin(time*8+s.j*5));
-    ctx.drawImage(cy?shipSprites.cyber[s.c]:shipSprites[s.c][s.o],-w/2,-h/2,w,h);
+    if(sk===2){ const z=12*k*(.72+.65*s.sz), fr=Math.floor(time*8+s.sz*12)%12; ctx.setTransform(S,0,0,S,X+s.x*S,Y+s.y*S); ctx.drawImage(shipSprites.blob[fr],-z/2,-z/2,z,z); }
+    else if(sk===3){ const z=14*k*(.85+.35*s.sz), a=Math.sin(time*7+s.sz*20)*.18+Math.cos(s.h)*.22, c=Math.cos(a), n=Math.sin(a); ctx.setTransform(S*c,S*n,-S*n,S*c,X+s.x*S,Y+s.y*S); ctx.drawImage(shipSprites.shroom[s.c],-z/2,-z/2,z,z); }
+    else {
+      const w=sk===1?20*k*.8:sk===4?30*k*.95:30*k*.8, h=sk===1?20*k*.8:sk===4?16*k*.95:16*k*.8, c=Math.cos(s.h), n=Math.sin(s.h);
+      ctx.setTransform(S*c,S*n,-S*n,S*c,X+s.x*S,Y+s.y*S);
+      ctx.drawImage(sk===1?shipSprites.cyber[s.c]:sk===4?shipSprites.wedge[s.c]:shipSprites[s.c][s.o],-w/2,-h/2,w,h);
+    }
     ctx.globalAlpha=1;
   }
   ctx.setTransform(S,0,0,S,X,Y);
@@ -1440,14 +1577,15 @@ function tooltip(){
 addEventListener('blur',()=>{ keys.clear(); if(state==='play'&&!paused) setPause(true); });
 
 // =============== SCREENS ===============
-const SCREENS={main:'scrMain',camp:'scrCamp',brief:'scrBrief',skirm:'scrSkirm',stats:'scrStats',settings:'scrSettings',end:'scrEnd',pause:'scrPause'};
+const SCREENS={unlocks:'scrUnlocks',main:'scrMain',camp:'scrCamp',brief:'scrBrief',skirm:'scrSkirm',stats:'scrStats',settings:'scrSettings',end:'scrEnd',pause:'scrPause'};
 function show(name){
   $('ov').hidden=false;
   for(const [k,id] of Object.entries(SCREENS)) $(id).hidden = k!==name;
+  if(name==='unlocks') renderUnlocks(); else stopPreviews();
   if(name==='camp') renderCamp(); if(name==='stats') renderStats(); if(name==='settings') showSkins();
   syncSegs(); $('ov').scrollTop=0;
 }
-function hideOv(){ $('ov').hidden=true; }
+function hideOv(){ $('ov').hidden=true; stopPreviews(); }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{ audioInit(); sfx.click(); show(b.dataset.go); }));
 function fillMapSel(){
   const sel=$('mapSel'); if(sel.options.length) return;
@@ -1463,8 +1601,7 @@ function syncSegs(){
   const mx=skirm.lay==='shapes'?5:mapMax(skirm.lay);
   document.querySelectorAll('[data-opt="rivals"] button').forEach(b=>{ b.disabled=+b.dataset.v>mx-1; });
   $('mapNote').textContent = mx<5 ? `This map has room for ${mx} empires, so up to ${mx-1} rival${mx-1>1?'s':''}.` : '';
-  const un=progress.unlocks.cyber; $('skinCyberBtn').disabled=!un;
-  $('skinNote').textContent = un ? 'Obsidian Circuit: dark cube ships with blue lights and a circuit-grid home base.' : 'Win any battle to unlock the Obsidian Circuit skin.';
+
   document.querySelectorAll('[data-opt]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(skirm[s.dataset.opt])===b.dataset.v)));
   document.querySelectorAll('[data-set]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(settings[s.dataset.set])===b.dataset.v)));
 }
@@ -1490,6 +1627,41 @@ function openBrief(i){
     <div style="margin-top:6px">${mods.map(m=>`<span class="chip">${m}</span>`).join('')}</div>
     <p class="stars" style="font-size:22px;margin:10px 0 0">${starsHtml(progress.stars[i]||0)}</p>`;
   show('brief');
+}
+let prevRAF=0, prevArt={};
+function stopPreviews(){ cancelAnimationFrame(prevRAF); prevRAF=0; }
+function drawPreview(cvs,id,t){
+  const g=cvs.getContext('2d'), W=cvs.width, H=cvs.height; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H);
+  const bg=g.createRadialGradient(W*.3,H*.5,0,W*.3,H*.5,W*.7); bg.addColorStop(0,'#0c1224'); bg.addColorStop(1,'#020308'); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  const px=W*.3, py=H*.5, r=H*.3;
+  if(id===1){ const a=prevArt.st||(prevArt.st=makeStationArt(220,4242)); const sz=r*2*a.scale*.82; g.save(); g.translate(px,py); g.rotate(t*.06); g.drawImage(a.c,-sz/2,-sz/2,sz,sz); g.restore(); }
+  else if(id===2) drawBlobHome(g,px,py,r,t);
+  else if(id===3){ const a=prevArt.fu||(prevArt.fu=makeFungus(260,999)); const sz=r*2*a.scale; g.save(); g.translate(px,py); g.rotate(t*.05); g.drawImage(a.c,-sz/2,-sz/2,sz,sz); g.restore(); }
+  else { const sg=g.createRadialGradient(px-r*.35,py-r*.4,r*.1,px,py,r); if(id===4){ sg.addColorStop(0,'#f1c98b'); sg.addColorStop(.55,'#c2783e'); sg.addColorStop(1,'#3b1c0c'); } else { sg.addColorStop(0,'#8fc2ff'); sg.addColorStop(.55,'#2f6bb0'); sg.addColorStop(1,'#0a1a33'); }
+    g.fillStyle=sg; g.beginPath(); g.arc(px,py,r,0,7); g.fill();
+    if(id===4){ g.save(); g.beginPath(); g.arc(px,py,r,0,7); g.clip(); g.strokeStyle='rgba(120,60,20,.35)'; g.lineWidth=r*.06; for(let i=-3;i<=3;i++){ g.beginPath(); g.ellipse(px,py+i*r*.28,r*1.2,r*.12,.1,0,7); g.stroke(); } g.restore(); }
+    g.strokeStyle='#4fc3ff'; g.lineWidth=2; g.beginPath(); g.arc(px,py,r+4,0,7); g.stroke(); }
+  const spots=[[W*.66,H*.32,'fighter'],[W*.82,H*.55,'cruiser'],[W*.62,H*.72,'scout']];
+  spots.forEach(([x,y,c],i)=>{ const z=H*.2*(c==='cruiser'?1.5:c==='scout'?.8:1.1);
+    if(id===2){ g.setTransform(1,0,0,1,x,y); const fr=Math.floor(t*8+i*4)%12; g.drawImage(shipSprites.blob[fr],-z/2,-z/2,z,z); }
+    else if(id===3){ const a=Math.sin(t*7+i*2)*.18; g.setTransform(Math.cos(a),Math.sin(a),-Math.sin(a),Math.cos(a),x,y); g.drawImage(shipSprites.shroom[c],-z*.6,-z*.6,z*1.2,z*1.2); }
+    else { const spr=id===1?shipSprites.cyber[c]:id===4?shipSprites.wedge[c]:shipSprites[c][1]; const a=-.5; g.setTransform(Math.cos(a),Math.sin(a),-Math.sin(a),Math.cos(a),x,y); const w=id===1?z:z*1.9, h=id===1?z:z; g.drawImage(spr,-w/2,-h/2,w,h); }
+  });
+  g.setTransform(1,0,0,1,0,0);
+}
+function renderUnlocks(){
+  const w=progress.wins||0, nx=SKINS.find(k=>k.need>w);
+  $('unlSub').textContent=`${w} lifetime win${w===1?'':'s'}. `+(nx?`Next reward at ${nx.need} wins: ${nx.name}.`:'Every skin unlocked.');
+  const cur=SKIN();
+  $('unlList').innerHTML=SKINS.map(k=>{ const un=skinUnlocked(k.id);
+    return `<div class="unl${un?'':' locked'}"><canvas width="300" height="180" data-p="${k.id}" aria-label="${esc(k.name)} preview"></canvas><div><b>${esc(k.name)}</b><p>${esc(k.desc)}</p>`
+      +`<span class="req">${k.need?`Win ${k.need} battle${k.need>1?'s':''}`+(un?' · unlocked':` · ${w}/${k.need}`):'Always available'}</span><br>`
+      +`<button data-skin="${k.id}" class="${cur===k.id?'on':''}" ${un?'':'disabled'}>${cur===k.id?'Equipped':un?'Equip':'Locked'}</button></div></div>`; }).join('');
+  $('unlList').querySelectorAll('button[data-skin]').forEach(b=>b.addEventListener('click',()=>{ settings.skin=+b.dataset.skin; save('od-settings',settings); sfx.click(); renderUnlocks(); }));
+  const cvs=[...$('unlList').querySelectorAll('canvas')];
+  stopPreviews();
+  const loop=()=>{ const t=performance.now()/1000; cvs.forEach(c=>drawPreview(c,+c.dataset.p,t)); prevRAF=requestAnimationFrame(loop); };
+  loop();
 }
 function renderStats(){
   const rows=[['Battles played',stats.played],['Victories',stats.wins],['Defeats',stats.losses],['Fastest victory',stats.fastest?fmt(stats.fastest):'–'],['Enemy ships destroyed',stats.kills],['Planets captured',stats.captured],['Ships built',stats.built],['Campaign stars',`${Object.values(progress.stars).reduce((a,b)=>a+b,0)} / ${LEVELS.length*3}`]];
@@ -1539,10 +1711,13 @@ function end(win, why){
   save('od-stats',stats);
   let st=0;
   const rw=$('endReward'); rw.hidden=true;
-  if(win && !progress.unlocks.cyber){
-    progress.unlocks.cyber=true; save('od-progress',progress); settings.skin=1; save('od-settings',settings);
-    rw.innerHTML='<b>Reward unlocked: Obsidian Circuit</b><br>Your fleet now flies dark cube ships lit with blue light, and your home world becomes a circuit-grid citadel. Switch skins any time in Settings.';
-    rw.hidden=false;
+  rw.classList.remove('soft');
+  if(win){
+    const before=progress.wins||0; progress.wins=before+1; save('od-progress',progress);
+    const fresh=SKINS.filter(k=>k.need>0 && before<k.need && progress.wins>=k.need);
+    if(fresh.length){ const k=fresh[fresh.length-1]; settings.skin=k.id; save('od-settings',settings);
+      rw.innerHTML=`<b>Reward unlocked: ${esc(k.name)}</b><br>${esc(k.desc)} It's equipped now; switch skins any time under Unlocks.`; rw.hidden=false; }
+    else { const nx=SKINS.find(k=>k.need>progress.wins); if(nx){ const left=nx.need-progress.wins; rw.innerHTML=`${left} more win${left>1?'s':''} to unlock <b>${esc(nx.name)}</b>.`; rw.classList.add('soft'); rw.hidden=false; } }
   }
   if(G.level!=null && win){ st=1+(time<=G.par?1:0)+(run.lost===0?1:0); progress.stars[G.level]=Math.max(progress.stars[G.level]||0,st); save('od-progress',progress); }
   $('endTitle').textContent=win?'Victory':'Defeat'; $('endTitle').style.color=win?'#8fe3ff':'#ff7a7a';
@@ -1570,7 +1745,7 @@ function frame(now){
   miniT-=dt; if(miniT<=0){ miniT=1/15; drawMini(); }
   requestAnimationFrame(frame);
 }
-let rT; addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(()=>{ resize(); if(G){ planets.forEach(p=>{ p.station=null; if(!customSkins.length) p.tex=null; }); } },150); });
+let rT; addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(()=>{ resize(); if(G){ planets.forEach(p=>{ p.station=null; p.fungus=null; p.dtex=null; if(!customSkins.length) p.tex=null; }); } },150); });
 window.__od={get planets(){return planets}, get ships(){return ships}, toScreen:p=>({x:offX+p.x*scale,y:offY+p.y*scale}), get energy(){return energy}, get state(){return state}, startLevel:i=>startGame(levelCfg(i))};
 function applyTheme(){ document.body.classList.toggle('amoled',AMO()); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=AMO()?'#000000':'#010309'; if(VW) makeBackground(); }
 // Android back button (used by the app version)

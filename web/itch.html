@@ -410,6 +410,7 @@ let DPR=1, VW=0, VH=0, scale=1, baseScale=1, offX=0, offY=0;
 let cam = {x:0,y:0,z:1};
 let world = {w:660,h:1000};
 let planets=[], ships=[], sparks=[], flashes=[], beams=[], star=null, core=null;
+let selShips=new Set();
 let fleets=[], selFleets=new Set(), fleetSeq=0, AUTOP=false;
 let selected = new Set(), sendPct=.5, rallyMode=false, warpMode=false;
 let state='menu', paused=false, speed=1, time=0, shake=0;
@@ -1377,6 +1378,7 @@ function update(dt){
   combat(dt);
   if(ships.some(s=>s.dead)) ships=ships.filter(s=>!s.dead);
   if(fleets.length){ for(const F of fleets) F.ships=F.ships.filter(s=>!s.dead&&s.st===2&&s.fleet===F); fleets=fleets.filter(F=>F.ships.length); for(const F of [...selFleets]) if(!fleets.includes(F)) selFleets.delete(F); }
+  if(selShips.size) for(const sh of [...selShips]) if(sh.dead||sh.st!==1) selShips.delete(sh);
   for(const p of planets) if(p.orbit.length && p.orbit.some(s=>s.dead||s.p!==p||s.st!==0)) p.orbit=p.orbit.filter(s=>!s.dead&&s.p===p&&s.st===0);
   for(const sp of sparks){ sp.t+=dt; sp.x+=sp.vx*dt; sp.y+=sp.vy*dt; if(sp.k==='fireworks'){ sp.vx*=.965; sp.vy=sp.vy*.965+14*dt; } } sparks=sparks.filter(sp=>sp.t<sp.life);
   for(const b of beams) b.t+=dt; beams=beams.filter(b=>b.t<.12);
@@ -1588,6 +1590,8 @@ function draw(){
     const y=p.y+p.r+ORBIT_GAP+16;
     ctx.lineWidth=3*inv; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(tag,p.x,y); ctx.fillStyle=col; ctx.fillText(tag,p.x,y);
   }
+  // selected ships in flight
+  if(selShips.size){ ctx.lineWidth=1.2*inv; ctx.strokeStyle=`rgba(255,255,255,${.55+.35*Math.sin(time*6)})`; ctx.beginPath(); for(const sh of selShips){ ctx.moveTo(sh.x+7,sh.y); ctx.arc(sh.x,sh.y,7,0,7); } ctx.stroke(); }
   // fleets
   for(const F of fleets){
     if(F.o!==1) continue;
@@ -1644,15 +1648,15 @@ function hud(){
   $('power').innerHTML=tot.map((t,i)=>`<i style="width:${(t/sum*100).toFixed(1)}%;background:${FACTIONS[i+1].color}"></i>`).join('');
   $('stats').textContent=`${planets.filter(p=>p.owner===1).length} worlds · ${counts[1]} ships · ${fmt(time)}`;
   const gl=$('goal'); const showGoal=G.level!=null || G.goal.type!=='conquer' || !!G.daily; gl.hidden=!showGoal; if(showGoal) gl.textContent=(G.level!=null?`${G.level+1}. ${LEVELS[G.level].n} · `:G.daily?'Daily challenge · ':'')+goalText();
-  const sel=[...selected], fsel=[...selFleets], fcount=fsel.reduce((a,F)=>a+F.ships.length,0);
+  const sel=[...selected], fsel=[...selFleets], fcount=fsel.reduce((a,F)=>a+F.ships.length,0)+selShips.size;
   let info;
   if(rallyMode) info='<b>Rally:</b> '+(DESK?'click':'tap')+' a destination ('+(DESK?'click':'tap')+' the source to clear)';
-  else if(fsel.length && !sel.length) info=`<b>${fsel.length===1?'Fleet':fsel.length+' fleets'}</b> · ${fcount} ships · `+(DESK?'right-click a planet or empty space':'tap a planet or empty space');
+  else if((fsel.length||selShips.size) && !sel.length) info=`<b>${fsel.length?(fsel.length===1?'Fleet':fsel.length+' fleets'):'Ships in flight'}</b> · ${fcount} ships · `+(DESK?'right-click a planet or empty space':'tap a planet or empty space');
   else if(fsel.length) info=`<b>${sel.length} planet${sel.length>1?'s':''} + ${fsel.length} fleet${fsel.length>1?'s':''}</b> · ${sel.reduce((a,p)=>a+p.orbit.length,0)+fcount} ships ready`;
   else if(sel.length===1){ const p=sel[0]; info=`<b>Lv ${p.level}</b>${TYPES[p.type].label?' · '+TYPES[p.type].label:''} · ${p.orbit.length} ships · building <b>${CLASSES[p.build].name}s</b> ${shipsPerSec(p).toFixed(2)}/s${p.gate!==null?' · warp linked':''}${p.rally!==null?' · rallying':''}`; }
   else if(sel.length>1) info=`<b>${sel.length} planets</b> · ${sel.reduce((a,p)=>a+p.orbit.length,0)} ships ready`;
   else info = DESK ? 'Click a planet, right-click a target or empty space' : 'Tap your planet, then a planet or empty space';
-  setLabel('allBtn', !DESK && (sel.length||fsel.length) ? 'Clear' : 'All');
+  setLabel('allBtn', !DESK && anySel() ? 'Clear' : 'All');
   if($('info').innerHTML!==info) $('info').innerHTML=info;
   setLabel('buildBtn', sel.length ? CLASSES[sel[0].build].name : 'Build');
   $('buildBtn').disabled=!sel.length;
@@ -1668,12 +1672,15 @@ let pendingPath=[], groups={}, lastGroup={k:null,t:0}, mouseIn=false;
 const mouse={x:-1,y:-1}, keys=new Set();
 function hitPlanet(x,y){ let best=null,bd=1e9; for(const p of planets){ const d=Math.hypot(p.x-x,p.y-y), lim=p.r+(DESK?Math.max(8,12/scale):Math.max(14,22/scale)); if(d<lim&&d<bd){ bd=d; best=p; } } return best; }
 function hitFleet(x,y){ let best=null,bd=1e9; for(const F of fleets){ if(F.o!==1) continue; const d=Math.hypot(F.x-x,F.y-y), lim=10+Math.sqrt(F.ships.length)*3.4+(DESK?Math.max(6,10/scale):Math.max(12,20/scale)); if(d<lim&&d<bd){ bd=d; best=F; } } return best; }
-const anySel=()=>selected.size>0||selFleets.size>0;
+const anySel=()=>selected.size>0||selFleets.size>0||selShips.size>0;
+function takeSelShips(frac){ const arr=[...selShips].filter(s=>!s.dead&&s.st===1&&s.o===1); const n=Math.max(arr.length?1:0,Math.floor(arr.length*frac)); const out=arr.slice(0,n); out.forEach(s=>selShips.delete(s)); return out; }
+function clearSel(){ selected.clear(); selFleets.clear(); selShips.clear(); }
 function sendFrom(srcs, target, fsrcs){
   fsrcs=fsrcs||[...selFleets];
   let n=0; for(const p of srcs) if(p!==target && p.owner===1) n+=send(p,target,sendPct);
   for(const F of fsrcs){ const out=takeFleet(F,sendPct); out.forEach(s=>launch(s,target,null)); n+=out.length; }
-  if(n){ flashes.push({x:target.x,y:target.y,r:target.r,t:.45,life:.8,grow:30,c:FACTIONS[1].color}); sfx.send(); if(!DESK && target.owner===1){ selected.clear(); selFleets.clear(); } }
+  { const out=takeSelShips(sendPct); out.forEach(s=>{ s.path=null; launch(s,target,null); }); n+=out.length; }
+  if(n){ flashes.push({x:target.x,y:target.y,r:target.r,t:.45,life:.8,grow:30,c:FACTIONS[1].color}); sfx.send(); if(!DESK && target.owner===1){ clearSel(); } }
   else toast('No ships ready');
 }
 function gatherAt(srcs, fsrcs, x, y){
@@ -1682,13 +1689,15 @@ function gatherAt(srcs, fsrcs, x, y){
   let n=0;
   for(const p of srcs){ if(p.owner!==1) continue; takeShips(p,sendPct).forEach(s=>{ joinFleet(s,F); n++; }); }
   for(const G of fsrcs){ if(G===F) continue; takeFleet(G,sendPct).forEach(s=>{ joinFleet(s,F); n++; }); }
+  takeSelShips(sendPct).forEach(s=>{ joinFleet(s,F); n++; });
   if(!F.ships.length){ fleets=fleets.filter(f=>f!==F); toast('No ships ready'); return; }
   flashes.push({x:F.x,y:F.y,r:6,t:.4,life:.7,grow:20,c:FACTIONS[1].color}); sfx.send();
-  selected.clear(); selFleets.clear(); selFleets.add(F);
+  clearSel(); selFleets.add(F);
 }
 function commitPath(){
   if(!pendingPath.length) return;
   let n=0; for(const p of selected) n+=sendPath(p,pendingPath,sendPct);
+  takeSelShips(sendPct).forEach(s=>{ s.path=pendingPath.slice(1); launch(s,pendingPath[0],null); n++; });
   for(const F of selFleets){ const out=takeFleet(F,sendPct); out.forEach(s=>{ s.path=pendingPath.slice(1); launch(s,pendingPath[0],null); }); n+=out.length; }
   if(n){ sfx.send(); toast(`Fleet routed through ${pendingPath.length} waypoint${pendingPath.length>1?'s':''}`); }
   pendingPath=[];
@@ -1724,8 +1733,6 @@ cv.addEventListener('pointerdown', e=>{
   try{ cv.setPointerCapture(e.pointerId); }catch(_){}
   pointer={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,moved:false,start:p,fstart:fl,mode:null,sources:[],fsources:[],shift:e.shiftKey,cam0:{x:cam.x,y:cam.y}};
   if(e.button===1){ pointer.mode='pan'; e.preventDefault(); }
-  else if(p && p.owner===1 && !rallyMode){ pointer.mode='drag'; if(selected.has(p)){ pointer.sources=[...selected]; pointer.fsources=[...selFleets]; } else pointer.sources=[p]; }
-  else if(fl && !rallyMode){ pointer.mode='drag'; if(selFleets.has(fl)){ pointer.sources=[...selected]; pointer.fsources=[...selFleets]; } else pointer.fsources=[fl]; }
   else pointer.mode='box';
 });
 cv.addEventListener('pointermove', e=>{
@@ -1749,17 +1756,17 @@ function pointerEnd(e){
     const p=P.start, fl=P.fstart;
     if(modeTap(p)) return;
     if(fl){
-      if(DESK){ if(P.shift){ if(selFleets.has(fl)) selFleets.delete(fl); else selFleets.add(fl); } else { selected.clear(); selFleets.clear(); selFleets.add(fl); } }
+      if(DESK){ if(P.shift){ if(selFleets.has(fl)) selFleets.delete(fl); else selFleets.add(fl); } else { clearSel(); selFleets.add(fl); } }
       else { if(selFleets.has(fl)) selFleets.delete(fl); else if(anySel()) gatherAt([...selected],[...selFleets],fl.x,fl.y); else selFleets.add(fl); }
       sfx.click(); return;
     }
     if(!p){
-      if(DESK){ if(!P.shift){ selected.clear(); selFleets.clear(); } }
+      if(DESK){ if(!P.shift){ clearSel(); } }
       else if(anySel()) gatherAt([...selected],[...selFleets],w.x,w.y);
       return;
     }
     if(p.owner===1){
-      if(DESK){ if(P.shift){ if(selected.has(p)) selected.delete(p); else selected.add(p); } else { selected.clear(); selFleets.clear(); selected.add(p); } }
+      if(DESK){ if(P.shift){ if(selected.has(p)) selected.delete(p); else selected.add(p); } else { clearSel(); selected.add(p); } }
       else { if(selected.has(p)) selected.delete(p); else if(anySel()) sendFrom([...selected],p); else selected.add(p); }
       sfx.click();
     } else if(anySel()) sendFrom([...selected],p);
@@ -1773,12 +1780,11 @@ function pointerEnd(e){
   else if(P.mode==='box'){
     const a=toWorld(P.sx,P.sy), x0=Math.min(a.x,w.x), x1=Math.max(a.x,w.x), y0=Math.min(a.y,w.y), y1=Math.max(a.y,w.y);
     const inBox=(x,y,r=0)=>x+r>x0 && x-r<x1 && y+r>y0 && y-r<y1;
-    if(!P.shift){ selected.clear(); selFleets.clear(); }
+    if(!P.shift){ clearSel(); }
     for(const p of planets) if(p.owner===1 && inBox(p.x,p.y,p.r)) selected.add(p);
     for(const F of fleets) if(F.o===1 && inBox(F.x,F.y)) selFleets.add(F);
     // ships in flight inside the box stop and form a fleet
-    const fly=ships.filter(s=>s.o===1 && !s.dead && s.st===1 && inBox(s.x,s.y));
-    if(fly.length){ const cx=fly.reduce((q,s)=>q+s.x,0)/fly.length, cy=fly.reduce((q,s)=>q+s.y,0)/fly.length; const F=fleetAt(cx,cy,1); fly.forEach(s=>joinFleet(s,F)); selFleets.add(F); }
+    for(const sh of ships) if(sh.o===1 && !sh.dead && sh.st===1 && inBox(sh.x,sh.y)) selShips.add(sh);
     for(const F of [...selFleets]) if(!fleets.includes(F)) selFleets.delete(F);
     rallyMode=false;
   }
@@ -1794,7 +1800,7 @@ mini.addEventListener('pointerup', ()=>{ mini._drag=false; });
 
 function setPct(v){ sendPct=v; document.querySelectorAll('#pct button').forEach(b=>b.classList.toggle('on',+b.dataset.p===v)); }
 document.querySelectorAll('#pct button').forEach(b=>b.addEventListener('click',()=>setPct(+b.dataset.p)));
-$('allBtn').addEventListener('click', ()=>{ if(!DESK && (selected.size||selFleets.size)){ selected.clear(); selFleets.clear(); rallyMode=false; } else selectAll(); });
+$('allBtn').addEventListener('click', ()=>{ if(!DESK && anySel()){ clearSel(); rallyMode=false; } else selectAll(); });
 $('upBtn').addEventListener('click',()=>{ let n=0; for(const p of selected) if(upgrade(p)) n++; if(n) toast(n===1?'Planet upgraded':`${n} planets upgraded`); });
 $('buildBtn').addEventListener('click',()=>{ const sel=[...selected]; if(!sel.length) return; const next=CLASS_ORDER[(CLASS_ORDER.indexOf(sel[0].build)+1)%CLASS_ORDER.length]; sel.forEach(p=>{ p.build=next; }); toast(`Building ${CLASSES[next].name}s`); sfx.click(); });
 $('rallyBtn').addEventListener('click',()=>{ if(selected.size){ rallyMode=!rallyMode; warpMode=false; } });
@@ -1826,7 +1832,7 @@ addEventListener('keydown', e=>{
   else if(k==='r') $('rallyBtn').click();
   else if(k==='f') setSpeed(SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length]);
   else if(k==='h'||k==='home') $('viewBtn').click();
-  else if(k==='escape'){ selected.clear(); selFleets.clear(); rallyMode=warpMode=false; pendingPath=[]; }
+  else if(k==='escape'){ clearSel(); rallyMode=warpMode=false; pendingPath=[]; }
   else if(k==='+'||k==='=') zoomAt(1.25,VW/2,VH/2);
   else if(k==='-') zoomAt(.8,VW/2,VH/2);
   else if(k.length===1 && 'zxcv'.includes(k)) setPct([.25,.5,.75,1]['zxcv'.indexOf(k)]);
@@ -2027,7 +2033,7 @@ function restoreGame(S){
     if(s.st===0 && s.p) s.p.orbit.push(s);
     return s; }).filter(s=>s.p);
   fleets=fleets.filter(F=>F.ships.length);
-  sparks=[]; flashes=[]; beams=[]; selected.clear(); selFleets.clear(); rallyMode=false; pendingPath=[]; groups={}; shake=0; tut=null; $('hint').hidden=true;
+  sparks=[]; flashes=[]; beams=[]; clearSel(); rallyMode=false; pendingPath=[]; groups={}; shake=0; tut=null; $('hint').hidden=true;
   const skins=customSkins.filter(i=>i.complete&&i.naturalWidth); if(skins.length) planets.forEach((p,i)=>{ p.skin=skins[i%skins.length]; });
   state='play'; setSpeed(1); fitWorld(); computeVis(); hud(); paused=true; show('pause');
 }
@@ -2039,7 +2045,7 @@ addEventListener('pagehide',saveGame);
 function startGame(cfg){
   G=cfg; lastG=cfg; audioInit(); AUTOP=false;
   state='play'; paused=false; time=0; setSpeed(1); coreHold=0;
-  selected.clear(); selFleets.clear(); rallyMode=warpMode=false; pendingPath=[]; groups={}; eliminated=new Set(); shake=0;
+  clearSel(); rallyMode=warpMode=false; pendingPath=[]; groups={}; eliminated=new Set(); shake=0;
   run={kills:0,captured:0,lost:0,built:0};
   energy=[0,1,1,1,1,1];
   aiState=[null,null]; G.rivals.forEach((r,i)=>{ aiState[i+2]={pers:r,t:2+i*.5}; });

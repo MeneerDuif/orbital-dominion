@@ -357,8 +357,8 @@ const UP_COST = [0, 20, 40];
 const E_MAX = 6, E_RATE = 1/10;
 
 const LEVELS = [
-  {n:'First Light', b:'A lone rival has settled nearby. Learn the basics: select your world, send ships, take planets.', riv:['turtle'], diff:0, size:0, goal:{type:'conquer'}, par:300},
-  {n:'Land Grab', b:'Grow fast. Own 8 planets at the same time.', riv:['turtle'], diff:0, size:1, goal:{type:'planets',n:8}, par:180},
+  {n:'Land Grab', b:'Your first command. Learn the basics: select your world, send ships, take planets. Own 8 planets at the same time to win.', riv:['turtle'], diff:0, size:1, goal:{type:'planets',n:8}, par:180},
+  {n:'First Light', b:'A lone rival has settled nearby. Take every one of its planets.', riv:['turtle'], diff:0, size:0, goal:{type:'conquer'}, par:300},
   {n:'Into the Dark', b:'Fog of war hides what you cannot see. Fast scouts make good eyes.', riv:['opportunist'], diff:1, size:1, fog:1, goal:{type:'conquer'}, par:480},
   {n:'The Rush', b:'Two aggressors are coming straight for you. Hold out for 3 minutes.', riv:['aggressor','aggressor'], diff:1, size:0, goal:{type:'survive',t:180}, par:180},
   {n:'Shell Game', b:'A turtle hides behind fully upgraded shields. Bombers crack shields four times faster.', riv:['turtle'], diff:1, size:1, eLvl:3, goal:{type:'conquer'}, par:720},
@@ -373,7 +373,7 @@ const LEVELS = [
   {n:'Clockwork', b:'A turning system. Own 12 planets at the same time.', riv:['aggressor','turtle'], diff:2, size:1, lay:'rings', goal:{type:'planets',n:12}, par:420},
   {n:'Gauntlet', b:'Three hard rivals hidden in the fog.', riv:['aggressor','opportunist','turtle'], diff:2, size:2, fog:1, goal:{type:'conquer'}, par:900},
   {n:'Dominion', b:'Everything at once: four rivals, fog of war, supply lines. Take the galaxy.', riv:['aggressor','opportunist','turtle','aggressor'], diff:2, size:2, fog:1, sup:1, goal:{type:'conquer'}, par:1200},
-  {n:'The Ring', b:'Constellations begin. Sixteen worlds in a perfect circle around a Core. Go left, go right, or go through the middle.', riv:['opportunist'], diff:1, size:1, shape:'ring', goal:{type:'conquer'}, par:360},
+  {n:'The Ring', b:'Constellations begin. Twelve worlds in a perfect circle around a Core. Go left, go right, or go through the middle.', riv:['opportunist'], diff:1, size:1, shape:'ring', goal:{type:'conquer'}, par:360},
   {n:'Crossroads', b:'Four arms meet at one Core. Whoever holds the centre can strike anywhere.', riv:['aggressor','turtle','opportunist'], diff:1, size:1, shape:'cross', goal:{type:'conquer'}, par:660},
   {n:'Spiral Arms', b:'Two arms wind out from a Forge at the heart of the galaxy.', riv:['turtle'], diff:1, size:1, shape:'spiral', goal:{type:'conquer'}, par:420},
   {n:'The Lattice', b:'A perfect grid, an empire in every corner.', riv:['aggressor','opportunist','turtle'], diff:1, size:1, shape:'grid', goal:{type:'conquer'}, par:900},
@@ -467,6 +467,7 @@ const AMO = () => settings.theme===1;
 const progress = load('od-progress', {stars:{}});
 if(!progress.unlocks) progress.unlocks={};
 if(!progress.beaten) progress.beaten={};
+if(!progress.swap12){ const a=progress.stars[0], b=progress.stars[1]; if(a!=null||b!=null){ progress.stars[0]=b; progress.stars[1]=a; if(b==null) delete progress.stars[0]; if(a==null) delete progress.stars[1]; } progress.swap12=1; save('od-progress',progress); }
 const MAPS=[
   ['random','Classic',5],['core','Core world',5],['rings','Orbiting star',5],['center','Surrounded',5],
   ...Object.entries(SHAPE_MAPS).map(([k,v])=>['shape:'+k,v.name,v.max]),
@@ -1956,7 +1957,7 @@ function renderCamp(){
   const total=Object.values(progress.stars).reduce((a,b)=>a+b,0);
   $('campSub').textContent=`${total} of ${LEVELS.length*3} stars. ★ win · ★ beat the par time · ★ never lose a planet.`;
   $('path').innerHTML=LEVELS.map((L,i)=>{
-    const st=progress.stars[i]||0, locked=i>0 && !progress.stars[i-1];
+    const st=progress.stars[i]||0, locked=i>0 && !progress.stars[i-1] && !progress.stars[i];
     return `<button class="node${locked?' locked':''}" data-l="${i}" ${locked?'disabled':''}><span class="num">${i+1}</span><span class="nm">${esc(L.n)}<span>${esc(goalLong(L.goal))}</span></span><span class="stars">${starsHtml(st)}</span></button>`;
   }).join('');
   $('path').querySelectorAll('.node').forEach(b=>b.addEventListener('click',()=>{ sfx.click(); openBrief(+b.dataset.l); }));
@@ -2047,7 +2048,7 @@ const TUT=[
   {t:()=>'Your ships are on their way. When enough arrive, the planet is yours and starts building ships too.', done:()=>planets.filter(p=>p.owner===1).length>1, min:2},
   {t:()=>DESK?'Tip: right-click empty space to gather ships there as a fleet. Click the fleet later to send it on.':'Tip: tap empty space to gather ships there as a fleet. Tap the fleet later to send it on.', done:()=>fleets.some(F=>F.o===1), min:2, max:20},
   {t:()=>'Once a planet has 20 ships, select it and press Upgrade. It builds faster and its shield gets stronger.', done:()=>planets.some(p=>p.owner===1&&p.level>1), min:2, max:22},
-  {t:()=>`The ${FACTIONS[2].name} empire is your rival. Take all of its planets to win. Good luck, commander!`, done:()=>false, max:8},
+  {t:()=>`${goalLong(G.goal).replace(/\.$/,'')} to win. Watch out for the ${FACTIONS[2].name} empire. Good luck, commander!`, done:()=>false, max:8},
 ];
 function showHint(){ const h=$('hint'); if(!tut){ h.hidden=true; return; } h.hidden=false; $('hintText').textContent=TUT[tut.i].t(); }
 function tutTick(dt){ if(!tut) return; tut.t+=dt; const st=TUT[tut.i]; if((st.done() && tut.t>=(st.min||0)) || (st.max && tut.t>=st.max)){ tut.i++; tut.t=0; if(tut.i>=TUT.length){ tutEnd(); return; } showHint(); sfx.click(); } }

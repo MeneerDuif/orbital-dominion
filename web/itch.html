@@ -160,6 +160,10 @@ h3.sec{font:800 15px Orbitron,sans-serif;color:var(--gold1);margin:22px 0 4px;le
 #hint button{min-height:36px;font-size:12px;padding:0 10px;flex:none}
 .desk #hint{top:74px}
 button[hidden]{display:none!important}
+.row{flex-wrap:wrap}
+.volw{display:flex;align-items:center;gap:6px;margin-left:auto}
+input.vol{width:110px;min-height:44px;accent-color:#c9a24a;cursor:pointer}
+.volw output{font:600 12px "Exo 2",sans-serif;color:var(--dim);min-width:34px;text-align:right}
 @media (prefers-reduced-motion:reduce){#power i{transition:none}}
 </style>
 </head>
@@ -285,8 +289,8 @@ button[hidden]{display:none!important}
 
   <div class="card" id="scrSettings" hidden>
     <h2>Settings</h2>
-    <div class="row"><span>Sound effects</span><div class="seg" data-set="sfx"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
-    <div class="row"><span>Music</span><div class="seg" data-set="music"><button data-v="0">Off</button><button data-v="1">Soundtrack</button><button data-v="2">Generated</button></div></div>
+    <div class="row"><span>Sound effects</span><div class="seg" data-set="sfx"><button data-v="0">Off</button><button data-v="1">On</button></div><span class="volw"><input type="range" class="vol" data-vol="sfxVol" min="0" max="100" step="5" aria-label="Sound effects volume"><output data-volout="sfxVol"></output></span></div>
+    <div class="row"><span>Music</span><div class="seg" data-set="music"><button data-v="0">Off</button><button data-v="1">Soundtrack</button><button data-v="2">Generated</button></div><span class="volw"><input type="range" class="vol" data-vol="musicVol" min="0" max="100" step="5" aria-label="Music volume"><output data-volout="musicVol"></output></span></div>
     <div class="row"><span>Your colour</span><div id="colorPick" class="swatches" role="group" aria-label="Your colour"></div></div>
     <div class="row"><span>Theme</span><div class="seg" data-set="theme"><button data-v="0">Space</button><button data-v="1">AMOLED</button></div></div>
     <div class="row"><span>Screen shake</span><div class="seg" data-set="shake"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
@@ -312,8 +316,8 @@ button[hidden]{display:none!important}
 
   <div class="card" id="scrPause" hidden style="text-align:center">
     <h2>Paused</h2>
-    <div class="row"><span>Sound effects</span><div class="seg" data-set="sfx"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
-    <div class="row"><span>Music</span><div class="seg" data-set="music"><button data-v="0">Off</button><button data-v="1">Soundtrack</button><button data-v="2">Generated</button></div></div>
+    <div class="row"><span>Sound effects</span><div class="seg" data-set="sfx"><button data-v="0">Off</button><button data-v="1">On</button></div><span class="volw"><input type="range" class="vol" data-vol="sfxVol" min="0" max="100" step="5" aria-label="Sound effects volume"><output data-volout="sfxVol"></output></span></div>
+    <div class="row"><span>Music</span><div class="seg" data-set="music"><button data-v="0">Off</button><button data-v="1">Soundtrack</button><button data-v="2">Generated</button></div><span class="volw"><input type="range" class="vol" data-vol="musicVol" min="0" max="100" step="5" aria-label="Music volume"><output data-volout="musicVol"></output></span></div>
     <button class="big" id="resumeBtn">Resume</button>
     <button class="big alt" id="quitBtn">Quit to menu</button>
   </div>
@@ -438,7 +442,8 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // =============== STORAGE ===============
 function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)||'null'); return v ? Object.assign(d, v) : d; }catch(_){ return d; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
-const settings = load('od-settings', {sfx:1, music:1, shake:reduceMotion?0:1, theme:0, skin:0, color:0, track:'shuffle'});
+const settings = load('od-settings', {sfx:1, music:1, shake:reduceMotion?0:1, theme:0, skin:0, color:0, track:'shuffle', sfxVol:60, musicVol:70});
+const sfxGain=()=>settings.sfxVol/100*2, musicGain=()=>settings.musicVol/100;
 const COLORS=[['Azure','#4fc3ff'],['Crimson','#ff5a5f'],['Verdant','#5dff8a'],['Amber','#ffc145'],['Violet','#c77dff'],['Rose','#ff7ac8'],['Teal','#2ee6c9'],['Tangerine','#ff8c42'],['Pearl','#e8eef8']];
 const RIVAL_DEFAULTS=['Crimson','Verdant','Amber','Violet'];
 function applyColors(){
@@ -556,7 +561,7 @@ const trackUnlocked=t=>(progress.wins||0)>=t.need;
 const BGM={el:null, cur:null, blob:{}, started:false};
 function bgmEl(){
   if(BGM.el) return BGM.el;
-  const el=new Audio(); el.preload='auto'; el.volume=.5;
+  const el=new Audio(); el.preload='auto'; el.volume=Math.min(1,.5*musicGain());
   el.addEventListener('ended',()=>{ if(!el.loop) bgmUpdate(true); });
   el.addEventListener('error',()=>{ // some hosts only allow media from blob: URLs, so retry through fetch
     const t=BGM.cur; if(!t || BGM.blob[t.id]) return;
@@ -588,7 +593,7 @@ function renderTrackSel(){
   sel.value=settings.track&&TRACKS.some(t=>t.id===settings.track&&trackUnlocked(t))?settings.track:'shuffle';
   $('trackNote').textContent = settings.music===1 && BGM.cur ? 'Now playing: '+BGM.cur.name : settings.music===2 ? 'Generated music is on: endless ambient synths made by the game.' : '';
 }
-function applyAudio(){ if(!AU.ctx) return; AU.sfx.gain.value = settings.sfx ? 1 : 0; AU.mus.gain.value = settings.music===2 ? 1 : 0; bgmUpdate(); }
+function applyAudio(){ if(BGM.el) BGM.el.volume=Math.min(1,.5*musicGain()); if(!AU.ctx) return; AU.sfx.gain.value = settings.sfx ? sfxGain() : 0; AU.mus.gain.value = settings.music===2 ? musicGain() : 0; bgmUpdate(); }
 function thr(k, s){ const a=AU.ctx; if(!a || !settings.sfx) return false; const t=a.currentTime; if(AU.last[k] && t-AU.last[k] < s) return false; AU.last[k]=t; return true; }
 function tone(o){
   const a=AU.ctx; if(!a) return;
@@ -1928,7 +1933,11 @@ function fillMapSel(){
     +'<optgroup label="Other"><option value="shapes">Random constellation</option></optgroup>';
   sel.addEventListener('change',()=>{ skirm.lay=sel.value; const mx=skirm.lay==='shapes'?5:mapMax(skirm.lay); if(skirm.rivals>mx-1) skirm.rivals=mx-1; save(DESK?'od-skirm-d':'od-skirm-m',skirm); syncSegs(); });
 }
+function syncVol(){ document.querySelectorAll('input.vol').forEach(i=>{ i.value=settings[i.dataset.vol]; }); document.querySelectorAll('[data-volout]').forEach(o=>{ o.textContent=settings[o.dataset.volout]+'%'; }); }
+document.addEventListener('input',e=>{ const i=e.target; if(!i||!i.dataset||!i.dataset.vol) return; settings[i.dataset.vol]=+i.value; save('od-settings',settings); audioInit(); applyAudio(); syncVol(); });
+document.addEventListener('change',e=>{ const i=e.target; if(i&&i.dataset&&i.dataset.vol==='sfxVol') sfx.click(); });
 function syncSegs(){
+  syncVol();
   fillMapSel();
   if(!MAPS.some(m=>m[0]===skirm.lay) && skirm.lay!=='shapes') skirm.lay='random';
   for(const o of $('mapSel').options) if(o.dataset.label) o.textContent=(progress.beaten[o.value]?'✓ ':'')+o.dataset.label;

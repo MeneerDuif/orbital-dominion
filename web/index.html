@@ -564,7 +564,7 @@ const sfx = {
   zap(){ if(thr('zap',.05)) tone({f:1500+Math.random()*900,f2:260,type:'square',dur:.07,vol:.018,lp:3000}); },
   boom(){ if(thr('boom',.06)) noise({dur:.22,vol:.13,freq:900,f2:120,white:true}); },
   bigBoom(){ if(thr('bb',.2)){ noise({dur:.9,vol:.35,freq:400,f2:60}); tone({f:90,f2:35,dur:.8,vol:.18}); } },
-  capture(){ if(thr('cap',.2) && !playBuf('capture',.9)) [523,659,784,1046].forEach((f,i)=>tone({f,type:'triangle',dur:.4,vol:.07,delay:i*.07})); },
+  capture(){ if(thr('cap',.2) && !playBuf('capture',.45)) [523,659,784,1046].forEach((f,i)=>tone({f,type:'triangle',dur:.4,vol:.07,delay:i*.07})); },
   lost(){ if(thr('lost',.3) && !playBuf('lost',.9)) [392,330,262].forEach((f,i)=>tone({f,type:'triangle',dur:.45,vol:.08,delay:i*.1})); },
   upgrade(){ if(thr('up',.15)){ tone({f:260,f2:780,type:'sawtooth',dur:.45,vol:.04,lp:2000}); tone({f:1040,type:'sine',dur:.5,vol:.05,delay:.3}); } },
   shield(){ if(thr('sh',.15)){ tone({f:180,f2:620,dur:.7,vol:.1}); tone({f:360,f2:1240,dur:.7,vol:.04,type:'triangle'}); } },

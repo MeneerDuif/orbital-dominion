@@ -210,13 +210,14 @@ button[hidden]{display:none!important}
       <summary>How to play</summary>
       <button class="big alt" id="replayTut" style="margin:6px 0 10px">Replay the tutorial</button>
       <ul class="mobonly">
-        <li><b>Tap</b> your planet to select it, then <b>tap</b> any planet to send ships. Or <b>drag</b> from your planet to the target.</li>
+        <li><b>Tap</b> your planet to select it, then <b>tap</b> any planet to send ships. Or <b>swipe</b> from your planet to the target and release. Giving an order clears the selection.</li>
+        <li>A quick <b>double-tap</b> anywhere selects all your planets, fleets and ships in flight.</li>
         <li><b>Tap empty space</b> with something selected to gather ships there as a fleet. <b>Tap a fleet</b> to select it, then send it on like a planet.</li>
         <li><b>Drag on empty space</b> to box-select planets, fleets and ships in flight (ships in flight stop and form a fleet). <b>Clear</b> deselects.</li>
         <li>The <b>%</b> buttons set how much of each fleet leaves.</li>
       </ul>
       <ul class="deskonly">
-        <li><b>Left-click</b> selects a planet or fleet, <b>Shift-click</b> adds, <b>drag a box</b> selects planets, fleets and ships in flight (ships in flight stop and form a fleet), <b>double-click</b> selects everything.</li>
+        <li><b>Left-click</b> selects a planet or fleet, <b>Shift-click</b> adds, <b>drag a box</b> selects planets, fleets and ships in flight, a quick <b>double-click</b> anywhere selects everything. Giving an order clears the selection.</li>
         <li><b>Right-click</b> a planet to send ships there, or <b>right-click empty space</b> to gather them there as a fleet. <b>Shift+right-click</b> several planets to plot waypoints, then release Shift: ships fly through each waypoint to the last one.</li>
         <li><b>Wheel</b> zooms, <b>middle-drag</b>, <b>arrow keys</b> or pushing the mouse to the screen edge pans, <b>H</b> resets, click the <b>minimap</b> to jump.</li>
         <li><b>Ctrl+1–9</b> saves a control group, <b>1–9</b> recalls it, twice jumps there. Z X C V set fleet size, F cycles game speed.</li>
@@ -1667,7 +1668,7 @@ function hud(){
 }
 
 // =============== INPUT ===============
-let pendingPath=[], groups={}, lastGroup={k:null,t:0}, mouseIn=false;
+let lastTap=null, pendingPath=[], groups={}, lastGroup={k:null,t:0}, mouseIn=false;
 const mouse={x:-1,y:-1}, keys=new Set();
 function hitPlanet(x,y){ let best=null,bd=1e9; for(const p of planets){ const d=Math.hypot(p.x-x,p.y-y), lim=p.r+(DESK?Math.max(8,12/scale):Math.max(14,22/scale)); if(d<lim&&d<bd){ bd=d; best=p; } } return best; }
 function hitFleet(x,y){ let best=null,bd=1e9; for(const F of fleets){ if(F.o!==1) continue; const d=Math.hypot(F.x-x,F.y-y), lim=10+Math.sqrt(F.ships.length)*3.4+(DESK?Math.max(6,10/scale):Math.max(12,20/scale)); if(d<lim&&d<bd){ bd=d; best=F; } } return best; }
@@ -1679,7 +1680,7 @@ function sendFrom(srcs, target, fsrcs, withShips=true){
   let n=0; for(const p of srcs) if(p!==target && p.owner===1) n+=send(p,target,sendPct);
   for(const F of fsrcs){ const out=takeFleet(F,sendPct); out.forEach(s=>launch(s,target,null)); n+=out.length; }
   if(withShips){ const out=takeSelShips(sendPct); out.forEach(s=>{ s.path=null; launch(s,target,null); }); n+=out.length; }
-  if(n){ flashes.push({x:target.x,y:target.y,r:target.r,t:.45,life:.8,grow:30,c:FACTIONS[1].color}); sfx.send(); if(!DESK && target.owner===1){ clearSel(); } }
+  if(n){ flashes.push({x:target.x,y:target.y,r:target.r,t:.45,life:.8,grow:30,c:FACTIONS[1].color}); sfx.send(); clearSel(); rallyMode=false; }
   else toast('No ships ready');
 }
 function gatherAt(srcs, fsrcs, x, y){
@@ -1691,17 +1692,17 @@ function gatherAt(srcs, fsrcs, x, y){
   takeSelShips(sendPct).forEach(s=>{ joinFleet(s,F); n++; });
   if(!F.ships.length){ fleets=fleets.filter(f=>f!==F); toast('No ships ready'); return; }
   flashes.push({x:F.x,y:F.y,r:6,t:.4,life:.7,grow:20,c:FACTIONS[1].color}); sfx.send();
-  clearSel(); selFleets.add(F);
+  clearSel(); rallyMode=false;
 }
 function commitPath(){
   if(!pendingPath.length) return;
   let n=0; for(const p of selected) n+=sendPath(p,pendingPath,sendPct);
   takeSelShips(sendPct).forEach(s=>{ s.path=pendingPath.slice(1); launch(s,pendingPath[0],null); n++; });
   for(const F of selFleets){ const out=takeFleet(F,sendPct); out.forEach(s=>{ s.path=pendingPath.slice(1); launch(s,pendingPath[0],null); }); n+=out.length; }
-  if(n){ sfx.send(); toast(`Fleet routed through ${pendingPath.length} waypoint${pendingPath.length>1?'s':''}`); }
+  if(n){ clearSel(); sfx.send(); toast(`Fleet routed through ${pendingPath.length} waypoint${pendingPath.length>1?'s':''}`); }
   pendingPath=[];
 }
-function selectAll(){ selected.clear(); planets.forEach(p=>{ if(p.owner===1) selected.add(p); }); selFleets.clear(); fleets.forEach(F=>{ if(F.o===1) selFleets.add(F); }); }
+function selectAll(){ clearSel(); planets.forEach(p=>{ if(p.owner===1) selected.add(p); }); fleets.forEach(F=>{ if(F.o===1) selFleets.add(F); }); ships.forEach(sh=>{ if(sh.o===1 && sh.st===1 && !sh.dead) selShips.add(sh); }); }
 function modeTap(p){
   if(rallyMode){ if(p){ for(const s of selected) s.rally=(p===s)?null:p.id; toast(selected.has(p)?'Rally cleared':'Rally point set'); } rallyMode=false; return true; }
   return false;
@@ -1754,6 +1755,9 @@ function pointerEnd(e){
   if(state!=='play'||P.mode==='pan') return;
   const w=toWorld(e.clientX,e.clientY);
   if(!P.moved){
+    const now=performance.now();
+    if(lastTap && now-lastTap.t<330 && Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){ lastTap=null; rallyMode=false; selectAll(); sfx.click(); toast('Everything selected'); return; }
+    lastTap={t:now,x:e.clientX,y:e.clientY};
     const p=P.start, fl=P.fstart;
     if(modeTap(p)) return;
     if(fl){
@@ -1791,7 +1795,7 @@ function pointerEnd(e){
 }
 cv.addEventListener('pointerup', e=>{ if(touchEnd(e)) return; pointerEnd(e); });
 cv.addEventListener('pointercancel', e=>{ touchEnd(e); if(pointer&&e.pointerId===pointer.id) pointer=null; });
-cv.addEventListener('dblclick', e=>{ if(state!=='play'||!DESK) return; const w=toWorld(e.clientX,e.clientY), p=hitPlanet(w.x,w.y); if(p&&p.owner===1) selectAll(); });
+
 cv.addEventListener('wheel', e=>{ e.preventDefault(); if(!DESK||state!=='play'||paused) return; zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY); }, {passive:false});
 function miniJump(e){ if(!mini._k) return; const r=mini.getBoundingClientRect(); cam.x=((e.clientX-r.left)*2-mini._ox)/mini._k; cam.y=((e.clientY-r.top)*2-mini._oy)/mini._k; if(cam.z<1.5) cam.z=1.5; fitWorld(); }
 mini.addEventListener('pointerdown', e=>{ mini.setPointerCapture(e.pointerId); miniJump(e); mini._drag=true; });

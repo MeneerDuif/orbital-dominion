@@ -484,7 +484,8 @@ function applyColors(){
     if(used.has(c[0])) c=COLORS.find(x=>!used.has(x[0]) && !RIVAL_DEFAULTS.slice(f-1).includes(x[0]));
     used.add(c[0]); FACTIONS[f].name=c[0]; FACTIONS[f].color=c[1];
   }
-  if(MONO()){ FACTIONS[0].color='#ffffff'; FACTIONS[1].color='#ffffff'; ['#8f8f8f','#666666','#b3b3b3','#4f4f4f'].forEach((c,i)=>FACTIONS[i+2].color=c); }
+  // Minimal themes: you are white, rivals keep their colours (pre-inverted for W, whose screen is inverted)
+  if(MONO()){ FACTIONS[0].color='#ffffff'; FACTIONS[1].color='#ffffff'; if(THEME()===3) for(let f=2;f<=5;f++) FACTIONS[f].color='#'+(0xffffff^parseInt(FACTIONS[f].color.slice(1),16)).toString(16).padStart(6,'0'); }
   else FACTIONS[0].color='#9aa3b2';
   document.documentElement.style.setProperty('--you',MONO()?'#ffffff':FACTIONS[1].color);
   if(typeof makeShipSprites==='function' && shipSprites.fighter) makeShipSprites();
@@ -1540,18 +1541,7 @@ function drawMonoPlanet(p,ow,inv){
   if(ow===1){ ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
   else {
     ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill();
-    if(ow>1){
-      ctx.save(); ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.clip();
-      const k=(ow-2)%4, gap=Math.max(4,p.r/3.2); ctx.strokeStyle='#fff'; ctx.fillStyle='#fff'; ctx.lineWidth=lw;
-      ctx.beginPath();
-      if(k===1){ for(let y=-p.r;y<=p.r;y+=gap) for(let x=-p.r+((Math.round((y+p.r)/gap))%2)*gap/2;x<=p.r;x+=gap){ ctx.moveTo(p.x+x+gap*.17,p.y+y); ctx.arc(p.x+x,p.y+y,gap*.17,0,7); } ctx.fill(); }
-      else { for(let d=-2*p.r;d<=2*p.r;d+=gap){
-          if(k===0||k===3){ ctx.moveTo(p.x+d-p.r,p.y+p.r); ctx.lineTo(p.x+d+p.r,p.y-p.r); }
-          if(k===3){ ctx.moveTo(p.x+d-p.r,p.y-p.r); ctx.lineTo(p.x+d+p.r,p.y+p.r); }
-          if(k===2&&Math.abs(d)<=p.r){ ctx.moveTo(p.x-p.r,p.y+d); ctx.lineTo(p.x+p.r,p.y+d); } }
-        ctx.stroke(); }
-      ctx.restore();
-    }
+    if(ow>1){ ctx.fillStyle=FACTIONS[ow].color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
     ctx.strokeStyle='#fff'; ctx.lineWidth=lw; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.stroke();
   }
   if(p.home && ow===1){ ctx.strokeStyle='#fff'; ctx.lineWidth=lw; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+ORBIT_GAP*.55,0,7); ctx.stroke(); }
@@ -2093,7 +2083,7 @@ function renderUnlocks(){
     return `<div class="unl${un?'':' locked'}"><canvas width="300" height="180" data-p="${k.id}" aria-label="${esc(k.name)} preview"></canvas><div><b>${esc(k.name)}</b><p>${esc(k.desc)}</p><span class="req">${esc(req)}</span><br>`
       +`<button data-skin="${k.id}" class="${cur===k.id?'on':''}" ${un?'':'disabled'}>${cur===k.id?'Equipped':un?'Equip':'Locked'}</button></div></div>`; }).join('');
   { const ok=campDone(), cur=THEME();
-    h+='<h3 class="sec">Themes</h3>'+[[2,'Minimalist B','Pure black space. Planets are white circles that fill in white when you take them; rivals are hatched; ships are white outlined triangles.'],[3,'Minimalist W','The exact inverse: pure white space with black circles, black fills and black outlined triangles.']].map(([v,n,d])=>`<div class="fx"><span><b style="color:var(--gold1)">${n}</b> · ${esc(d)} <span class="req" style="color:var(--gold2)">${ok?'Unlocked':'Finish the campaign to unlock'}</span></span><div class="seg wrap"><button data-theme="${v}" class="${cur===v?'on':''}" ${ok?'':'disabled'}>${ok?(cur===v?'Equipped':'Equip'):'🔒 Locked'}</button>${cur===v?'<button data-theme="0">Back to Space</button>':''}</div></div>`).join(''); }
+    h+='<h3 class="sec">Themes</h3>'+[[2,'Minimalist B','Pure black space. Planets are white circles that fill in white when you take them; rivals keep their colours; ships are outlined triangles.'],[3,'Minimalist W','The exact inverse: pure white space with black circles and black fills for you, rivals still in colour.']].map(([v,n,d])=>`<div class="fx"><span><b style="color:var(--gold1)">${n}</b> · ${esc(d)} <span class="req" style="color:var(--gold2)">${ok?'Unlocked':'Finish the campaign to unlock'}</span></span><div class="seg wrap"><button data-theme="${v}" class="${cur===v?'on':''}" ${ok?'':'disabled'}>${ok?(cur===v?'Equipped':'Equip'):'🔒 Locked'}</button>${cur===v?'<button data-theme="0">Back to Space</button>':''}</div></div>`).join(''); }
   h+='<h3 class="sec">Music</h3>'+TRACKS.map(t=>{ const un=trackUnlocked(t), on=settings.music===1&&BGM.cur&&BGM.cur.id===t.id;
     return `<div class="fx"><span><b style="color:var(--gold1)">${esc(t.name)}</b> · ${t.need?`Win ${t.need} battles`+(un?' · unlocked':` · ${w}/${t.need}`):'Always available'}</span><div class="seg wrap"><button data-track="${t.id}" class="${on?'on':''}" ${un?'':'disabled'}>${un?(on?'Playing':'Play'):'🔒 Locked'}</button></div></div>`; }).join('')
     +`<div class="fx"><span>Generated music: the endless ambient synths the game makes itself.</span><div class="seg wrap"><button data-gen="1" class="${settings.music===2?'on':''}">${settings.music===2?'Playing':'Play generated music'}</button><button data-gen="0" class="${settings.music===1&&settings.track==='shuffle'?'on':''}">Shuffle soundtrack</button></div></div>`;

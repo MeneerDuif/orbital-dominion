@@ -171,6 +171,21 @@ input.vol{width:110px;min-height:44px;accent-color:#c9a24a;cursor:pointer}
 @keyframes spIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
 #splash.skip{animation:spOut .35s ease forwards}
+/* Minimalist themes: greyscale UI; W is the exact inverse of B */
+.mono{--you:#fff;--gold:#fff;--gold1:#f2f2f2;--gold2:#bdbdbd;--goldline:rgba(255,255,255,.28);--dim:#9a9a9a;--line:rgba(255,255,255,.22)}
+.mono .ov .big{background:#000;border-color:#fff;color:#fff}
+.mono .ov .node .num{background:#000;border-color:#bdbdbd;color:#fff}
+.mono #endReward{background:rgba(255,255,255,.06);color:#fff}
+.mono button.on{box-shadow:none;border-color:#fff}
+.mono #power{background:#111}
+.mono .ov h1,.mono h1{background:none;color:#fff}
+.mono .bar i{background:#fff}
+.mono .seg button.on,.mono .ov .seg button.on{background:#262626;color:#fff}
+.mono .unl,.mono .fx,.mono .ach{background:#0a0a0a}
+.mono .ach.done .chk{background:#fff;border-color:#fff;color:#000}
+.mono h2,.mono .ov h2{color:#fff}
+html.minw{filter:invert(1)}
+.minw #splash,.minw .unl canvas,.minw .sw{filter:invert(1)}
 </style>
 </head>
 <body class="desk">
@@ -305,7 +320,7 @@ addEventListener('keydown',function k(){end();removeEventListener('keydown',k);}
     <div class="row"><span>Sound effects</span><div class="seg" data-set="sfx"><button data-v="0">Off</button><button data-v="1">On</button></div><span class="volw"><input type="range" class="vol" data-vol="sfxVol" min="0" max="100" step="5" aria-label="Sound effects volume"><output data-volout="sfxVol"></output></span></div>
     <div class="row"><span>Music</span><div class="seg" data-set="music"><button data-v="0">Off</button><button data-v="1">Soundtrack</button><button data-v="2">Generated</button></div><span class="volw"><input type="range" class="vol" data-vol="musicVol" min="0" max="100" step="5" aria-label="Music volume"><output data-volout="musicVol"></output></span></div>
     <div class="row"><span>Your colour</span><div id="colorPick" class="swatches" role="group" aria-label="Your colour"></div></div>
-    <div class="row"><span>Theme</span><div class="seg" data-set="theme"><button data-v="0">Space</button><button data-v="1">AMOLED</button></div></div>
+    <div class="row"><span>Theme</span><div class="seg wrap" data-set="theme"><button data-v="0">Space</button><button data-v="1">AMOLED</button><button data-v="2" data-lock="camp">Minimal B</button><button data-v="3" data-lock="camp">Minimal W</button></div></div>
     <div class="row"><span>Screen shake</span><div class="seg" data-set="shake"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
     <div class="row"><label for="trackSel">Soundtrack</label><select id="trackSel" class="sel"></select></div>
     <p class="sub" id="trackNote" style="margin:-4px 0 6px;font-size:13px"></p>
@@ -468,7 +483,9 @@ function applyColors(){
     if(used.has(c[0])) c=COLORS.find(x=>!used.has(x[0]) && !RIVAL_DEFAULTS.slice(f-1).includes(x[0]));
     used.add(c[0]); FACTIONS[f].name=c[0]; FACTIONS[f].color=c[1];
   }
-  document.documentElement.style.setProperty('--you',mine[1]);
+  if(MONO()){ FACTIONS[0].color='#ffffff'; FACTIONS[1].color='#ffffff'; ['#8f8f8f','#666666','#b3b3b3','#4f4f4f'].forEach((c,i)=>FACTIONS[i+2].color=c); }
+  else FACTIONS[0].color='#9aa3b2';
+  document.documentElement.style.setProperty('--you',MONO()?'#ffffff':FACTIONS[1].color);
   if(typeof makeShipSprites==='function' && shipSprites.fighter) makeShipSprites();
 }
 document.addEventListener('change',e=>{ if(e.target && e.target.id==='trackSel'){ settings.track=e.target.value; save('od-settings',settings); if(settings.music!==1){ settings.music=1; save('od-settings',settings); syncSegs(); } applyAudio(); bgmUpdate(true); renderTrackSel(); } });
@@ -477,7 +494,10 @@ function renderColorPick(){
   box.innerHTML=COLORS.map((c,i)=>`<button class="sw${(settings.color||0)===i?' on':''}" data-c="${i}" style="background:${c[1]}" aria-label="${c[0]}" title="${c[0]}" aria-pressed="${(settings.color||0)===i}"></button>`).join('');
   box.querySelectorAll('.sw').forEach(b=>b.addEventListener('click',()=>{ settings.color=+b.dataset.c; save('od-settings',settings); applyColors(); renderColorPick(); sfx.click(); toast(`Your fleet is now ${COLORS[settings.color][0]}`); }));
 }
-const AMO = () => settings.theme===1;
+const campDone=()=>!!(typeof progress!=='undefined' && progress.stars[LEVELS.length-1]);
+const THEME=()=>settings.theme>=2 && !campDone() ? 0 : settings.theme;
+const AMO = () => THEME()===1;
+const MONO = () => THEME()>=2;
 const progress = load('od-progress', {stars:{}});
 if(!progress.unlocks) progress.unlocks={};
 if(!progress.beaten) progress.beaten={};
@@ -1070,6 +1090,7 @@ function makeBackground(){
   bgCanvas=document.createElement('canvas'); bgCanvas.width=VW*DPR; bgCanvas.height=VH*DPR;
   const g=bgCanvas.getContext('2d'); g.fillStyle=AMO()?'#000':'#010309'; g.fillRect(0,0,bgCanvas.width,bgCanvas.height);
   let s0=777; const R=()=>(s0=(s0*16807)%2147483647)/2147483647;
+  if(MONO()){ g.fillStyle='#000'; g.fillRect(0,0,bgCanvas.width,bgCanvas.height); fogCanvas=document.createElement('canvas'); fogCanvas.width=Math.ceil(VW/4); fogCanvas.height=Math.ceil(VH/4); fctx=fogCanvas.getContext('2d'); return; }
   if(AMO()){
     const n=Math.floor(VW*VH/6000);
     for(let i=0;i<n;i++){ const x=R()*bgCanvas.width,y=R()*bgCanvas.height,b=R(); g.fillStyle=`rgba(255,255,255,${.08+b*.25})`; g.fillRect(x,y,DPR,DPR); }
@@ -1511,6 +1532,45 @@ function goalLong(g){
 }
 
 // =============== RENDER ===============
+// Minimalist themes: neutral = hollow white circle, yours = filled white, rivals = white hatching
+function drawMonoPlanet(p,ow,inv){
+  const lw=Math.max(1.4*inv,1.1);
+  ctx.globalAlpha=p.vis?1:.5;
+  if(ow===1){ ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
+  else {
+    ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill();
+    if(ow>1){
+      ctx.save(); ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.clip();
+      const k=(ow-2)%4, gap=Math.max(4,p.r/3.2); ctx.strokeStyle='#fff'; ctx.fillStyle='#fff'; ctx.lineWidth=lw;
+      ctx.beginPath();
+      if(k===1){ for(let y=-p.r;y<=p.r;y+=gap) for(let x=-p.r+((Math.round((y+p.r)/gap))%2)*gap/2;x<=p.r;x+=gap){ ctx.moveTo(p.x+x+gap*.17,p.y+y); ctx.arc(p.x+x,p.y+y,gap*.17,0,7); } ctx.fill(); }
+      else { for(let d=-2*p.r;d<=2*p.r;d+=gap){
+          if(k===0||k===3){ ctx.moveTo(p.x+d-p.r,p.y+p.r); ctx.lineTo(p.x+d+p.r,p.y-p.r); }
+          if(k===3){ ctx.moveTo(p.x+d-p.r,p.y-p.r); ctx.lineTo(p.x+d+p.r,p.y+p.r); }
+          if(k===2&&Math.abs(d)<=p.r){ ctx.moveTo(p.x-p.r,p.y+d); ctx.lineTo(p.x+p.r,p.y+d); } }
+        ctx.stroke(); }
+      ctx.restore();
+    }
+    ctx.strokeStyle='#fff'; ctx.lineWidth=lw; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.stroke();
+  }
+  if(p.home && ow===1){ ctx.strokeStyle='#fff'; ctx.lineWidth=lw; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+ORBIT_GAP*.55,0,7); ctx.stroke(); }
+  ctx.globalAlpha=1;
+}
+function drawMonoShips(onScreen,inv){
+  ctx.lineJoin='round';
+  const by={};
+  for(const s of ships){ if(!s.vis || !onScreen(s.x,s.y,12)) continue; (by[s.o]=by[s.o]||[]).push(s); }
+  for(const o in by){
+    ctx.strokeStyle=FACTIONS[o].color; ctx.lineWidth=Math.max(1.15*inv,.9); ctx.beginPath();
+    for(const s of by[o]){ const k=CLASSES[s.c].size, L=14*k, W=8.5*k, c=Math.cos(s.h), n=Math.sin(s.h);
+      ctx.moveTo(s.x+c*L*.6, s.y+n*L*.6);
+      ctx.lineTo(s.x-c*L*.4-n*W*.5, s.y-n*L*.4+c*W*.5);
+      ctx.lineTo(s.x-c*L*.4+n*W*.5, s.y-n*L*.4-c*W*.5);
+      ctx.closePath(); }
+    ctx.stroke();
+  }
+  ctx.lineJoin='miter';
+}
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);
   if(bgCanvas) ctx.drawImage(bgCanvas,0,0); else { ctx.fillStyle=AMO()?'#000':'#010309'; ctx.fillRect(0,0,cv.width,cv.height); }
@@ -1521,7 +1581,14 @@ function draw(){
   const vx0=(-offX)/scale-60, vy0=(-offY)/scale-60, vx1=(VW-offX)/scale+60, vy1=(VH-offY)/scale+60;
   const onScreen=(x,y,r)=>x+r>vx0&&x-r<vx1&&y+r>vy0&&y-r<vy1;
   // star
-  if(star){
+  const MN=MONO();
+  if(star && MN){
+    ctx.strokeStyle='rgba(255,255,255,.1)'; ctx.lineWidth=1*inv;
+    const lanes=[...new Set(planets.filter(p=>p.lane).map(p=>p.lane.R))]; for(const R of lanes){ ctx.beginPath(); ctx.arc(star.x,star.y,R,0,7); ctx.stroke(); }
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(star.x,star.y,star.r*.55,0,7); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.6*inv; ctx.beginPath(); ctx.arc(star.x,star.y,star.r,0,7); ctx.stroke();
+    ctx.strokeStyle=`rgba(255,255,255,${.25+.15*Math.sin(time*1.3)})`; ctx.beginPath(); ctx.arc(star.x,star.y,star.r*(1.35+.05*Math.sin(time*1.3)),0,7); ctx.stroke();
+  } else if(star){
     ctx.strokeStyle='rgba(140,170,255,.07)'; ctx.lineWidth=1*inv;
     const lanes=[...new Set(planets.filter(p=>p.lane).map(p=>p.lane.R))]; for(const R of lanes){ ctx.beginPath(); ctx.arc(star.x,star.y,R,0,7); ctx.stroke(); }
     const pulse=1+Math.sin(time*1.3)*.04;
@@ -1534,7 +1601,7 @@ function draw(){
   // rally + gates
   ctx.lineWidth=1.4*inv; ctx.setLineDash([6*inv,6*inv]); ctx.lineDashOffset=-time*20*inv;
   for(const p of planets){ if(p.owner===1 && p.rally!==null){ const q=planets[p.rally]; ctx.strokeStyle=hexA(FACTIONS[1].color,.45); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); } }
-  ctx.lineWidth=2*inv; ctx.strokeStyle='rgba(199,125,255,.55)';
+  ctx.lineWidth=2*inv; ctx.strokeStyle=MN?'rgba(255,255,255,.4)':'rgba(199,125,255,.55)';
   for(const p of planets){ if(p.gate!==null && p.gate>p.id && (p.vis||planets[p.gate].vis)){ const q=planets[p.gate]; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); } }
   ctx.setLineDash([]);
   // planets
@@ -1542,6 +1609,8 @@ function draw(){
   for(const p of planets){
     if(!onScreen(p.x,p.y,p.r*2.5)) continue;
     const ow=p.vis?p.owner:p.seenOwner, col=FACTIONS[ow].color;
+    if(MN){ drawMonoPlanet(p,ow,inv); }
+    else {
     if(ow && !AMO()){ const g=ctx.createRadialGradient(p.x,p.y,p.r*.8,p.x,p.y,p.r*2.1); g.addColorStop(0,hexA(col,.22)); g.addColorStop(1,hexA(col,0)); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*2.1,0,7); ctx.fill(); }
     const hs=p.home && p.owner===1 ? SKIN() : 0;
     if(hs) drawHomeArt(ctx,hs,p.x,p.y,p.r,time,p,homeRes(p.r));
@@ -1553,16 +1622,17 @@ function draw(){
       ctx.drawImage(t.disc,p.x-p.r,p.y-p.r,p.r*2,p.r*2);
       if(t.ringed) ctx.drawImage(t.over,p.x-full/2,p.y-full/2,full,full);
     } else { const g=ctx.createRadialGradient(p.x-p.r*.4,p.y-p.r*.4,0,p.x,p.y,p.r); g.addColorStop(0,'#6b7690'); g.addColorStop(1,'#1b2030'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
+    }
     if(p.flash>0){ ctx.fillStyle=`rgba(255,255,255,${p.flash*1.6})`; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
     if(ow){
-      const gold=ow===1 && ringNow==='gold', rc=gold?'#ffd36b':col;
+      const gold=ow===1 && ringNow==='gold' && !MN, rc=gold?'#ffd36b':col;
       ctx.lineWidth=(gold?3.4:2.6)*inv; ctx.strokeStyle=hexA(rc,gold?.35:.25); ctx.beginPath(); ctx.arc(p.x,p.y,p.r+3,0,7); ctx.stroke();
       ctx.strokeStyle=p.vis?rc:hexA(rc,.5); ctx.beginPath(); ctx.arc(p.x,p.y,p.r+3,-Math.PI/2,-Math.PI/2+Math.PI*2*(p.vis?Math.max(0,p.hp)/maxHp(p):1)); ctx.stroke();
     } else {
-      ctx.lineWidth=1*inv; ctx.strokeStyle='rgba(180,190,210,.25)'; ctx.setLineDash([3*inv,4*inv]); ctx.beginPath(); ctx.arc(p.x,p.y,p.r+3,0,7); ctx.stroke(); ctx.setLineDash([]);
+      if(!MN){ ctx.lineWidth=1*inv; ctx.strokeStyle='rgba(180,190,210,.25)'; ctx.setLineDash([3*inv,4*inv]); ctx.beginPath(); ctx.arc(p.x,p.y,p.r+3,0,7); ctx.stroke(); ctx.setLineDash([]); }
       if(p.prog>0 && p.vis){ ctx.lineWidth=3*inv; ctx.strokeStyle=FACTIONS[p.progBy].color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+3,-Math.PI/2,-Math.PI/2+Math.PI*2*(p.prog/p.cost)); ctx.stroke(); }
     }
-    if(p.home && p.owner===1 && bannerNow==='on'){
+    if(p.home && p.owner===1 && bannerNow==='on' && !MN){
       const bx=p.x+p.r*.2, by=p.y-p.r*.92, top=by-24, fw=17, fh=10;
       ctx.strokeStyle='#d9dde3'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx,top); ctx.stroke();
       ctx.fillStyle='#ffd36b'; ctx.beginPath(); ctx.arc(bx,top,1.4,0,7); ctx.fill();
@@ -1585,7 +1655,7 @@ function draw(){
       ctx.fillStyle='#04060d'; ctx.font=`800 ${br*1.1}px "Exo 2", sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(L===2?'II':'III',bx,by+br*.06);
     }
     if(p.shieldT>0 && p.vis){ const a=Math.min(1,p.shieldT)*(.35+.15*Math.sin(time*8)); const g=ctx.createRadialGradient(p.x,p.y,p.r,p.x,p.y,p.r+28); g.addColorStop(0,hexA(FACTIONS[p.owner||1].color,0)); g.addColorStop(.8,hexA(FACTIONS[p.owner||1].color,a)); g.addColorStop(1,hexA(FACTIONS[p.owner||1].color,0)); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+28,0,7); ctx.fill(); }
-    if(p.gate!==null && p.vis){ ctx.strokeStyle='rgba(199,125,255,.8)'; ctx.lineWidth=2*inv; ctx.setLineDash([4*inv,5*inv]); ctx.lineDashOffset=time*15*inv; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+10,0,7); ctx.stroke(); ctx.setLineDash([]); }
+    if(p.gate!==null && p.vis){ ctx.strokeStyle=MN?'rgba(255,255,255,.7)':'rgba(199,125,255,.8)'; ctx.lineWidth=2*inv; ctx.setLineDash([4*inv,5*inv]); ctx.lineDashOffset=time*15*inv; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+10,0,7); ctx.stroke(); ctx.setLineDash([]); }
     if(selected.has(p)){ ctx.lineWidth=2*inv; ctx.strokeStyle=`rgba(255,255,255,${.6+.4*Math.sin(time*6)})`; ctx.setLineDash([5*inv,4*inv]); ctx.lineDashOffset=time*10*inv; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+ORBIT_GAP+18,0,7); ctx.stroke(); ctx.setLineDash([]); }
     else if(p===hover){ ctx.lineWidth=1.5*inv; ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r+ORBIT_GAP+18,0,7); ctx.stroke(); }
   }
@@ -1596,14 +1666,15 @@ function draw(){
     for(const s of ships){
       if(s.o!==1||s.st===0||!s.vis) continue; const v=Math.hypot(s.vx,s.vy); if(v<6||!onScreen(s.x,s.y,24)) continue;
       const ux=s.vx/v, uy=s.vy/v, kz=CLASSES[s.c].size, L=(trl==='warp'?1.15:.5)*v*(kz+.3)*.5;
-      ctx.strokeStyle = trl==='team'?hexA(FACTIONS[1].color,.38) : trl==='veteran'?`rgba(255,${40+Math.random()*50|0},40,${.5+Math.random()*.3})` : trl==='warp'?'rgba(205,238,255,.6)' : `hsla(${(time*160+s.sz*360)%360|0},100%,62%,.6)`;
+      ctx.strokeStyle = MN?'rgba(255,255,255,.3)' : trl==='team'?hexA(FACTIONS[1].color,.38) : trl==='veteran'?`rgba(255,${40+Math.random()*50|0},40,${.5+Math.random()*.3})` : trl==='warp'?'rgba(205,238,255,.6)' : `hsla(${(time*160+s.sz*360)%360|0},100%,62%,.6)`;
       ctx.lineWidth=(trl==='warp'?1.1:2)*kz*1.2; ctx.beginPath(); ctx.moveTo(s.x-ux*3*kz,s.y-uy*3*kz); ctx.lineTo(s.x-ux*L,s.y-uy*L); ctx.stroke();
     }
     ctx.lineCap='butt';
   }
   // ships
   const skinNow=SKIN();
-  for(const s of ships){
+  if(MN){ drawMonoShips(onScreen,inv); ctx.setTransform(S,0,0,S,X,Y); }
+  else for(const s of ships){
     if(!s.vis || !onScreen(s.x,s.y,12)) continue;
     const sk=s.o===1?skinNow:0, k=CLASSES[s.c].size;
     if(s.oos) ctx.globalAlpha=.55+.45*Math.abs(Math.sin(time*8+s.j*5));
@@ -1626,16 +1697,16 @@ function draw(){
   ctx.globalCompositeOperation='lighter';
   ctx.lineWidth=1.3*inv;
   for(const b of beams){ ctx.strokeStyle=hexA(b.c,1-b.t/.12); ctx.beginPath(); ctx.moveTo(b.x1,b.y1); ctx.lineTo(b.x2,b.y2); ctx.stroke(); }
-  for(const sp of sparks){ const k=1-sp.t/sp.life;
+  for(const sp0 of sparks){ const sp=MN?{...sp0,c:'#ffffff'}:sp0, k=1-sp.t/sp.life;
     if(sp.k==='pixel'){ ctx.fillStyle=hexA(sp.c,k); const z=2.4*k+1; ctx.fillRect(Math.round(sp.x/2)*2-z/2,Math.round(sp.y/2)*2-z/2,z,z); }
     else if(sp.k==='fireworks'){ ctx.globalAlpha=k*(.6+.4*Math.sin(sp.t*40)); ctx.fillStyle=sp.c; ctx.beginPath(); ctx.arc(sp.x,sp.y,1.5*k+.5,0,7); ctx.fill(); ctx.globalAlpha=1; }
     else { ctx.fillStyle=hexA(sp.c,k); ctx.beginPath(); ctx.arc(sp.x,sp.y,1.8*k+.4,0,7); ctx.fill(); } }
   ctx.globalCompositeOperation='source-over';
-  for(const f of flashes){ const k=f.t/f.life; ctx.strokeStyle=hexA(f.c,1-k); ctx.lineWidth=(f.w||3)*inv; ctx.beginPath(); ctx.arc(f.x,f.y,f.r+k*f.grow,0,7); ctx.stroke(); }
+  for(const f of flashes){ const k=f.t/f.life; ctx.strokeStyle=hexA(MN?'#ffffff':f.c,1-k); ctx.lineWidth=(f.w||3)*inv; ctx.beginPath(); ctx.arc(f.x,f.y,f.r+k*f.grow,0,7); ctx.stroke(); }
   // fog
   if(G.fog && fctx){
     fctx.globalCompositeOperation='source-over'; fctx.clearRect(0,0,fogCanvas.width,fogCanvas.height);
-    fctx.fillStyle=AMO()?'rgba(0,0,0,.88)':'rgba(1,3,9,.82)'; fctx.fillRect(0,0,fogCanvas.width,fogCanvas.height);
+    fctx.fillStyle=(AMO()||MN)?'rgba(0,0,0,.88)':'rgba(1,3,9,.82)'; fctx.fillRect(0,0,fogCanvas.width,fogCanvas.height);
     fctx.globalCompositeOperation='destination-out'; fctx.fillStyle='#000';
     const q=scale/4, ox=(offX+sx)/4, oy=(offY+sy)/4;
     fctx.beginPath();
@@ -1652,7 +1723,7 @@ function draw(){
     const ow=p.vis?p.owner:p.seenOwner;
     let txt, col;
     if(ow){ txt=p.vis?String(p.orbit.length):'?'; col=FACTIONS[ow].color; }
-    else { txt=String(p.vis&&p.progBy?Math.max(0,Math.ceil(p.cost-p.prog)):p.cost); col='#c7cedc'; }
+    else { txt=String(p.vis&&p.progBy?Math.max(0,Math.ceil(p.cost-p.prog)):p.cost); col=MN?'#dddddd':'#c7cedc'; }
     const tag=TYPES[p.type].g+txt+(ow&&p.level>1?'  '+'◆'.repeat(p.level-1):'');
     const y=p.y+p.r+ORBIT_GAP+16;
     ctx.lineWidth=3*inv; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(tag,p.x,y); ctx.fillStyle=col; ctx.fillText(tag,p.x,y);
@@ -1696,8 +1767,8 @@ function drawMini(){
   if(mini.height!==H*2){ mini.width=W*2; mini.height=H*2; mini.style.width=W+'px'; mini.style.height=H+'px'; }
   const k=Math.min(W*2/world.w, H*2/world.h), ox=(W*2-world.w*k)/2, oy=(H*2-world.h*k)/2;
   mctx.clearRect(0,0,mini.width,mini.height);
-  if(star){ mctx.fillStyle='#ffd77a'; mctx.beginPath(); mctx.arc(ox+star.x*k,oy+star.y*k,4,0,7); mctx.fill(); }
-  for(const p of planets){ const ow=p.vis?p.owner:p.seenOwner; mctx.fillStyle=ow?FACTIONS[ow].color:'#4a5268'; mctx.beginPath(); mctx.arc(ox+p.x*k,oy+p.y*k,Math.max(2.5,p.r*k),0,7); mctx.fill(); }
+  if(star){ mctx.fillStyle=MONO()?'#fff':'#ffd77a'; mctx.beginPath(); mctx.arc(ox+star.x*k,oy+star.y*k,4,0,7); mctx.fill(); }
+  for(const p of planets){ const ow=p.vis?p.owner:p.seenOwner; mctx.fillStyle=ow?FACTIONS[ow].color:(MONO()?'#3a3a3a':'#4a5268'); mctx.beginPath(); mctx.arc(ox+p.x*k,oy+p.y*k,Math.max(2.5,p.r*k),0,7); mctx.fill(); }
   for(const s of ships){ if(!s.vis||s.st===0) continue; mctx.fillStyle=FACTIONS[s.o].color; mctx.fillRect(ox+s.x*k-1,oy+s.y*k-1,2,2); }
   if(G.fog){ mctx.fillStyle='rgba(3,5,12,.35)'; }
   const a=toWorld(0,0), b=toWorld(VW,VH);
@@ -1962,7 +2033,8 @@ function syncSegs(){
   $('mapNote').textContent = (progress.beaten[skirm.lay]?'✓ Beaten. ':'') + (mx<5 ? `Room for ${mx} empires, so up to ${mx-1} rival${mx-1>1?'s':''}. ` : '') + `${nb} of ${MAPS.length} maps beaten.`;
 
   document.querySelectorAll('[data-opt]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(skirm[s.dataset.opt])===b.dataset.v)));
-  document.querySelectorAll('[data-set]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(settings[s.dataset.set])===b.dataset.v)));
+  document.querySelectorAll('[data-set]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on', String(s.dataset.set==='theme'?THEME():settings[s.dataset.set])===b.dataset.v)));
+  document.querySelectorAll('button[data-lock="camp"]').forEach(b=>{ const ok=campDone(); b.disabled=!ok; b.title=ok?'':'Finish the campaign to unlock'; b.textContent=(ok?'':'🔒 ')+(b.dataset.v==='2'?'Minimal B':'Minimal W'); });
 }
 document.querySelectorAll('[data-opt]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ const k=s.dataset.opt; skirm[k]=k==='lay'?b.dataset.v:+b.dataset.v; save(DESK?'od-skirm-d':'od-skirm-m',skirm); syncSegs(); })));
 document.querySelectorAll('[data-set]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ settings[s.dataset.set]=+b.dataset.v; save('od-settings',settings); audioInit(); applyAudio(); applyTheme(); syncSegs(); renderTrackSel(); })));
@@ -2019,6 +2091,8 @@ function renderUnlocks(){
     const req=k.id===0?'Always available':a?`Achievement: ${a.name}`+(un?' · unlocked':''):`Win ${k.need} battle${k.need>1?'s':''}`+(un?' · unlocked':` · ${w}/${k.need}`);
     return `<div class="unl${un?'':' locked'}"><canvas width="300" height="180" data-p="${k.id}" aria-label="${esc(k.name)} preview"></canvas><div><b>${esc(k.name)}</b><p>${esc(k.desc)}</p><span class="req">${esc(req)}</span><br>`
       +`<button data-skin="${k.id}" class="${cur===k.id?'on':''}" ${un?'':'disabled'}>${cur===k.id?'Equipped':un?'Equip':'Locked'}</button></div></div>`; }).join('');
+  { const ok=campDone(), cur=THEME();
+    h+='<h3 class="sec">Themes</h3>'+[[2,'Minimalist B','Pure black space. Planets are white circles that fill in white when you take them; rivals are hatched; ships are white outlined triangles.'],[3,'Minimalist W','The exact inverse: pure white space with black circles, black fills and black outlined triangles.']].map(([v,n,d])=>`<div class="fx"><span><b style="color:var(--gold1)">${n}</b> · ${esc(d)} <span class="req" style="color:var(--gold2)">${ok?'Unlocked':'Finish the campaign to unlock'}</span></span><div class="seg wrap"><button data-theme="${v}" class="${cur===v?'on':''}" ${ok?'':'disabled'}>${ok?(cur===v?'Equipped':'Equip'):'🔒 Locked'}</button>${cur===v?'<button data-theme="0">Back to Space</button>':''}</div></div>`).join(''); }
   h+='<h3 class="sec">Music</h3>'+TRACKS.map(t=>{ const un=trackUnlocked(t), on=settings.music===1&&BGM.cur&&BGM.cur.id===t.id;
     return `<div class="fx"><span><b style="color:var(--gold1)">${esc(t.name)}</b> · ${t.need?`Win ${t.need} battles`+(un?' · unlocked':` · ${w}/${t.need}`):'Always available'}</span><div class="seg wrap"><button data-track="${t.id}" class="${on?'on':''}" ${un?'':'disabled'}>${un?(on?'Playing':'Play'):'🔒 Locked'}</button></div></div>`; }).join('')
     +`<div class="fx"><span>Generated music: the endless ambient synths the game makes itself.</span><div class="seg wrap"><button data-gen="1" class="${settings.music===2?'on':''}">${settings.music===2?'Playing':'Play generated music'}</button><button data-gen="0" class="${settings.music===1&&settings.track==='shuffle'?'on':''}">Shuffle soundtrack</button></div></div>`;
@@ -2027,6 +2101,7 @@ function renderUnlocks(){
   h+='<h3 class="sec">Achievements</h3>'+ACH.map(a=>{ const done=!!progress.ach[a.id], pr=a.goal?Math.min(a.goal,achProgress(a.id)):(done?1:0), g=a.goal||1;
     return `<div class="ach${done?' done':''}"><span class="chk">${done?'✓':''}</span><div><b>${esc(a.name)}</b><p>${esc(a.desc)}</p><div class="bar"><i style="width:${(pr/g*100).toFixed(0)}%"></i></div><span class="req">Reward: ${esc(a.reward)}${a.goal?` · ${pr.toLocaleString()}/${a.goal.toLocaleString()}`:''}</span></div></div>`; }).join('');
   $('unlList').innerHTML=h;
+  $('unlList').querySelectorAll('button[data-theme]').forEach(b=>b.addEventListener('click',()=>{ settings.theme=+b.dataset.theme; save('od-settings',settings); applyTheme(); syncSegs(); sfx.click(); renderUnlocks(); }));
   $('unlList').querySelectorAll('button[data-skin]').forEach(b=>b.addEventListener('click',()=>{ settings.skin=+b.dataset.skin; save('od-settings',settings); sfx.click(); renderUnlocks(); }));
   $('unlList').querySelectorAll('button[data-track]').forEach(b=>b.addEventListener('click',()=>{ audioInit(); settings.music=1; settings.track=b.dataset.track; save('od-settings',settings); applyAudio(); bgmUpdate(true); setTimeout(renderUnlocks,50); }));
   $('unlList').querySelectorAll('button[data-gen]').forEach(b=>b.addEventListener('click',()=>{ audioInit(); if(b.dataset.gen==='1'){ settings.music=2; } else { settings.music=1; settings.track='shuffle'; } save('od-settings',settings); applyAudio(); bgmUpdate(true); setTimeout(renderUnlocks,50); }));
@@ -2153,7 +2228,7 @@ function end(win, why){
   stats.kills+=run.kills; stats.captured+=run.captured; stats.built+=run.built;
   if(win && (!stats.fastest || time<stats.fastest)) stats.fastest=time;
   save('od-stats',stats);
-  let st=0;
+  let st=0; const hadCamp=campDone();
   const rw=$('endReward'); rw.hidden=true;
   rw.classList.remove('soft');
   if(win && G.level==null){ progress.beaten[G.shape?'shape:'+G.shape:G.lay]=true; save('od-progress',progress); }
@@ -2169,6 +2244,7 @@ function end(win, why){
   save('od-progress',progress);
   const newSkins=SKINS.filter(k=>skinUnlocked(k.id) && !hadSkin.has(k.id));
   if(newSkins.length){ const k=newSkins[newSkins.length-1]; settings.skin=k.id; save('od-settings',settings); }
+  if(!hadCamp && campDone()) lines.push('<b>Campaign complete! New themes: Minimalist B and Minimalist W</b> · pick them under Settings or Unlocks.');
   for(const a of gotAch) lines.push(`<b>Achievement: ${esc(a.name)}</b> · reward: ${esc(a.reward)}`);
   for(const k of newSkins) lines.push(`<b>New skin: ${esc(k.name)}</b> · ${esc(k.desc)}`);
   for(const t of TRACKS.filter(t=>trackUnlocked(t)&&!hadTracks.has(t.id))) lines.push(`<b>New song: ${esc(t.name)}</b> · now in the soundtrack shuffle; pick it under Unlocks or Settings.`);
@@ -2204,7 +2280,7 @@ function frame(now){
 }
 let rT; addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(()=>{ resize(); if(G){ planets.forEach(p=>{ for(const k of Object.keys(p)) if(/^h\d+$/.test(k)) delete p[k]; p.dtex=null; p.gears=null; if(!customSkins.length) p.tex=null; }); } },150); });
 window.__od={sim:(sec,dt=1/15)=>{ const t0=time; while(state==='play' && time-t0<sec) update(dt); return {state, time}; }, autopilot:(p='aggressor')=>{ aiState[1]={pers:p,t:1}; AUTOP=true; }, get G(){return G}, get stateFull(){return {state,time,run}}, get planets(){return planets}, get ships(){return ships}, toScreen:p=>({x:offX+p.x*scale,y:offY+p.y*scale}), get energy(){return energy}, get state(){return state}, startLevel:i=>startGame(levelCfg(i))};
-function applyTheme(){ document.body.classList.toggle('amoled',AMO()); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=AMO()?'#000000':'#010309'; if(VW) makeBackground(); }
+function applyTheme(){ const M=MONO(); document.body.classList.toggle('amoled',AMO()||M); document.body.classList.toggle('mono',M); document.documentElement.classList.toggle('minw',THEME()===3); if(typeof applyColors==='function' && shipSprites.fighter) applyColors(); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=THEME()===3?'#ffffff':(AMO()||M)?'#000000':'#010309'; if(VW) makeBackground(); }
 // Android back button (used by the app version)
 window.__odBack=()=>{
   if(state==='play'){ setPause(!paused); return true; }

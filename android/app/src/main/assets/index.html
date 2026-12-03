@@ -405,7 +405,7 @@ const LEVELS = [
   {n:'The Ring', b:'Constellations begin. Twelve worlds in a perfect circle around a Core. Go left, go right, or go through the middle.', riv:['opportunist'], diff:1, size:1, shape:'ring', goal:{type:'conquer'}, par:360},
   {n:'Crossroads', b:'Four arms meet at one Core. Whoever holds the centre can strike anywhere.', riv:['aggressor','turtle','opportunist'], diff:1, size:1, shape:'cross', goal:{type:'conquer'}, par:660},
   {n:'Spiral Arms', b:'Two arms wind out from a Forge at the heart of the galaxy.', riv:['turtle'], diff:1, size:1, shape:'spiral', goal:{type:'conquer'}, par:420},
-  {n:'The Lattice', b:'A perfect grid, an empire in every corner.', riv:['aggressor','opportunist','turtle'], diff:1, size:1, shape:'grid', goal:{type:'conquer'}, par:900},
+  {n:'The Lattice', b:'A perfect grid, an empire in every corner. Survive 4 minutes.', riv:['aggressor','opportunist','turtle'], diff:1, size:1, shape:'grid', goal:{type:'survive',t:240}, par:240},
   {n:'Hourglass', b:'Two halves joined by a single Bastion. Hold the neck.', riv:['aggressor'], diff:2, size:1, shape:'hourglass', goal:{type:'conquer'}, par:600},
   {n:'Twin Galaxies', b:'Two spiral clusters with only thin bridges between them, hidden in the fog.', riv:['opportunist'], diff:1, size:1, fog:1, shape:'twin', goal:{type:'conquer'}, par:480},
   {n:'Honeycomb', b:'Three empires around rings of worlds, a Core in the middle.', riv:['turtle','aggressor'], diff:2, size:1, shape:'hex', goal:{type:'conquer'}, par:600},

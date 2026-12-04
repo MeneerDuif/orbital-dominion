@@ -526,7 +526,13 @@ const SKINS=[
   {id:11, name:'8-bit', need:40, desc:'Pixel ships and a blocky pixel planet.'},
   {id:12, name:'Cartographer', ach:'allmaps', desc:'Golden ships from a world engraved like an old atlas.'},
   {id:13, name:'Celestial', ach:'allstars', desc:'Starlight ships circling a miniature sun.'},
+  {id:14, name:'Christmas', season:'xmas', desc:'A fleet of little Santa hats, launched from a shiny red Christmas bauble.'},
+  {id:15, name:'New Year Fireworks', season:'ny', desc:'Rockets with sparkler tails, a home world ringed by fireworks, and every explosion a firework.'},
 ];
+// Seasonal skins: available 10 December to 5 January. Christmas is the default until 26 December, Fireworks after.
+function seasonNow(d=new Date()){ const m=d.getMonth(), day=d.getDate(); if(m===11 && day>=10) return day<=26?'xmas':'ny'; if(m===0 && day<=5) return 'ny'; return null; }
+function seasonKey(d=new Date()){ return 'w'+(d.getMonth()===0?d.getFullYear()-1:d.getFullYear()); }
+const SEASON_SKIN={xmas:14, ny:15};
 if(!progress.ach) progress.ach={};
 const ACH=[
   {id:'flawless', name:'Untouchable', desc:'Win a battle without losing a planet.', reward:'Gold planet rings'},
@@ -546,8 +552,9 @@ const COS={
 };
 const cosOk=(k,v)=>{ const o=COS[k].opts.find(x=>x[0]===v); return !!o && (!o[2] || !!progress.ach[o[2]]); };
 const cosNow=k=>{ const v=settings[k]; return v!=null && cosOk(k,v) ? v : COS[k].def; };
-const skinUnlocked=id=>{ const k=SKINS.find(x=>x.id===id); if(!k) return false; if(id===0) return true; return k.ach ? !!progress.ach[k.ach] : (progress.wins||0)>=k.need; };
-const SKIN=()=>skinUnlocked(settings.skin||0)?(settings.skin||0):0;
+const skinUnlocked=id=>{ const k=SKINS.find(x=>x.id===id); if(!k) return false; if(id===0) return true; if(k.season) return !!seasonNow(); return k.ach ? !!progress.ach[k.ach] : (progress.wins||0)>=k.need; };
+const SKIN=()=>{ const sn=seasonNow(); if(sn && settings.seasonPick!==seasonKey()) return SEASON_SKIN[sn]; return skinUnlocked(settings.skin||0)?(settings.skin||0):0; };
+function pickSkin(id){ settings.skin=id; if(seasonNow()) settings.seasonPick=seasonKey(); save('od-settings',settings); }
 const skirm = load(DESK?'od-skirm-d':'od-skirm-m', {rivals:2, diff:1, size:1, lay:'random', fog:0, sup:0});
 
 // =============== AUDIO ===============
@@ -986,6 +993,30 @@ function makeExtraSprites(){
     g.fillStyle=hg; poly(g,SHAPES[k].pts); g.fill(); g.strokeStyle='#5a3a08'; g.lineWidth=.45; g.stroke();
     g.strokeStyle='rgba(90,58,8,.6)'; g.lineWidth=.25; g.beginPath(); g.moveTo(10,0); g.lineTo(-7,0); g.stroke();
     g.fillStyle='#fffbe8'; g.beginPath(); g.arc(4,0,1.2,0,7); g.fill(); }))};
+  SKIN_ART[14]={w:24,h:16,mode:'heading',spr:byClass(k=>mkSpr(24,16,g=>{
+    // Santa hat flying brim-first, its floppy tip and pom-pom trailing behind
+    const hg=g.createLinearGradient(0,-6,0,6); hg.addColorStop(0,'#ff4a4a'); hg.addColorStop(.6,'#d4141f'); hg.addColorStop(1,'#8a0a12');
+    g.fillStyle=hg; g.beginPath(); g.moveTo(6,-5.6); g.bezierCurveTo(1,-6,-4,-4,-8.5,-1.2); g.quadraticCurveTo(-9.6,.4,-8,1.4); g.bezierCurveTo(-4,1.6,1,4.4,6,5.6); g.closePath(); g.fill();
+    g.strokeStyle='rgba(80,0,0,.45)'; g.lineWidth=.35; g.stroke();
+    g.fillStyle='rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(0,-3,4,1,-.18,0,7); g.fill();
+    g.fillStyle='#fbfbf7'; g.beginPath(); g.ellipse(-9.2,.6,2.3,2.3,0,0,7); g.fill(); g.strokeStyle='#d8d8d0'; g.lineWidth=.3; g.stroke();
+    g.fillStyle='#ffffff'; g.beginPath(); g.ellipse(6.6,0,2.2,6.6,0,0,7); g.fill(); g.strokeStyle='#d6d6cc'; g.lineWidth=.35; g.stroke();
+    g.fillStyle='rgba(200,200,190,.55)'; for(const [px,py] of [[6,-4],[7.4,-1.6],[6.2,1.2],[7.2,3.8],[5.8,-.4]]){ g.beginPath(); g.arc(px,py,.45,0,7); g.fill(); }
+    if(k==='cruiser'){ g.fillStyle='#ffd34d'; g.beginPath(); g.arc(-1,0,1.1,0,7); g.fill(); } }))};
+  SKIN_ART[15]={w:30,h:14,mode:'heading',frames:byClass(k=>[0,1,2,3].map(f=>mkSpr(30,14,g=>{
+    // sparkler tail
+    for(let i=0;i<9;i++){ const sx=-9-((i*5+f*3)%11), sy=Math.sin(i*2.3+f)*2.2, z=.55+((i+f)%3)*.25; g.fillStyle=['#fff3b0','#ffd34d','#ff9a3c','#ffffff'][(i+f)%4]; g.beginPath(); g.arc(sx,sy,z,0,7); g.fill(); }
+    glowDot(g,-8,0,3.6,'rgba(255,190,80,.8)');
+    g.fillStyle='#ffb02e'; poly(g,[[-6.5,0],[-10.5,-1.6],[-9,0],[-10.5,1.6]]); g.fill();
+    // fins
+    g.fillStyle='#2a3a8c'; poly(g,[[-3,-2.2],[-7,-5],[-6.2,-2.2]]); g.fill(); poly(g,[[-3,2.2],[-7,5],[-6.2,2.2]]); g.fill();
+    // striped body
+    const bg=g.createLinearGradient(0,-2.6,0,2.6); bg.addColorStop(0,'#ffffff'); bg.addColorStop(1,'#c9cde0');
+    g.fillStyle=bg; g.fillRect(-6.5,-2.4,12,4.8);
+    g.fillStyle=you; for(const sx of [-4.5,-.5,3.5]) g.fillRect(sx,-2.4,1.6,4.8);
+    // nose cone
+    g.fillStyle='#e8263a'; poly(g,[[5.5,-2.4],[10.5,0],[5.5,2.4]]); g.fill();
+    g.strokeStyle='rgba(20,20,40,.35)'; g.lineWidth=.3; g.strokeRect(-6.5,-2.4,12,4.8); })))};
   SKIN_ART[13]={w:20,h:20,mode:'spin',spr:byClass(k=>mkSpr(20,20,g=>{
     glowDot(g,0,0,9,'rgba(150,200,255,.45)');
     g.fillStyle='#fff'; g.beginPath(); for(let i=0;i<8;i++){ const a=i*Math.PI/4, r=i%2?1.6:(k==='cruiser'?8:6.5); g.lineTo(Math.cos(a)*r,Math.sin(a)*r); } g.closePath(); g.fill();
@@ -1047,8 +1078,60 @@ function makeHomeArt(id,S,seed){
   return {c,scale:S/(2*R)};
 }
 function homeRes(r){ return Math.max(64,Math.min(360,Math.round(r*2.6*baseScale*DPR*(DESK?1.4:1.1)*Math.min(2,cam.z||1)))); }
+function drawBauble(g,x,y,r,t){
+  const sw=Math.sin(t*1.1)*.07;
+  g.save(); g.translate(x,y-r*1.32); g.rotate(sw); g.translate(0,r*1.32);
+  // glossy red glass
+  const bg=g.createRadialGradient(-r*.35,-r*.4,r*.05,0,0,r*1.02); bg.addColorStop(0,'#ff8a8a'); bg.addColorStop(.22,'#f0262f'); bg.addColorStop(.7,'#b30c16'); bg.addColorStop(1,'#4d0006');
+  g.fillStyle=bg; g.beginPath(); g.arc(0,0,r,0,7); g.fill();
+  g.save(); g.beginPath(); g.arc(0,0,r,0,7); g.clip();
+  // reflected window, drifting slowly
+  const wx=-r*.42+Math.sin(t*.5)*r*.05;
+  g.fillStyle='rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(wx-r*.18,-r*.68); g.quadraticCurveTo(wx-r*.36,-r*.2,wx-r*.26,r*.12); g.lineTo(wx-r*.1,r*.08); g.quadraticCurveTo(wx-r*.2,-r*.22,wx-r*.02,-r*.72); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(wx+r*.04,-r*.74); g.quadraticCurveTo(wx-r*.12,-r*.26,wx-r*.04,r*.04); g.lineTo(wx+r*.08,0); g.quadraticCurveTo(wx,-r*.28,wx+r*.16,-r*.74); g.closePath(); g.fill();
+  // soft rim light and floor reflection
+  const rl=g.createRadialGradient(r*.45,r*.55,0,r*.45,r*.55,r*.6); rl.addColorStop(0,'rgba(255,170,150,.35)'); rl.addColorStop(1,'rgba(255,170,150,0)'); g.fillStyle=rl; g.fillRect(-r,-r,2*r,2*r);
+  g.restore();
+  // sharp highlight
+  g.fillStyle='rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(-r*.38,-r*.52,r*.13,r*.07,-.6,0,7); g.fill();
+  g.fillStyle='rgba(255,255,255,.7)'; g.beginPath(); g.arc(-r*.18,-r*.66,r*.035,0,7); g.fill();
+  // loop and gold cap
+  g.strokeStyle='#d9b24c'; g.lineWidth=r*.07; g.beginPath(); g.ellipse(0,-r*1.22,r*.14,r*.13,0,0,7); g.stroke();
+  const cw=r*.5, ch=r*.3, cy=-r*1.1;
+  const cg=g.createLinearGradient(-cw/2,0,cw/2,0); cg.addColorStop(0,'#7a5410'); cg.addColorStop(.3,'#fff0b0'); cg.addColorStop(.55,'#e2b648'); cg.addColorStop(1,'#6e4a0c');
+  g.fillStyle=cg; g.beginPath(); g.moveTo(-cw/2,cy); g.lineTo(cw/2,cy); g.lineTo(cw*.56,cy+ch); g.lineTo(-cw*.56,cy+ch); g.closePath(); g.fill();
+  g.strokeStyle='rgba(90,60,10,.55)'; g.lineWidth=Math.max(.6,r*.025); for(let i=1;i<5;i++){ const xx=-cw/2+cw*i/5; g.beginPath(); g.moveTo(xx,cy+ch*.12); g.lineTo(xx*1.1,cy+ch*.92); g.stroke(); }
+  g.fillStyle='#b8902e'; g.fillRect(-cw*.58,cy+ch*.86,cw*1.16,ch*.2);
+  g.restore();
+  // twinkles
+  for(let i=0;i<5;i++){ const a=i*1.26+.4, d=r*(1.35+.12*Math.sin(i*3)), k=Math.max(0,Math.sin(t*2.2+i*1.7)); if(k<.15) continue;
+    const px=x+Math.cos(a)*d, py=y+Math.sin(a)*d, z=r*.09*k; g.fillStyle=`rgba(255,250,225,${.85*k})`; g.beginPath(); g.moveTo(px,py-z*2); g.lineTo(px+z*.45,py); g.lineTo(px,py+z*2); g.lineTo(px-z*.45,py); g.closePath(); g.fill(); g.beginPath(); g.moveTo(px-z*2,py); g.lineTo(px,py+z*.45); g.lineTo(px+z*2,py); g.lineTo(px,py-z*.45); g.closePath(); g.fill(); }
+}
+function drawFireworksHome(g,x,y,r,t){
+  // bursts behind and around the world
+  const HUES=[48,0,200,320,130,28];
+  for(let i=0;i<4;i++){
+    const cyc=t*.42+i/4, n=Math.floor(cyc), ph=cyc-n, seed=n*4+i, ang=seed*2.399+i, d=r*(1.45+.3*((seed*37)%10)/10);
+    const bx=x+Math.cos(ang)*d, by=y+Math.sin(ang)*d, br=r*(.25+.6*Math.sqrt(ph)), hue=HUES[(seed*7)%HUES.length], al=ph<.15?ph/.15:Math.max(0,1-(ph-.15)/.85);
+    if(ph<.12){ g.strokeStyle=`rgba(255,230,180,${.8*(1-ph/.12)})`; g.lineWidth=r*.03; g.beginPath(); g.moveTo(x+Math.cos(ang)*r*1.05,y+Math.sin(ang)*r*1.05); g.lineTo(bx,by); g.stroke(); continue; }
+    const k=14;
+    for(let j=0;j<k;j++){ const a=j/k*Math.PI*2+seed, ex=bx+Math.cos(a)*br, ey=by+Math.sin(a)*br+ph*ph*r*.25;
+      g.strokeStyle=`hsla(${hue},100%,62%,${al*.9})`; g.lineWidth=r*.03; g.beginPath(); g.moveTo(bx+Math.cos(a)*br*.45,by+Math.sin(a)*br*.45); g.lineTo(ex,ey); g.stroke();
+      g.fillStyle=`hsla(${(hue+20)%360},100%,80%,${al})`; g.beginPath(); g.arc(ex,ey,r*.05,0,7); g.fill(); }
+  }
+  // midnight world with golden city lights and a festive band
+  const sg=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r); sg.addColorStop(0,'#3a4fa0'); sg.addColorStop(.55,'#15204f'); sg.addColorStop(1,'#050817');
+  g.fillStyle=sg; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  g.save(); g.beginPath(); g.arc(x,y,r,0,7); g.clip();
+  for(let i=0;i<26;i++){ const lx=x+(((i*73)%100)/50-1)*r, ly=y+(((i*41)%100)/50-1)*r, tw=.5+.5*Math.sin(t*3+i*1.3); g.fillStyle=`rgba(255,215,120,${.35+.55*tw})`; g.beginPath(); g.arc(lx,ly,r*.03,0,7); g.fill(); }
+  g.strokeStyle='rgba(255,215,110,.65)'; g.lineWidth=r*.05; g.setLineDash([r*.08,r*.06]); g.lineDashOffset=-t*r*.3; g.beginPath(); g.ellipse(x,y,r*1.02,r*.32,-.35,0,7); g.stroke(); g.setLineDash([]);
+  g.restore();
+  g.fillStyle='rgba(255,255,255,.18)'; g.beginPath(); g.ellipse(x-r*.4,y-r*.45,r*.28,r*.14,-.6,0,7); g.fill();
+}
 function drawHomeArt(g,id,x,y,r,t,cache,res){
   if(id===2){ drawBlobHome(g,x,y,r,t); return; }
+  if(id===14){ drawBauble(g,x,y,r,t); return; }
+  if(id===15){ drawFireworksHome(g,x,y,r,t); return; }
   if(id===13){
     const pul=1+.05*Math.sin(t*2.4), cg=g.createRadialGradient(x,y,0,x,y,r*2.2*pul); cg.addColorStop(0,'rgba(255,250,220,.9)'); cg.addColorStop(.3,'rgba(255,200,90,.45)'); cg.addColorStop(1,'rgba(255,140,40,0)'); g.fillStyle=cg; g.beginPath(); g.arc(x,y,r*2.2*pul,0,7); g.fill();
     g.save(); g.translate(x,y); g.rotate(t*.15); g.strokeStyle='rgba(255,230,160,.55)'; g.lineWidth=r*.05; for(let i=0;i<16;i++){ const a=i*Math.PI/8, l=r*(1.25+.18*Math.sin(t*3+i)); g.beginPath(); g.moveTo(Math.cos(a)*r*.95,Math.sin(a)*r*.95); g.lineTo(Math.cos(a)*l,Math.sin(a)*l); g.stroke(); } g.restore();
@@ -1254,7 +1337,7 @@ function kill(s, by, quiet){
   if(s.dead) return; s.dead=true;
   if(by===1 && s.o!==1) run.kills++;
   if(!quiet && s.vis && sparks.length<500){
-    const bs=cosNow('boom'), n=bs==='fireworks'?12:(s.c==='cruiser'?8:4);
+    const bs=(SKIN()===15 && cosNow('boom')==='classic')?'fireworks':cosNow('boom'), n=bs==='fireworks'?12:(s.c==='cruiser'?8:4);
     for(let i=0;i<n;i++){ const a=Math.random()*7, sp=bs==='fireworks'?30+Math.random()*55:10+Math.random()*50;
       sparks.push({x:s.x,y:s.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:bs==='fireworks'?.55+Math.random()*.4:.25+Math.random()*.3,c:bs==='fireworks'?`hsl(${Math.random()*360|0},100%,65%)`:FACTIONS[s.o].color,k:bs}); }
     sfx.boom(); }
@@ -2076,9 +2159,10 @@ function renderUnlocks(){
   const nAch=ACH.filter(a=>progress.ach[a.id]).length;
   $('unlSub').textContent=`${w} lifetime win${w===1?'':'s'} · ${nAch} of ${ACH.length} achievements. `+(nx?`Next skin at ${nx.need} wins: ${nx.name}.`:'');
   const cur=SKIN();
-  const order=SKINS.slice().sort((a,b)=>(a.ach?1e3:a.need)-(b.ach?1e3:b.need));
+  const sn=seasonNow(), rank=k=>k.season?(sn?-1:2e3):k.ach?1e3:k.need;
+  const order=SKINS.slice().sort((a,b)=>rank(a)-rank(b));
   let h='<h3 class="sec">Skins</h3>'+order.map(k=>{ const un=skinUnlocked(k.id), a=k.ach&&ACH.find(x=>x.id===k.ach);
-    const req=k.id===0?'Always available':a?`Achievement: ${a.name}`+(un?' · unlocked':''):`Win ${k.need} battle${k.need>1?'s':''}`+(un?' · unlocked':` · ${w}/${k.need}`);
+    const req=k.id===0?'Always available':k.season?(un?'Seasonal · available until 5 January'+(SEASON_SKIN[sn]===k.id?' · on by default right now':''):'Seasonal · returns 10 December'):a?`Achievement: ${a.name}`+(un?' · unlocked':''):`Win ${k.need} battle${k.need>1?'s':''}`+(un?' · unlocked':` · ${w}/${k.need}`);
     return `<div class="unl${un?'':' locked'}"><canvas width="300" height="180" data-p="${k.id}" aria-label="${esc(k.name)} preview"></canvas><div><b>${esc(k.name)}</b><p>${esc(k.desc)}</p><span class="req">${esc(req)}</span><br>`
       +`<button data-skin="${k.id}" class="${cur===k.id?'on':''}" ${un?'':'disabled'}>${cur===k.id?'Equipped':un?'Equip':'Locked'}</button></div></div>`; }).join('');
   { const ok=campDone(), cur=THEME();
@@ -2092,7 +2176,7 @@ function renderUnlocks(){
     return `<div class="ach${done?' done':''}"><span class="chk">${done?'✓':''}</span><div><b>${esc(a.name)}</b><p>${esc(a.desc)}</p><div class="bar"><i style="width:${(pr/g*100).toFixed(0)}%"></i></div><span class="req">Reward: ${esc(a.reward)}${a.goal?` · ${pr.toLocaleString()}/${a.goal.toLocaleString()}`:''}</span></div></div>`; }).join('');
   $('unlList').innerHTML=h;
   $('unlList').querySelectorAll('button[data-theme]').forEach(b=>b.addEventListener('click',()=>{ settings.theme=+b.dataset.theme; save('od-settings',settings); applyTheme(); syncSegs(); sfx.click(); renderUnlocks(); }));
-  $('unlList').querySelectorAll('button[data-skin]').forEach(b=>b.addEventListener('click',()=>{ settings.skin=+b.dataset.skin; save('od-settings',settings); sfx.click(); renderUnlocks(); }));
+  $('unlList').querySelectorAll('button[data-skin]').forEach(b=>b.addEventListener('click',()=>{ pickSkin(+b.dataset.skin); sfx.click(); renderUnlocks(); }));
   $('unlList').querySelectorAll('button[data-track]').forEach(b=>b.addEventListener('click',()=>{ audioInit(); settings.music=1; settings.track=b.dataset.track; save('od-settings',settings); applyAudio(); bgmUpdate(true); setTimeout(renderUnlocks,50); }));
   $('unlList').querySelectorAll('button[data-gen]').forEach(b=>b.addEventListener('click',()=>{ audioInit(); if(b.dataset.gen==='1'){ settings.music=2; } else { settings.music=1; settings.track='shuffle'; } save('od-settings',settings); applyAudio(); bgmUpdate(true); setTimeout(renderUnlocks,50); }));
   $('unlList').querySelectorAll('button[data-cos]').forEach(b=>b.addEventListener('click',()=>{ settings[b.dataset.cos]=b.dataset.v; save('od-settings',settings); sfx.click(); renderUnlocks(); }));
@@ -2232,8 +2316,8 @@ function end(win, why){
   if(win && run.lost===0) give('flawless'); if(win && G.diff===2) give('hard'); if(win && time<240) give('fast');
   for(const a of ACH) if(a.goal && achProgress(a.id)>=a.goal) give(a.id);
   save('od-progress',progress);
-  const newSkins=SKINS.filter(k=>skinUnlocked(k.id) && !hadSkin.has(k.id));
-  if(newSkins.length){ const k=newSkins[newSkins.length-1]; settings.skin=k.id; save('od-settings',settings); }
+  const newSkins=SKINS.filter(k=>!k.season && skinUnlocked(k.id) && !hadSkin.has(k.id));
+  if(newSkins.length){ const k=newSkins[newSkins.length-1]; pickSkin(k.id); }
   if(!hadCamp && campDone()) lines.push('<b>Campaign complete! New themes: Minimalist B and Minimalist W</b> · pick them under Settings or Unlocks.');
   for(const a of gotAch) lines.push(`<b>Achievement: ${esc(a.name)}</b> · reward: ${esc(a.reward)}`);
   for(const k of newSkins) lines.push(`<b>New skin: ${esc(k.name)}</b> · ${esc(k.desc)}`);

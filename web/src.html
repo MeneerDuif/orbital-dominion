@@ -186,6 +186,12 @@ input.vol{width:110px;min-height:44px;accent-color:#c9a24a;cursor:pointer}
 .mono h2,.mono .ov h2{color:#fff}
 html.minw{filter:invert(1)}
 .minw #splash,.minw .unl canvas,.minw .sw{filter:invert(1)}
+.savewarn{position:relative;border:1px solid var(--goldline,rgba(232,194,94,.35));background:rgba(232,194,94,.07);border-radius:12px;padding:12px 14px 4px;margin:0 0 14px}
+.savewarn p{margin:0 22px 8px 0;font-size:14px;color:var(--dim)}
+.savewarn b{color:var(--gold1,#f3d98b)}
+.savewarn .big{margin:4px 0 8px}
+.savex{position:absolute;top:4px;right:6px;width:30px;height:30px;border:0;background:none;color:var(--dim);font-size:20px;cursor:pointer;min-width:0;padding:0}
+.bktext{width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace;resize:vertical;word-break:break-all}
 </style>
 </head>
 <body class="mob">
@@ -233,6 +239,7 @@ addEventListener('keydown',function k(){end();removeEventListener('keydown',k);}
   <div class="card" id="scrMain">
     <h1>Orbital Dominion</h1>
     <p class="sub">Build fleets on your worlds, send them out to capture new planets, and wipe out every rival empire.</p>
+    <div id="saveWarn" class="savewarn" hidden role="status"><p><b id="saveWarnHead"></b> <span id="saveWarnTxt"></span></p><div class="duo"><button class="big" id="openTabBtn">Play in a new tab</button><button class="big alt" id="saveWarnBk">Back up progress</button></div><button class="savex" id="saveWarnX" aria-label="Hide this message">×</button></div>
     <button class="big" id="resumeGameBtn" hidden>Resume battle</button>
     <button class="big" data-go="camp">Campaign</button>
     <div class="duo"><button class="big alt" data-go="skirm">Skirmish</button><button class="big alt" data-go="daily">Daily challenge</button></div>
@@ -329,6 +336,9 @@ addEventListener('keydown',function k(){end();removeEventListener('keydown',k);}
     </div>
     <div id="skinsInfo"></div>
     <div id="thumbs"></div>
+    <div class="row"><span>Progress backup</span><div class="seg wrap"><button id="bkCopy">Copy code</button><button id="bkRestore">Restore</button></div></div>
+    <p class="sub" id="bkNote" style="margin:-4px 0 6px;font-size:13px">Move your stars, unlocks and settings to another browser or device.</p>
+    <div id="bkBox" hidden><textarea id="bkText" class="bktext" rows="4" spellcheck="false" aria-label="Backup code"></textarea><div class="duo" id="bkActs"><button class="big alt" id="bkApply">Restore this code</button><button class="big alt" id="bkClose">Close</button></div></div>
     <button class="big alt" data-go="main">Back</button>
   </div>
 
@@ -468,8 +478,19 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // =============== STORAGE ===============
-function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)||'null'); return v ? Object.assign(d, v) : d; }catch(_){ return d; } }
-function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
+// Storage: localStorage when the browser allows it, otherwise an in-memory copy for this session.
+const MEM={};
+const STORE_OK=(()=>{ try{ const k='od-probe'; localStorage.setItem(k,'1'); const ok=localStorage.getItem(k)==='1'; localStorage.removeItem(k); return ok; }catch(_){ return false; } })();
+const ls={ get:k=>{ if(k in MEM) return MEM[k]; try{ return localStorage.getItem(k); }catch(_){ return null; } },
+  set:(k,v)=>{ MEM[k]=v; try{ localStorage.setItem(k,v); }catch(_){} },
+  del:k=>{ delete MEM[k]; try{ localStorage.removeItem(k); }catch(_){} } };
+// Embedded on another site (itch.io runs games in a frame on itch.zone): some browsers wipe or block that storage.
+const CROSS_FRAME=(()=>{ try{ if(window.top===window.self) return false; return !window.top.location.href; }catch(_){ return true; } })();
+const UA=navigator.userAgent||'';
+const STRICT_BROWSER=/iPad|iPhone|iPod/.test(UA) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1) || (/Safari\//.test(UA) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS|Android/.test(UA)) || !!navigator.brave;
+const SAVE_RISK=!STORE_OK ? 'blocked' : (CROSS_FRAME && STRICT_BROWSER ? 'wiped' : null);
+function load(k, d){ try{ const v = JSON.parse(ls.get(k)||'null'); return v ? Object.assign(d, v) : d; }catch(_){ return d; } }
+function save(k, v){ try{ ls.set(k, JSON.stringify(v)); }catch(_){} }
 const settings = load('od-settings', {sfx:1, music:1, shake:reduceMotion?0:1, theme:0, skin:0, color:0, track:'shuffle', sfxVol:60, musicVol:70});
 const sfxGain=()=>settings.sfxVol/100*2, musicGain=()=>settings.musicVol/100;
 const COLORS=[['Azure','#4fc3ff'],['Crimson','#ff5a5f'],['Verdant','#5dff8a'],['Amber','#ffc145'],['Violet','#c77dff'],['Rose','#ff7ac8'],['Teal','#2ee6c9'],['Tangerine','#ff8c42'],['Pearl','#e8eef8']];
@@ -2074,6 +2095,52 @@ addEventListener('blur',()=>{ keys.clear(); if(state==='play'&&!paused) setPause
 
 // =============== SCREENS ===============
 const SCREENS={daily:'scrDaily',unlocks:'scrUnlocks',main:'scrMain',camp:'scrCamp',brief:'scrBrief',skirm:'scrSkirm',stats:'scrStats',settings:'scrSettings',end:'scrEnd',pause:'scrPause'};
+// ---- Saving where the browser won't keep progress, and backup codes
+const BK_KEYS=['od-settings','od-progress','od-stats','od-skirm-d','od-skirm-m'];
+const BK_OBJ={'od-settings':settings,'od-progress':progress,'od-stats':stats,[DESK?'od-skirm-d':'od-skirm-m']:skirm};
+function backupCode(){ const o={}; for(const k of BK_KEYS){ const v=k in BK_OBJ?JSON.stringify(BK_OBJ[k]):ls.get(k); if(v) o[k]=JSON.parse(v); } return 'OD1-'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+function restoreCode(code){
+  const m=String(code||'').trim().replace(/\s+/g,'').match(/^OD1-([A-Za-z0-9+/=]+)$/); if(!m) return false;
+  let o; try{ o=JSON.parse(decodeURIComponent(escape(atob(m[1])))); }catch(_){ return false; }
+  if(!o || typeof o!=='object' || !o['od-progress'] || typeof o['od-progress'].stars!=='object') return false;
+  for(const k of BK_KEYS) if(o[k] && typeof o[k]==='object'){ ls.set(k,JSON.stringify(o[k])); if(BK_OBJ[k]){ for(const p of Object.keys(BK_OBJ[k])) if(!(p in o[k])) delete BK_OBJ[k][p]; Object.assign(BK_OBJ[k],o[k]); } }
+  return true;
+}
+let saveWarnHidden=false;
+function renderSaveWarn(){
+  const el=$('saveWarn'); if(!el) return;
+  el.hidden=!SAVE_RISK || saveWarnHidden;
+  if(el.hidden) return;
+  $('saveWarnHead').textContent='Your progress may not be saved here.';
+  $('saveWarnTxt').textContent= SAVE_RISK==='blocked'
+    ? (CROSS_FRAME ? 'This browser blocks saving for games embedded on another site.' : 'This browser blocks saving, for example in private browsing.')
+    : 'This browser clears saved data for games embedded on another site, such as the itch.io page.';
+  if(CROSS_FRAME) $('saveWarnTxt').textContent+=' Open the game in its own tab to keep your stars and unlocks, or back them up with a code.';
+  else $('saveWarnTxt').textContent+=' Back up your stars and unlocks with a code before you close the game.';
+  $('openTabBtn').hidden=!CROSS_FRAME;
+}
+function openBackup(mode){
+  show('settings'); const box=$('bkBox'), ta=$('bkText'); box.hidden=false;
+  if(mode==='copy'){ ta.value=backupCode(); ta.readOnly=true; $('bkApply').hidden=true; ta.focus(); ta.select();
+    let done=false; try{ if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(ta.value).then(()=>{ done=true; $('bkNote').textContent='Code copied. Paste it under Settings › Progress backup › Restore in the other browser.'; }).catch(()=>{}); }catch(_){}
+    $('bkNote').textContent='Select the code and copy it, then paste it under Settings › Progress backup › Restore in the other browser.';
+  } else { ta.value=''; ta.readOnly=false; $('bkApply').hidden=false; ta.focus(); $('bkNote').textContent='Paste a backup code, then press Restore this code. It replaces the progress in this browser.'; }
+  box.scrollIntoView({block:'nearest'});
+}
+function initSaveUi(){
+  renderSaveWarn();
+  $('saveWarnX').addEventListener('click',()=>{ saveWarnHidden=true; renderSaveWarn(); });
+  $('openTabBtn').addEventListener('click',()=>{ const u=location.href; if(/ itch\//.test(UA)) location.href=u; else { const w=window.open(u,'_blank','noopener'); if(!w) location.href=u; } });
+  $('saveWarnBk').addEventListener('click',()=>openBackup('copy'));
+  $('bkCopy').addEventListener('click',()=>openBackup('copy'));
+  $('bkRestore').addEventListener('click',()=>openBackup('restore'));
+  $('bkClose').addEventListener('click',()=>{ $('bkBox').hidden=true; $('bkNote').textContent='Move your stars, unlocks and settings to another browser or device.'; });
+  $('bkApply').addEventListener('click',()=>{
+    if(!restoreCode($('bkText').value)){ $('bkNote').textContent='That code is not a valid Orbital Dominion backup. Check that you copied all of it.'; return; }
+    if(STORE_OK) { location.reload(); return; }
+    applyTheme(); syncSegs(); $('bkBox').hidden=true; $('bkNote').textContent='Progress restored.'; show('main');
+  });
+}
 function show(name){
   $('ov').hidden=false;
   for(const [k,id] of Object.entries(SCREENS)) $(id).hidden = k!==name;
@@ -2246,9 +2313,9 @@ function snapshot(){
     fleets:fleets.map(F=>({id:F.id,x:r1(F.x),y:r1(F.y),o:F.o})),
     ships:ships.filter(s=>!s.dead).map(s=>[r1(s.x),r1(s.y),r1(s.vx),r1(s.vy),s.o,CLASS_ORDER.indexOf(s.c),r1(s.hp),s.st,pid(s.p),s.path?s.path.map(pid):0,r1(s.a),r1(s.or),r1(s.w),r1(s.h),r1(s.j),r1(s.sz),s.fleet?s.fleet.id:-1])};
 }
-function saveGame(){ if(state!=='play'||!G) return; try{ localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot())); }catch(_){} }
-function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(_){} }
-function loadSave(){ try{ const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return v&&v.v===1?v:null; }catch(_){ return null; } }
+function saveGame(){ if(state!=='play'||!G) return; try{ ls.set(SAVE_KEY,JSON.stringify(snapshot())); }catch(_){} }
+function clearSave(){ ls.del(SAVE_KEY); }
+function loadSave(){ try{ const v=JSON.parse(ls.get(SAVE_KEY)||'null'); return v&&v.v===1?v:null; }catch(_){ return null; } }
 function restoreGame(S){
   G=S.G; lastG=G; time=S.time; world=S.world; cam=S.cam; seed=S.seed; star=S.star; energy=S.energy; eliminated=new Set(S.eliminated); run=S.run; coreHold=S.coreHold; fleetSeq=S.fleetSeq||0;
   aiState=S.ai.map(a=>a?{pers:a.pers,t:a.t,stage:a.stage}:null);
@@ -2363,7 +2430,7 @@ window.__odBack=()=>{
   if(cur && cur[0]!=='main'){ show(cur[0]==='brief'?'camp':'main'); return true; }
   return false;
 };
-applyTheme(); makeShipSprites(); applyColors(); resize(); show('main'); requestAnimationFrame(frame);
+applyTheme(); makeShipSprites(); applyColors(); resize(); initSaveUi(); show('main'); requestAnimationFrame(frame);
 }
 </script>
 </body>

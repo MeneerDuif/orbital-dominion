@@ -1695,7 +1695,7 @@ function goalLong(g){
 // =============== RENDER ===============
 function drawProdIcon(c, x, cy, w, h, inv, mono){
   if(mono){ const k=CLASSES[c].size, L=w*.62*Math.min(1.25,k/.8+.2), W=h*.9*Math.min(1.2,k/.8+.2), cx=x+w/2;
-    ctx.strokeStyle=FACTIONS[1].color; ctx.lineWidth=Math.max(1,1.3*inv); ctx.beginPath(); ctx.moveTo(cx+L*.55,cy); ctx.lineTo(cx-L*.45,cy-W/2); ctx.lineTo(cx-L*.45,cy+W/2); ctx.closePath(); ctx.stroke(); return; }
+    ctx.strokeStyle='#000'; ctx.lineWidth=Math.max(1.2,1.6*inv); ctx.beginPath(); ctx.moveTo(cx+L*.55,cy); ctx.lineTo(cx-L*.45,cy-W/2); ctx.lineTo(cx-L*.45,cy+W/2); ctx.closePath(); ctx.stroke(); return; }
   const img=shipSprites[c] && shipSprites[c][1]; if(!img) return;
   ctx.save(); ctx.shadowColor='rgba(0,0,0,.9)'; ctx.shadowBlur=3; ctx.drawImage(img, x, cy-h/2, w, h); ctx.restore();
 }
@@ -1890,11 +1890,12 @@ function draw(){
     const tag=TYPES[p.type].g+txt+(ow&&p.level>1?'  '+'◆'.repeat(p.level-1):'');
     const y=p.y+p.r+ORBIT_GAP+16;
     if(ow===1 && p.vis){
-      // what this planet is building: a small ship icon in front of the count
-      const tw=ctx.measureText(tag).width, k=CLASSES[p.build].size, iw=19*inv, ih=10*inv, gap=4*inv, x0=p.x-(iw+gap+tw)/2, cy=y+6.5*inv;
-      drawProdIcon(p.build, x0, cy, iw, ih, inv, MN);
-      ctx.textAlign='left'; ctx.lineWidth=3*inv; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(tag,x0+iw+gap,y); ctx.fillStyle=col; ctx.fillText(tag,x0+iw+gap,y); ctx.textAlign='center';
-    } else { ctx.lineWidth=3*inv; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(tag,p.x,y); ctx.fillStyle=col; ctx.fillText(tag,p.x,y); }
+      // what this planet is building: a ship icon in the middle of the planet
+      const iw=Math.max(15*inv,Math.min(p.r*.95,28*inv)), ih=iw*.53;
+      if(!MN){ const sg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,iw*.62); sg.addColorStop(0,'rgba(0,0,0,.38)'); sg.addColorStop(.6,'rgba(0,0,0,.22)'); sg.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(p.x,p.y,iw*.62,0,7); ctx.fill(); }
+      drawProdIcon(p.build, p.x-iw/2, p.y, iw, ih, inv, MN);
+    }
+    ctx.lineWidth=3*inv; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(tag,p.x,y); ctx.fillStyle=col; ctx.fillText(tag,p.x,y);
   }
   // selected ships in flight
   if(selShips.size){ ctx.lineWidth=1.2*inv; ctx.strokeStyle=`rgba(255,255,255,${.55+.35*Math.sin(time*6)})`; ctx.beginPath(); for(const sh of selShips){ ctx.moveTo(sh.x+7,sh.y); ctx.arc(sh.x,sh.y,7,0,7); } ctx.stroke(); }

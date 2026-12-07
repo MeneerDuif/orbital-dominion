@@ -13,6 +13,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedDispatcher;
 
 public class MainActivity extends Activity {
     private static final int PICK_FILES = 42;
@@ -55,6 +56,11 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        Billing.attach(this, web);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
@@ -98,12 +104,17 @@ public class MainActivity extends Activity {
         if (hasFocus) hideSystemUi();
     }
 
-    @SuppressWarnings("deprecation")
-    @Override
-    public void onBackPressed() {
+    /** Back goes to the game first (close menus, pause); it only leaves the app when the game says so. */
+    private void handleBack() {
         web.evaluateJavascript("window.__odBack ? window.__odBack() : false", value -> {
             if (!"true".equals(value)) finish();
         });
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        handleBack();
     }
 
     @Override

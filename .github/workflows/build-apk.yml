@@ -24,30 +24,38 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Use the Android SDK preinstalled on the runner
-        run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+      - name: Use the Android SDK preinstalled on the runner (plus API 36)
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0" > /dev/null
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.13'
 
-      - name: Build signed APK
+      - name: Build the developer APK and the Play Store bundle
         working-directory: android
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleFullRelease bundlePlayRelease --no-daemon --stacktrace
 
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk OrbitalDominion.apk
+      - name: Collect the outputs
+        run: |
+          cp android/app/build/outputs/apk/full/release/app-full-release.apk OrbitalDominion.apk
+          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab OrbitalDominion-play.aab
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OrbitalDominion-apk
-          path: OrbitalDominion.apk
+          name: OrbitalDominion
+          path: |
+            OrbitalDominion.apk
+            OrbitalDominion-play.aab
 
       - name: Publish as "latest" release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest OrbitalDominion.apk \
+          gh release create latest OrbitalDominion.apk OrbitalDominion-play.aab \
             --title "Orbital Dominion (build ${{ github.run_number }})" \
-            --notes "Open this page on your Android phone, tap OrbitalDominion.apk to download, then open it to install. You may need to allow installs from your browser."
+            --notes "OrbitalDominion.apk is the developer build with everything unlocked: open this page on your Android phone, tap it to download, then open it to install. OrbitalDominion-play.aab is the Google Play bundle (version code ${{ github.run_number }}): upload it in the Play Console."

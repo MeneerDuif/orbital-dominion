@@ -2200,8 +2200,13 @@ function nebSprite(v){
   return NEB_SPR[v]=c;
 }
 function drawNebulae(inv,MN){
-  for(const n of nebs){ const a=nebAlpha(n); if(a<=.01) continue;
-    if(MN){ ctx.strokeStyle=`rgba(255,255,255,${.35*a})`; ctx.lineWidth=1.2*inv; ctx.setLineDash([3*inv,5*inv]); ctx.beginPath(); ctx.arc(n.x,n.y,n.r*.85,0,7); ctx.stroke(); ctx.setLineDash([]); continue; }
+  for(const n of nebs){ const a=nebAlpha(n);
+    // the slowdown zone is always outlined, so players can plan around it even while the cloud is gone
+    const on=a>.35, ol=MN?(on?.5:.4):(on?.32:.38);
+    if(!MN && a<.5){ ctx.fillStyle=`rgba(150,130,255,${.05*(1-a*2)})`; ctx.beginPath(); ctx.arc(n.x,n.y,n.r*.85,0,7); ctx.fill(); }
+    ctx.strokeStyle=MN?`rgba(255,255,255,${ol})`:`rgba(205,190,255,${ol})`; ctx.lineWidth=1.5*inv; ctx.setLineDash([4*inv,6*inv]); ctx.lineDashOffset=-time*4*inv;
+    ctx.beginPath(); ctx.arc(n.x,n.y,n.r*.85,0,7); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset=0;
+    if(a<=.01 || MN) continue;
     const grow=.9+.1*a, z=n.r*2.5*grow;
     // soft glow under the clouds
     const gl=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*1.1); const c=NEB_PAL[(n.s>>1)%NEB_PAL.length][1];
@@ -2213,7 +2218,6 @@ function drawNebulae(inv,MN){
       ctx.globalAlpha=a*(L?.7:.85); ctx.drawImage(nebSprite(n.s+L),-z/2,-z/2,z,z); ctx.restore();
     }
     ctx.globalAlpha=1;
-    if(a>.35){ ctx.strokeStyle=`rgba(200,190,255,${.12*a})`; ctx.lineWidth=1*inv; ctx.setLineDash([2*inv,7*inv]); ctx.beginPath(); ctx.arc(n.x,n.y,n.r*.85,0,7); ctx.stroke(); ctx.setLineDash([]); }
   }
 }
 function drawRelic(g,p,x,y,r,t,MN){

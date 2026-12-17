@@ -30,6 +30,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #info{font-size:13px;color:var(--dim);text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 10px;max-width:100%;pointer-events:none}
 #info b{color:var(--ink)}
 .brow{display:flex;gap:5px;width:100%;max-width:540px;pointer-events:auto}
+#powBtn{pointer-events:auto;background:linear-gradient(#3a2c08,#1c1405);border:1px solid var(--gold2);color:var(--gold1);border-radius:999px;padding:7px 18px;font:700 14px "Exo 2",sans-serif;min-height:0}
+#powBtn.ready{box-shadow:0 0 14px rgba(255,210,120,.45);border-color:var(--gold1)}
+#powBtn.on{background:var(--gold1);color:#1a1405}
+#powBtn:disabled{opacity:.55;box-shadow:none}
+.mono #powBtn{background:#000;border-color:#fff;color:#fff}.mono #powBtn.on{background:#fff;color:#000}
 .brow>button{flex:1;padding:0 4px}
 .brow>.seg{flex:2.3}
 .brow>#spd{flex:2.6}
@@ -93,6 +98,8 @@ details b{color:var(--ink)}
 .node .nm span{display:block;white-space:normal;line-height:1.3;font-size:12px;color:var(--dim);font-weight:400}
 .node.locked{opacity:.45}
 .node.paid{opacity:.8}.node.paid .num{background:#1a2035;border-color:var(--goldline)}
+.camptabs{display:flex;gap:6px;margin:4px 0 8px}.camptabs button{flex:1;padding:8px 6px;border-radius:10px;border:1px solid var(--goldline);background:rgba(8,9,14,.8);color:var(--dim);font:600 14px "Exo 2",sans-serif}.camptabs button.on{border-color:var(--gold1);color:var(--gold1);background:rgba(60,45,10,.6)}
+.relbrief{display:grid;gap:8px;margin-top:10px;text-align:left}.relbrief>div{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center}.relbrief canvas{width:56px;height:56px;border-radius:10px;border:1px solid var(--goldline)}.relbrief p{margin:0;font-size:13px;color:var(--dim)}.relbrief b{display:block;color:var(--gold1);font-size:14px}
 .camphd{color:var(--gold1);font-size:15px;margin:16px 0 4px;letter-spacing:.04em}
 .unl.paid canvas{filter:none}
 .shopc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--goldline);border-radius:12px;margin:10px 0;background:rgba(8,9,14,.85);text-align:left}
@@ -102,6 +109,7 @@ details b{color:var(--ink)}
 .shopc.best{border-color:var(--gold1);box-shadow:0 0 18px rgba(255,210,120,.18);position:relative;padding-top:22px}
 .shopbadge{position:absolute;top:-11px;left:12px;background:var(--gold1);color:#1a1405;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
 .shopinc{margin:10px 0 6px;padding-left:18px;font-size:14px;color:#dfe3ef}.shopinc li{margin:3px 0}.shopinc small{display:block;color:var(--dim);font-size:12px}
+.shopc.anc{position:relative;padding-top:22px;border-color:rgba(95,243,255,.45)}.shopbadge.new{background:#5ff3ff;color:#04121a}
 .shopinc .fut{color:var(--gold1);font-weight:600}
 .shopprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
 .shopprev.three{grid-template-columns:repeat(3,minmax(0,1fr))}.shopprev figure{margin:0}.shopprev canvas{width:100%;aspect-ratio:5/3;border-radius:8px;border:1px solid rgba(255,255,255,.08);display:block}
@@ -272,6 +280,7 @@ addEventListener('keydown',function k(){end();removeEventListener('keydown',k);}
 <div id="tutPop" hidden role="dialog" aria-modal="true" aria-labelledby="tpTitle"><div class="tp" id="tpBody"></div></div>
 
 <div id="bar">
+  <button id="powBtn" hidden><span>Power</span><kbd>Q</kbd></button>
   <div id="info"></div>
   <div class="brow">
     <div class="seg" id="pct" role="group" aria-label="Fleet size to send">
@@ -331,6 +340,7 @@ addEventListener('keydown',function k(){end();removeEventListener('keydown',k);}
 
   <div class="card" id="scrCamp" hidden>
     <h2>Campaign</h2>
+    <div class="camptabs"><button id="tabMain" class="on">Orbital Dominion</button><button id="tabAnc">The Ancients</button></div>
     <p class="sub" id="campSub"></p>
     <div id="path"></div>
     <button class="big alt" data-go="main">Back</button>
@@ -437,7 +447,7 @@ addEventListener('keydown',function k(){end();removeEventListener('keydown',k);}
 {
 // =============== LANGUAGE ===============
 // English text lives in the code; other languages map English -> translation. {0},{1}... are placeholders.
-const I18N={es:/*I18N_ES*/{"Shuffle all unlocked songs":"Todas al azar","Generated music is on: endless ambient synths made by the game.":"La música generada está activada: sintetizadores ambientales sin fin creados por el juego.","Your last world has fallen.":"Tu último mundo ha caído.","Every rival empire is gone.":"Todos los imperios rivales han desaparecido.","You held the line.":"Resististe hasta el final.","The Core is yours.":"El Núcleo es tuyo.","Time ran out.":"Se acabó el tiempo.","Eliminate every rival empire.":"Elimina a todos los imperios rivales.","Daily challenge":"Desafío diario","<b>Rally:</b> click a destination (click the source to clear)":"<b>Reunión:</b> haz clic en un destino (clic en el origen para quitarla)","<b>Rally:</b> tap a destination (tap the source to clear)":"<b>Reunión:</b> toca un destino (toca el origen para quitarla)","Fleet":"Flota","Ships in flight":"Naves en vuelo","right-click a planet or empty space":"clic derecho en un planeta o en el espacio vacío","tap a planet or empty space":"toca un planeta o el espacio vacío","1 planet":"1 planeta","1 fleet":"1 flota","warp linked":"portal enlazado","rallying":"reuniendo","Click a planet, right-click a target or empty space":"Haz clic en un planeta y clic derecho en un objetivo o en el espacio vacío","Tap your planet, then a planet or empty space":"Toca tu planeta y luego un planeta o el espacio vacío","Clear":"Quitar","All":"Todo","Build":"Construir","Max":"Máx.","Upgrade":"Mejorar","No ships ready":"No hay naves listas","Fleet routed through 1 waypoint":"Flota enviada por 1 punto de ruta","Rally cleared":"Reunión eliminada","Rally point set":"Punto de reunión fijado","Everything selected":"Todo seleccionado","Planet upgraded":"Planeta mejorado","Your planet":"Tu planeta","Neutral planet":"Planeta neutral","Hidden by fog of war":"Oculto por la niebla de guerra","Shield active":"Escudo activo","Warp gate linked":"Portal warp enlazado","Your progress may not be saved here.":"Puede que tu progreso no se guarde aquí.","This browser blocks saving for games embedded on another site.":"Este navegador bloquea el guardado de juegos insertados en otro sitio.","This browser blocks saving, for example in private browsing.":"Este navegador bloquea el guardado, por ejemplo en la navegación privada.","This browser clears saved data for games embedded on another site, such as the itch.io page.":"Este navegador borra los datos guardados de juegos insertados en otro sitio, como la página de itch.io.","Open the game in its own tab to keep your stars and unlocks, or back them up with a code.":"Abre el juego en su propia pestaña para conservar tus estrellas y desbloqueos, o haz una copia con un código.","Back up your stars and unlocks with a code before you close the game.":"Haz una copia de tus estrellas y desbloqueos con un código antes de cerrar el juego.","Code copied. Paste it under Settings › Progress backup › Restore in the other browser.":"Código copiado. Pégalo en Ajustes › Copia de progreso › Restaurar en el otro navegador.","Select the code and copy it, then paste it under Settings › Progress backup › Restore in the other browser.":"Selecciona el código y cópialo; luego pégalo en Ajustes › Copia de progreso › Restaurar en el otro navegador.","Paste a backup code, then press Restore this code. It replaces the progress in this browser.":"Pega un código de copia y pulsa Restaurar este código. Reemplaza el progreso de este navegador.","Move your stars, unlocks and settings to another browser or device.":"Lleva tus estrellas, desbloqueos y ajustes a otro navegador o dispositivo.","That code is not a valid Orbital Dominion backup. Check that you copied all of it.":"Ese código no es una copia válida de Orbital Dominion. Comprueba que lo copiaste entero.","Progress restored.":"Progreso restaurado.","Layouts":"Disposiciones","Constellations":"Constelaciones","Other":"Otros","Random constellation":"Constelación al azar","✓ Beaten.":"✓ Superado.","Finish the campaign to unlock":"Termina la campaña para desbloquearlo","Fog of war":"Niebla de guerra","Supply lines":"Líneas de suministro","Orbiting planets":"Planetas en órbita","Core world":"Mundo núcleo","Surrounded":"Rodeado","Fortified rivals":"Rivales fortificados","Objective:":"Objetivo:","Easy":"Fácil","Normal":"Normal","Hard":"Difícil","1 lifetime win":"1 victoria en total","Skins":"Aspectos","Always available":"Siempre disponible","Seasonal · available until 5 January":"De temporada · disponible hasta el 5 de enero","on by default right now":"activado por defecto ahora mismo","Seasonal · returns 10 December":"De temporada · vuelve el 10 de diciembre","unlocked":"desbloqueado","Win 1 battle":"Gana 1 batalla","Equipped":"Equipado","Equip":"Equipar","Locked":"Bloqueado","Themes":"Temas","Pure black space. Planets are white circles that fill in white when you take them; rivals keep their colours; ships are outlined triangles.":"Espacio negro puro. Los planetas son círculos blancos que se rellenan de blanco al conquistarlos; los rivales conservan sus colores; las naves son triángulos de contorno.","The exact inverse: pure white space with black circles and black fills for you, rivals still in colour.":"El inverso exacto: espacio blanco puro con círculos negros y rellenos negros para ti; los rivales siguen en color.","Unlocked":"Desbloqueado","Back to Space":"Volver a Espacio","Music":"Música","Playing":"Sonando","Play":"Reproducir","Generated music: the endless ambient synths the game makes itself.":"Música generada: los sintetizadores ambientales sin fin que crea el propio juego.","Play generated music":"Reproducir música generada","Shuffle soundtrack":"Banda sonora aleatoria","Effects":"Efectos","Achievements":"Logros","Battles played":"Batallas jugadas","Victories":"Victorias","Defeats":"Derrotas","Fastest victory":"Victoria más rápida","Enemy ships destroyed":"Naves enemigas destruidas","Planets captured":"Planetas capturados","Ships built":"Naves construidas","Campaign stars":"Estrellas de campaña","Tap again to reset":"Toca otra vez para reiniciar","Reset stats":"Reiniciar estadísticas","1 custom planet image loaded. Planets will use it.":"1 imagen de planeta personalizada cargada. Los planetas la usarán.","No custom images loaded, so planets are drawn for you.":"No hay imágenes personalizadas, así que los planetas se dibujan solos.","Planet image":"Imagen de planeta","Your planets glow in your colour. Click your home planet to select it.":"Tus planetas brillan con tu color. Haz clic en tu planeta natal para seleccionarlo.","Your planets glow in your colour. Tap your home planet to select it.":"Tus planetas brillan con tu color. Toca tu planeta natal para seleccionarlo.","Right-click a nearby grey planet to send ships there. The number under it is how many ships it takes.":"Haz clic derecho en un planeta gris cercano para enviarle naves. El número que tiene debajo es cuántas naves hacen falta.","Now tap a nearby grey planet to send ships there. The number under it is how many ships it takes.":"Ahora toca un planeta gris cercano para enviarle naves. El número que tiene debajo es cuántas naves hacen falta.","Your ships are on their way. When enough arrive, the planet is yours and starts building ships too.":"Tus naves van en camino. Cuando lleguen suficientes, el planeta será tuyo y también empezará a construir naves.","Tip: right-click empty space to gather ships there as a fleet. Click the fleet later to send it on.":"Consejo: haz clic derecho en el espacio vacío para reunir naves allí como una flota. Luego haz clic en la flota para enviarla.","Tip: tap empty space to gather ships there as a fleet. Tap the fleet later to send it on.":"Consejo: toca el espacio vacío para reunir naves allí como una flota. Luego toca la flota para enviarla.","Once a planet has 20 ships, select it and press Upgrade. It builds faster and its shield gets stronger.":"Cuando un planeta tenga 20 naves, selecciónalo y pulsa Mejorar. Construirá más rápido y su escudo será más fuerte.","Everyone gets the same map today; beat it as fast as you can.":"Hoy todos tienen el mismo mapa; gánalo lo más rápido que puedas.","Map:":"Mapa:","Rivals:":"Rivales:","Fog of war:":"Niebla de guerra:","on":"activada","off":"desactivada","Normal difficulty":"Dificultad normal","Not beaten yet today.":"Hoy aún no lo has superado.","Skirmish":"Escaramuza","<b>Campaign complete! New themes: Minimalist B and Minimalist W</b> · pick them under Settings or Unlocks.":"<b>¡Campaña completada! Nuevos temas: Minimalist B y Minimalist W</b> · elígelos en Ajustes o Desbloqueos.","now in the soundtrack shuffle; pick it under Unlocks or Settings.":"ya está en la banda sonora aleatoria; elígela en Desbloqueos o Ajustes.","The newest skin is equipped; change it under Unlocks.":"Se ha equipado el aspecto más nuevo; cámbialo en Desbloqueos.","Set it up under Unlocks.":"Configúralo en Desbloqueos.","Victory":"Victoria","Defeat":"Derrota","lost 1 planet":"1 planeta perdido","Your fleet is now {0}":"Tu flota ahora es de color {0}","Now playing: {0}":"Sonando: {0}","(win {0} battles)":"(gana {0} batallas)","{0} empire eliminated":"Imperio {0} eliminado","You own {0} planets.":"Tienes {0} planetas.","Survive · {0} left":"Sobrevive · quedan {0}","Own {0} planets · {1}/{2}":"Ten {0} planetas · {1}/{2}","Hold the Core · {0}/{1}s":"Mantén el Núcleo · {0}/{1} s","Conquer all · {0} left":"Conquístalo todo · quedan {0}","Eliminate all rivals · {0}":"Elimina a todos los rivales · {0}","Survive for {0}.":"Sobrevive {0}.","Own {0} planets at the same time.":"Ten {0} planetas a la vez.","Capture the Core world and hold it for {0} seconds.":"Captura el mundo Núcleo y mantenlo durante {0} segundos.","Eliminate every rival within {0}.":"Elimina a todos los rivales en menos de {0}.","{0} worlds · {1} ships · {2}":"{0} mundos · {1} naves · {2}","{0} fleets":"{0} flotas","{0} ships":"{0} naves","{0} planets":"{0} planetas","{0} ships ready":"{0} naves listas","Lv {0}":"Nv {0}","building <b>{0}</b>":"construye <b>{0}</b>","Upgrade {0}":"Mejorar {0}","Fleet routed through {0} waypoints":"Flota enviada por {0} puntos de ruta","{0} planets upgraded":"{0} planetas mejorados","Building {0}":"Construyendo {0}","Group {0}: 1 planet":"Grupo {0}: 1 planeta","Group {0}: {1} planets":"Grupo {0}: {1} planetas","{0} planet":"Planeta {0}","Level {0} · {1} ships · shield {2}/{3}":"Nivel {0} · {1} naves · escudo {2}/{3}","{0} ships/s":"{0} naves/s","{0} capturing: {1}/{2}":"{0} está capturando: {1}/{2}","Capture with {0} ships":"Captura con {0} naves","{0} · up to {1} players":"{0} · hasta {1} jugadores","Room for {0} empires, so up to {1} rivals.":"Caben {0} imperios, así que hasta {1} rivales.","Room for {0} empires, so up to 1 rival.":"Caben {0} imperios, así que solo 1 rival.","{0} of {1} maps beaten.":"{0} de {1} mapas superados.","{0} of {1} stars. ★ win · ★ beat the par time · ★ never lose a planet.":"{0} de {1} estrellas. ★ gana · ★ supera el tiempo objetivo · ★ no pierdas ningún planeta.","Constellation: {0}":"Constelación: {0}","Mission {0}":"Misión {0}","Par time {0}":"Tiempo objetivo {0}","{0} lifetime wins":"{0} victorias en total","{0} of {1} achievements.":"{0} de {1} logros.","Next skin at {0} wins: {1}.":"Próximo aspecto con {0} victorias: {1}.","Achievement: {0}":"Logro: {0}","Win {0} battles":"Gana {0} batallas","{0} preview":"Vista previa de {0}","Unlock: {0} achievement":"Desbloqueo: logro {0}","Reward: {0}":"Recompensa: {0}","{0} custom planet images loaded. Planets will use these.":"{0} imágenes de planeta personalizadas cargadas. Los planetas las usarán.","{0} to win. Watch out for the {1} empire. Good luck, commander!":"{0} para ganar. Cuidado con el imperio {1}. ¡Buena suerte, comandante!","Your best today: <b>{0}</b>. Try to beat it.":"Tu mejor tiempo de hoy: <b>{0}</b>. Intenta superarlo.","Daily wins so far: <b>{0}</b>.":"Victorias diarias hasta ahora: <b>{0}</b>.","Resume battle · {0} · {1}":"Reanudar batalla · {0} · {1}","reward: {0}":"recompensa: {0}","New skin: {0}":"Nuevo aspecto: {0}","New song: {0}":"Nueva canción: {0}","{0} more wins to unlock <b>{1}</b>.":"Te faltan {0} victorias para desbloquear <b>{1}</b>.","1 more win to unlock <b>{0}</b>.":"Te falta 1 victoria para desbloquear <b>{0}</b>.","Time {0}":"Tiempo {0}","{0} enemy ships destroyed":"{0} naves enemigas destruidas","{0} planets captured":"{0} planetas capturados","par {0}":"objetivo {0}","lost {0} planets":"{0} planetas perdidos","Land Grab":"Toma de tierras","Your first command. Learn the basics: select your world, send ships, take planets. Own 8 planets at the same time to win.":"Tu primer mando. Aprende lo básico: selecciona tu mundo, envía naves, toma planetas. Ten 8 planetas a la vez para ganar.","First Light":"Primera luz","A lone rival has settled nearby. Take every one of its planets.":"Un rival solitario se ha instalado cerca. Toma todos sus planetas.","Into the Dark":"Hacia la oscuridad","Fog of war hides what you cannot see. Fast scouts make good eyes.":"La niebla de guerra oculta lo que no puedes ver. Los exploradores rápidos son buenos ojos.","The Rush":"La embestida","Two aggressors are coming straight for you. Hold out for 3 minutes.":"Dos agresores vienen directo hacia ti. Resiste 3 minutos.","Shell Game":"El caparazón","A turtle hides behind fully upgraded shields. Bombers crack shields four times faster.":"Una tortuga se esconde tras escudos totalmente mejorados. Los bombarderos rompen escudos cuatro veces más rápido.","The Core":"El Núcleo","An ancient Core world sits in the centre. Capture it and hold it for 30 seconds.":"Un antiguo mundo Núcleo se alza en el centro. Captúralo y mantenlo durante 30 segundos.","Long Haul":"La larga marcha","Supply lines are on: ships far from your worlds slowly break down. Advance step by step.":"Las líneas de suministro están activadas: las naves lejos de tus mundos se deterioran poco a poco. Avanza paso a paso.","Orbital Dance":"Danza orbital","The planets circle a star, inner ones faster. Distances keep changing.":"Los planetas giran alrededor de una estrella, los interiores más rápido. Las distancias cambian sin parar.","Three Fronts":"Tres frentes","Three rivals at once. Let them wear each other down.":"Tres rivales a la vez. Deja que se desgasten entre ellos.","Blackout":"Apagón","Fog of war and supply lines together. Know where you are flying.":"Niebla de guerra y líneas de suministro a la vez. Sabe bien adónde vuelas.","Blitz":"Guerra relámpago","Conquer the whole galaxy within 9 minutes. Your rival is reckless; punish it.":"Conquista toda la galaxia en menos de 9 minutos. Tu rival es temerario; castígalo.","Siege":"Asedio","Two fortress empires with fully upgraded homeworlds.":"Dos imperios fortaleza con mundos natales totalmente mejorados.","Encircled":"Cercado","You start in the middle with rivals on every side. Survive 3½ minutes.":"Empiezas en el centro con rivales por todos lados. Sobrevive 3½ minutos.","Clockwork":"Relojería","A turning system. Own 12 planets at the same time.":"Un sistema que gira. Ten 12 planetas a la vez.","Gauntlet":"Prueba de fuego","Three hard rivals hidden in the fog.":"Tres rivales difíciles ocultos en la niebla.","Dominion":"Dominio","Everything at once: four rivals, fog of war, supply lines. Take the galaxy.":"Todo a la vez: cuatro rivales, niebla de guerra y líneas de suministro. Toma la galaxia.","The Ring":"El Anillo","Constellations begin. Twelve worlds in a perfect circle around a Core. Go left, go right, or go through the middle.":"Empiezan las constelaciones. Doce mundos en un círculo perfecto alrededor de un Núcleo. Ve por la izquierda, por la derecha o por el centro.","Crossroads":"Encrucijada","Four arms meet at one Core. Whoever holds the centre can strike anywhere.":"Cuatro brazos se unen en un Núcleo. Quien domine el centro puede atacar en cualquier parte.","Spiral Arms":"Brazos espirales","Two arms wind out from a Forge at the heart of the galaxy.":"Dos brazos se despliegan desde una Forja en el corazón de la galaxia.","The Lattice":"La Retícula","A perfect grid, an empire in every corner. Survive 4 minutes.":"Una cuadrícula perfecta, un imperio en cada esquina. Sobrevive 4 minutos.","Hourglass":"Reloj de arena","Two halves joined by a single Bastion. Hold the neck.":"Dos mitades unidas por un único Bastión. Controla el cuello.","Twin Galaxies":"Galaxias gemelas","Two spiral clusters with only thin bridges between them, hidden in the fog.":"Dos cúmulos en espiral unidos solo por puentes estrechos, ocultos en la niebla.","Honeycomb":"Panal","Three empires around rings of worlds, a Core in the middle.":"Tres imperios alrededor de anillos de mundos, con un Núcleo en el centro.","The Chain":"La Cadena","One long zig-zag line with supply lines on. Every step forward counts.":"Una larga línea en zigzag con las líneas de suministro activadas. Cada paso adelante cuenta.","Trinity":"Trinidad","A triangle with an empire in every corner. Take the Core and hold it.":"Un triángulo con un imperio en cada esquina. Toma el Núcleo y mantenlo.","Archipelago":"Archipiélago","Four island clusters in the dark, a Core between them.":"Cuatro grupos de islas en la oscuridad, con un Núcleo entre ellos.","Diamond":"Diamante","A fortified rival on the far point of the diamond.":"Un rival fortificado en la punta lejana del diamante.","Pentagram":"Pentagrama","The final constellation: five empires on the points of a star.":"La constelación final: cinco imperios en las puntas de una estrella.","Classic":"Clásico","Sleek fighters and your own home world.":"Cazas elegantes y tu propio mundo natal.","Obsidian Circuit":"Circuito de obsidiana","Dark cube ships with blue lights, launched from a circuit-grid citadel.":"Naves cúbicas oscuras con luces azules, lanzadas desde una ciudadela de circuitos.","Globule":"Glóbulo","Pulsating oily blobs of every size, born from a quivering blob of a home world.":"Gotas aceitosas palpitantes de todos los tamaños, nacidas de un mundo natal que tiembla como gelatina.","Mycelium":"Micelio","A fleet of very silly mushrooms, sprouting from a hairy fungal world.":"Una flota de hongos muy graciosos que brotan de un mundo fúngico y peludo.","Dust Armada":"Armada del polvo","Grey wedge-shaped battleships rising from a sun-baked desert world.":"Acorazados grises en forma de cuña que surgen de un mundo desértico abrasado por el sol.","Origami":"Origami","Folded paper cranes launched from a crumpled-paper world.":"Grullas de papel plegado lanzadas desde un mundo de papel arrugado.","Synthwave":"Synthwave","Neon wireframe ships over a glowing grid world.":"Naves de neón en malla de alambre sobre un mundo de cuadrícula luminosa.","Koi Pond":"Estanque koi","Little koi swimming out from a lily-pad world.":"Pequeñas carpas koi que nadan desde un mundo de nenúfares.","Candy":"Caramelo","Gummy ships and a frosted, sprinkled donut world.":"Naves de gominola y un mundo de dónut glaseado con chispas.","Brass ships ticking out of a world of turning gears.":"Naves de latón que hacen tictac desde un mundo de engranajes giratorios.","Crystal":"Cristal","Prism ships from a cracked-open geode world.":"Naves prismáticas que salen de un mundo geoda partido por la mitad.","8-bit":"8 bits","Pixel ships and a blocky pixel planet.":"Naves de píxeles y un planeta pixelado en bloques.","Cartographer":"Cartógrafo","Golden ships from a world engraved like an old atlas.":"Naves doradas desde un mundo grabado como un atlas antiguo.","Celestial":"Celestial","Starlight ships circling a miniature sun.":"Naves de luz estelar que giran alrededor de un sol en miniatura.","Christmas":"Navidad","A fleet of little Santa hats, launched from a shiny red Christmas bauble.":"Una flota de gorritos de Papá Noel lanzados desde una brillante bola de Navidad roja.","New Year Fireworks":"Fuegos de Año Nuevo","Rockets with sparkler tails, a home world ringed by fireworks, and every explosion a firework.":"Cohetes con estelas de bengala, un mundo natal rodeado de fuegos artificiales y cada explosión convertida en fuego artificial.","Untouchable":"Intocable","Win a battle without losing a planet.":"Gana una batalla sin perder ningún planeta.","Gold planet rings":"Anillos dorados de planeta","Veteran":"Veterano","Win a battle on Hard.":"Gana una batalla en Difícil.","Veteran engine trails":"Estelas de motor de veterano","Lightning War":"Golpe relámpago","Win a battle in under 4 minutes.":"Gana una batalla en menos de 4 minutos.","Warp-streak engine trails":"Estelas de motor warp","Thousand Suns":"Mil soles","Destroy 1,000 enemy ships.":"Destruye 1000 naves enemigas.","Firework explosions":"Explosiones de fuegos artificiales","Empire Builder":"Constructor de imperios","Capture 250 planets.":"Captura 250 planetas.","A banner over your home world":"Un estandarte sobre tu mundo natal","Daily Pilot":"Piloto diario","Win 5 daily challenges.":"Gana 5 desafíos diarios.","Rainbow engine trails":"Estelas de motor arcoíris","Beat all 20 skirmish maps.":"Supera los 20 mapas de escaramuza.","Cartographer skin":"Aspecto Cartógrafo","Star Collector":"Coleccionista de estrellas","Earn 3 stars on every campaign mission.":"Consigue 3 estrellas en todas las misiones de la campaña.","Celestial skin":"Aspecto Celestial","Ring":"Anillo","Cross":"Cruz","Spiral":"Espiral","Lattice":"Retícula","Twin galaxies":"Galaxias gemelas","Chain":"Cadena","Wheel":"Rueda","Infinity":"Infinito","Arena":"Arena","Pinwheel":"Molinete","Forge":"Forja","Bastion":"Bastión","Core":"Núcleo","Aggressor":"Agresor","Turtle":"Tortuga","Opportunist":"Oportunista","Fighter":"Caza","Fighters":"Cazas","Scout":"Explorador","Scouts":"Exploradores","Cruiser":"Crucero","Cruisers":"Cruceros","Bomber":"Bombardero","Bombers":"Bombarderos","Neutral":"Neutral","You":"Tú","Crimson":"Carmesí","Verdant":"Esmeralda","Amber":"Ámbar","Violet":"Violeta","Engine trail":"Estela del motor","Explosions":"Explosiones","Planet rings":"Anillos de planeta","Home banner":"Estandarte natal","Off":"No","Team colour":"Color del equipo","Warp streaks":"Rayos warp","Rainbow":"Arcoíris","Pixel":"Píxel","Fireworks":"Fuegos artificiales","Gold":"Oro","Banner":"Estandarte","Orbiting star":"Estrella orbital","Azure":"Celeste","Rose":"Rosa","Teal":"Turquesa","Tangerine":"Mandarina","Pearl":"Perla","Pause":"Pausa","Fleet size to send":"Tamaño de la flota a enviar","Game speed":"Velocidad del juego","Hide this message":"Ocultar este mensaje","Sound effects volume":"Volumen de efectos","Music volume":"Volumen de la música","Your colour":"Tu color","Backup code":"Código de copia","Skip":"Omitir","Rally":"Reunir","View":"Vista","Build fleets on your worlds, send them out to capture new planets, and wipe out every rival empire.":"Construye flotas en tus mundos, envíalas a capturar nuevos planetas y acaba con todos los imperios rivales.","Play in a new tab":"Jugar en una pestaña nueva","Back up progress":"Hacer copia del progreso","Resume battle":"Reanudar batalla","Campaign":"Campaña","Unlocks":"Desbloqueos","Stats":"Estadísticas","Settings":"Ajustes","How to play":"Cómo jugar","Replay the tutorial":"Repetir el tutorial","Back":"Volver","Start mission":"Empezar misión","Rivals":"Rivales","Difficulty":"Dificultad","Galaxy size":"Tamaño de la galaxia","Small":"Pequeña","Medium":"Mediana","Large":"Grande","Map":"Mapa","On":"Sí","Launch":"Lanzar","Start today's challenge":"Empezar el desafío de hoy","Saved in this browser only.":"Se guarda solo en este navegador.","Language":"Idioma","Auto":"Automático","Sound effects":"Efectos de sonido","Soundtrack":"Banda sonora","Generated":"Generada","Theme":"Tema","Space":"Espacio","Screen shake":"Vibración de pantalla","Planet images":"Imágenes de planetas","Load PNGs…":"Cargar PNG…","Progress backup":"Copia de progreso","Copy code":"Copiar código","Restore":"Restaurar","Restore this code":"Restaurar este código","Close":"Cerrar","Next mission":"Siguiente misión","Play again":"Jugar de nuevo","Menu":"Menú","Paused":"En pausa","Resume":"Reanudar","Quit to menu":"Salir al menú","<b>Tap</b> your planet to select it, then <b>tap</b> any planet to send ships. Or <b>swipe</b> from your planet to the target and release. Giving an order clears the selection.":"<b>Toca</b> tu planeta para seleccionarlo y luego <b>toca</b> cualquier planeta para enviar naves. O <b>desliza</b> desde tu planeta hasta el objetivo y suelta. Al dar una orden se borra la selección.","A quick <b>double-tap</b> anywhere selects all your planets, fleets and ships in flight.":"Un <b>doble toque</b> rápido en cualquier lugar selecciona todos tus planetas, flotas y naves en vuelo.","<b>Tap empty space</b> with something selected to gather ships there as a fleet. <b>Tap a fleet</b> to select it, then send it on like a planet.":"<b>Toca el espacio vacío</b> con algo seleccionado para reunir allí las naves como una flota. <b>Toca una flota</b> para seleccionarla y envíala como si fuera un planeta.","<b>Drag on empty space</b> to box-select planets, fleets and ships in flight (ships in flight stop and form a fleet). <b>Clear</b> deselects.":"<b>Arrastra en el espacio vacío</b> para seleccionar con un recuadro planetas, flotas y naves en vuelo (las naves en vuelo se detienen y forman una flota). <b>Quitar</b> deselecciona.","The <b>%</b> buttons set how much of each fleet leaves.":"Los botones de <b>%</b> fijan qué parte de cada flota sale.","<b>Left-click</b> selects a planet or fleet, <b>Shift-click</b> adds, <b>drag a box</b> selects planets, fleets and ships in flight, a quick <b>double-click</b> anywhere selects everything. Giving an order clears the selection.":"<b>Clic izquierdo</b> selecciona un planeta o una flota, <b>Mayús+clic</b> añade, <b>arrastrar un recuadro</b> selecciona planetas, flotas y naves en vuelo, y un <b>doble clic</b> rápido en cualquier lugar lo selecciona todo. Al dar una orden se borra la selección.","<b>Right-click</b> a planet to send ships there, or <b>right-click empty space</b> to gather them there as a fleet. <b>Shift+right-click</b> several planets to plot waypoints, then release Shift: ships fly through each waypoint to the last one.":"<b>Clic derecho</b> en un planeta para enviarle naves, o <b>clic derecho en el espacio vacío</b> para reunirlas allí como una flota. <b>Mayús+clic derecho</b> en varios planetas traza puntos de ruta; al soltar Mayús, las naves pasan por cada punto hasta el último.","<b>Wheel</b> zooms, <b>middle-drag</b>, <b>arrow keys</b> or pushing the mouse to the screen edge pans, <b>H</b> resets, click the <b>minimap</b> to jump.":"La <b>rueda</b> hace zoom; <b>arrastrar con el botón central</b>, las <b>flechas</b> o llevar el ratón al borde de la pantalla desplaza la vista; <b>H</b> la restablece; haz clic en el <b>minimapa</b> para saltar.","<b>Ctrl+1–9</b> saves a control group, <b>1–9</b> recalls it, twice jumps there. Z X C V set fleet size, F cycles game speed.":"<b>Ctrl+1–9</b> guarda un grupo de control, <b>1–9</b> lo recupera y pulsarlo dos veces salta allí. Z X C V fijan el tamaño de la flota y F cambia la velocidad del juego.","<b>Ship classes</b> (Build button): Fighters are all-round. Scouts are fast and cheap but weak. Cruisers are slow, tough, fire fast and count triple when capturing. Bombers can't shoot, but smash shields 4× harder.":"<b>Clases de nave</b> (botón Construir): los Cazas son equilibrados. Los Exploradores son rápidos y baratos, pero débiles. Los Cruceros son lentos y resistentes, disparan rápido y cuentan triple al capturar. Los Bombarderos no disparan, pero destrozan escudos 4× más fuerte.","Neutral planets need the number shown to capture. Enemy planets must lose their orbiting ships, then their shield ring, then be captured.":"Los planetas neutrales necesitan el número indicado para capturarlos. Los planetas enemigos deben perder sus naves en órbita, luego su anillo de escudo y después ser capturados.","Ships shoot enemies in range, in flight and in orbit.":"Las naves disparan a los enemigos a su alcance, en vuelo y en órbita.","<b>Upgrade</b> spends orbiting ships to raise a planet's level (faster production, stronger shield).":"<b>Mejorar</b> gasta naves en órbita para subir el nivel de un planeta (producción más rápida, escudo más fuerte).","<b>Speed</b>: slow the battle down to 0.5× to plan, or speed it up to 1.5× or 2×.":"<b>Velocidad</b>: ralentiza la batalla a 0.5× para planear, o acelérala a 1.5× o 2×.","<b>Rally</b>: new ships from the selected planets fly to a target automatically.":"<b>Reunir</b>: las naves nuevas de los planetas seleccionados vuelan solas hacia un objetivo.","<b>Fog of war</b> hides what your planets and ships can't see. <b>Supply lines</b> make ships far from your worlds slowly break down.":"La <b>niebla de guerra</b> oculta lo que tus planetas y naves no ven. Las <b>líneas de suministro</b> hacen que las naves lejos de tus mundos se deterioren poco a poco.","Special worlds: <b>⚒ Forge</b> builds 60% faster, <b>⛨ Bastion</b> defenders dodge a third of hits, <b>✦ Core</b> builds twice as fast.":"Mundos especiales: la <b>⚒ Forja</b> construye un 60% más rápido, los defensores del <b>⛨ Bastión</b> esquivan un tercio de los impactos y el <b>✦ Núcleo</b> construye el doble de rápido."," (win {0} battles)":" (gana {0} batallas)","1 world":"1 mundo","{0} worlds":"{0} mundos","1 ship":"1 nave","Ships and fleet size":"Naves y tamaño de flota","Four ship classes":"Cuatro clases de nave","All-round. A good choice for most battles.":"Equilibrado. Una buena opción para casi todas las batallas.","Fast and cheap, but fragile. Great for grabbing far-away planets.":"Rápido y barato, pero frágil. Ideal para tomar planetas lejanos.","Slow and tough, and fires fast. Counts triple when capturing.":"Lento y resistente, y dispara rápido. Cuenta triple al capturar.","Can't shoot, but smashes enemy shields 4× harder.":"No dispara, pero destroza los escudos enemigos 4× más fuerte.","Select a planet and press Build to change what it makes. The small icon under each of your planets shows what it is building.":"Selecciona un planeta y pulsa Construir para cambiar lo que fabrica. El pequeño icono bajo cada uno de tus planetas muestra lo que está construyendo.","How many ships to send":"Cuántas naves enviar","These buttons set how much of a planet's fleet leaves when you send it. The rest stays home to defend.":"Estos botones fijan qué parte de la flota de un planeta sale al enviarla. El resto se queda en casa para defender.","A planet with 20 ships sends:":"Un planeta con 20 naves envía:","{0} sent":"{0} enviadas","Got it":"Entendido","Credits":"Créditos","A game by":"Un juego de","Design and direction":"Diseño y dirección","Code, art and translation":"Código, arte y traducción","Claude, an AI model by Anthropic":"Claude, un modelo de IA de Anthropic","Employee of the month":"Empleado del mes","Generated music: made by the game itself":"Música generada: creada por el propio juego","Planet captured and planet lost sounds: Pixabay (pixabay.com)":"Sonidos de planeta capturado y planeta perdido: Pixabay (pixabay.com)","All other sounds are synthesized by the game":"Todos los demás sonidos los sintetiza el juego","Fonts":"Tipografías","Inspired by":"Inspirado en","Special thanks":"Agradecimientos especiales","Many special thanks":"Muchísimos agradecimientos especiales","My wife and son":"Mi esposa y mi hijo","Thank you for playing!":"¡Gracias por jugar!","Restart":"Reiniciar","Tap again to restart":"Toca otra vez para reiniciar","Click again to restart":"Haz clic otra vez para reiniciar","Supporter Pack":"Pack de apoyo","Full Game":"Juego completo","No purchases found on this Google account.":"No hay compras en esta cuenta de Google.","Payment pending. It unlocks as soon as Google confirms it.":"Pago pendiente. Se desbloquea en cuanto Google lo confirme.","The purchase did not go through.":"La compra no se ha completado.","Google Play is not available right now. Try again later.":"Google Play no está disponible ahora. Inténtalo más tarde.","You already own this.":"Ya lo tienes.","Owned":"Comprado","The whole campaign: missions 11 to 28, plus the Earth skin and the Solar System skirmish map.":"La campaña completa: misiones 11 a 28, más la apariencia Tierra y el mapa de escaramuza Sistema Solar.","Everything in the Full Game, plus four supporter skins (Shattered Core, The Living Eye, Hologram, Retro-Chrome) and three hard orbit missions. Thank you for supporting a one-person studio!":"Todo lo del juego completo, más cuatro apariencias de apoyo (Núcleo Roto, El Ojo Viviente, Holograma, Retro-Cromo) y tres misiones orbitales difíciles. ¡Gracias por apoyar a un estudio de una sola persona!","One-time purchases. No ads, no subscriptions. Purchases are tied to your Google account.":"Compras únicas. Sin anuncios ni suscripciones. Las compras van ligadas a tu cuenta de Google.","Bonus":"Extra","Solar System · 1 rival":"Sistema Solar · 1 rival","Earth against Mars in a scale model of our solar system. Jupiter is a Forge, Saturn a Bastion.":"La Tierra contra Marte en una maqueta de nuestro sistema solar. Júpiter es una Forja y Saturno un Bastión.","Part of the Full Game.":"Incluido en el juego completo.","Part of the Full Game":"Incluido en el juego completo","Part of the Supporter Pack":"Incluido en el pack de apoyo","Supporter missions":"Misiones de apoyo","Fast orbits":"Órbitas rápidas","Elliptical orbits":"Órbitas elípticas","Bonus skin":"Apariencia extra","Full Game · unlocked":"Juego completo · desbloqueada","Supporter Pack · unlocked":"Pack de apoyo · desbloqueada","Shop":"Tienda","Checking your purchases…":"Comprobando tus compras…","{0} unlocked. Thank you!":"{0} desbloqueado. ¡Gracias!","Supporter mission S{0}":"Misión de apoyo S{0}","Earth":"Tierra","Our own blue planet, defended by moon rockets, Voyager probes, space shuttles and the ISS.":"Nuestro planeta azul, defendido por cohetes lunares, sondas Voyager, transbordadores espaciales y la ISS.","Shattered Core":"Núcleo Roto","A world broken into floating chunks around a blinding molten core, with ships of glowing magma.":"Un mundo partido en fragmentos flotantes alrededor de un núcleo fundido cegador, con naves de magma incandescente.","The Living Eye":"El Ojo Viviente","A fleshy world with one huge, restless eye, and a fleet of eyeballs that never blink.":"Un mundo carnoso con un enorme ojo inquieto y una flota de globos oculares que nunca parpadean.","Hologram":"Holograma","A tactical projection in glowing cyan lines, scanlines and drifting data points.":"Una proyección táctica de líneas cian brillantes, líneas de escaneo y datos flotantes.","Retro-Chrome":"Retro-Cromo","Mirror-polished 1950s chrome, Art Deco fins and neon-red rocket exhaust.":"Cromo pulido como un espejo de los años 50, aletas art déco y escape de cohete rojo neón.","Missions 1 to 10 are free. Unlock the rest once, keep it forever.":"Las misiones 1 a 10 son gratis. Desbloquea el resto una vez y es tuyo para siempre.","Restore purchases":"Restaurar compras","Event Horizon":"Horizonte de sucesos","Gravity Well":"Pozo gravitatorio","Collapse":"Colapso","The orbits spin faster and faster around a hungry star, and the fog hides everything. Three hard rivals.":"Las órbitas giran cada vez más rápido alrededor de una estrella hambrienta y la niebla lo oculta todo. Tres rivales difíciles.","Stretched, elliptical orbits and three fortified empires. Supply lines are on. Own 15 planets at the same time.":"Órbitas elípticas y alargadas y tres imperios fortificados. Las líneas de suministro están activas. Ten 15 planetas a la vez.","The last stand: four fortified rivals, fog of war, supply lines and a system that never stops turning.":"La última batalla: cuatro rivales fortificados, niebla de guerra, líneas de suministro y un sistema que nunca deja de girar.","Mercury":"Mercurio","Venus":"Venus","Moon":"Luna","Mars":"Marte","Phobos":"Fobos","Asteroid":"Asteroide","Jupiter":"Júpiter","Io":"Ío","Europa":"Europa","Ganymede":"Ganímedes","Callisto":"Calisto","Saturn":"Saturno","Titan":"Titán","Uranus":"Urano","Neptune":"Neptuno","Triton":"Tritón","Sun":"Sol","Bonus missions":"Misiones extra","Bonus mission S{0}":"Misión extra S{0}","Free to play":"Gratis","Missions 1 to 10, every skirmish map except the Solar System, the daily challenge and all skins you earn by playing.":"Misiones 1 a 10, todos los mapas de escaramuza excepto el Sistema Solar, el desafío diario y todas las apariencias que ganas jugando.","Unlock the rest of the campaign, once.":"Desbloquea el resto de la campaña, una sola vez.","The minimalist themes, earned by finishing the campaign":"Los temas minimalistas, que se ganan al terminar la campaña","The Earth skin and the Solar System skirmish map":"La apariencia Tierra y el mapa de escaramuza Sistema Solar","Solar System map":"Mapa Sistema Solar","Best value · includes future updates":"Mejor opción · incluye futuras actualizaciones","Everything, now and later.":"Todo, ahora y en el futuro.","Everything in the Full Game":"Todo lo del juego completo","Four supporter skins":"Cuatro apariencias de apoyo","Three hard bonus missions in orbit":"Tres misiones extra difíciles en órbita","A full unlock for all future updates: every new skin, map and mission that is added later is included at no extra cost.":"Desbloqueo total de todas las futuras actualizaciones: cada nueva apariencia, mapa y misión que se añada estará incluida sin coste extra.","Orbital Dominion is made by one person. The Supporter Pack is the best way to say thanks and keep new updates coming.":"Orbital Dominion lo hace una sola persona. El pack de apoyo es la mejor forma de dar las gracias y que sigan llegando actualizaciones.","One-time purchases. No ads, no subscriptions. Already own the Full Game? The Supporter Pack adds the supporter skins, the bonus missions and all future updates. Purchases are tied to your Google account and come back with Restore purchases on a new phone.":"Compras únicas. Sin anuncios ni suscripciones. ¿Ya tienes el juego completo? El pack de apoyo añade las apariencias de apoyo, las misiones extra y todas las futuras actualizaciones. Las compras van ligadas a tu cuenta de Google y vuelven con Restaurar compras en un móvil nuevo.","Missions 11 to 28 are part of the Full Game":"Las misiones 11 a 28 forman parte del juego completo","Tap to see what is included, with previews.":"Toca para ver qué incluye, con vistas previas.","See how to continue the campaign":"Cómo seguir la campaña","\"{0}\" is a supporter mission, part of the Supporter Pack.":"\"{0}\" es una misión de apoyo, incluida en el pack de apoyo.","Mission {0}, \"{1}\", is part of the Full Game.":"La misión {0}, \"{1}\", forma parte del juego completo.","Buy for {0}":"Comprar por {0}","{0} more campaign missions (11 to 28)":"{0} misiones más de campaña (11 a 28)","Missions 1 to 10 are free. Here is exactly what each unlock adds, before you buy.":"Las misiones 1 a 10 son gratis. Aquí ves exactamente qué añade cada desbloqueo antes de comprar."}/*END_I18N_ES*/};
+const I18N={es:/*I18N_ES*/{"Shuffle all unlocked songs":"Todas al azar","Generated music is on: endless ambient synths made by the game.":"La música generada está activada: sintetizadores ambientales sin fin creados por el juego.","Your last world has fallen.":"Tu último mundo ha caído.","Every rival empire is gone.":"Todos los imperios rivales han desaparecido.","You held the line.":"Resististe hasta el final.","The Core is yours.":"El Núcleo es tuyo.","Time ran out.":"Se acabó el tiempo.","Eliminate every rival empire.":"Elimina a todos los imperios rivales.","Daily challenge":"Desafío diario","<b>Rally:</b> click a destination (click the source to clear)":"<b>Reunión:</b> haz clic en un destino (clic en el origen para quitarla)","<b>Rally:</b> tap a destination (tap the source to clear)":"<b>Reunión:</b> toca un destino (toca el origen para quitarla)","Fleet":"Flota","Ships in flight":"Naves en vuelo","right-click a planet or empty space":"clic derecho en un planeta o en el espacio vacío","tap a planet or empty space":"toca un planeta o el espacio vacío","1 planet":"1 planeta","1 fleet":"1 flota","warp linked":"portal enlazado","rallying":"reuniendo","Click a planet, right-click a target or empty space":"Haz clic en un planeta y clic derecho en un objetivo o en el espacio vacío","Tap your planet, then a planet or empty space":"Toca tu planeta y luego un planeta o el espacio vacío","Clear":"Quitar","All":"Todo","Build":"Construir","Max":"Máx.","Upgrade":"Mejorar","No ships ready":"No hay naves listas","Fleet routed through 1 waypoint":"Flota enviada por 1 punto de ruta","Rally cleared":"Reunión eliminada","Rally point set":"Punto de reunión fijado","Everything selected":"Todo seleccionado","Planet upgraded":"Planeta mejorado","Your planet":"Tu planeta","Neutral planet":"Planeta neutral","Hidden by fog of war":"Oculto por la niebla de guerra","Shield active":"Escudo activo","Warp gate linked":"Portal warp enlazado","Your progress may not be saved here.":"Puede que tu progreso no se guarde aquí.","This browser blocks saving for games embedded on another site.":"Este navegador bloquea el guardado de juegos insertados en otro sitio.","This browser blocks saving, for example in private browsing.":"Este navegador bloquea el guardado, por ejemplo en la navegación privada.","This browser clears saved data for games embedded on another site, such as the itch.io page.":"Este navegador borra los datos guardados de juegos insertados en otro sitio, como la página de itch.io.","Open the game in its own tab to keep your stars and unlocks, or back them up with a code.":"Abre el juego en su propia pestaña para conservar tus estrellas y desbloqueos, o haz una copia con un código.","Back up your stars and unlocks with a code before you close the game.":"Haz una copia de tus estrellas y desbloqueos con un código antes de cerrar el juego.","Code copied. Paste it under Settings › Progress backup › Restore in the other browser.":"Código copiado. Pégalo en Ajustes › Copia de progreso › Restaurar en el otro navegador.","Select the code and copy it, then paste it under Settings › Progress backup › Restore in the other browser.":"Selecciona el código y cópialo; luego pégalo en Ajustes › Copia de progreso › Restaurar en el otro navegador.","Paste a backup code, then press Restore this code. It replaces the progress in this browser.":"Pega un código de copia y pulsa Restaurar este código. Reemplaza el progreso de este navegador.","Move your stars, unlocks and settings to another browser or device.":"Lleva tus estrellas, desbloqueos y ajustes a otro navegador o dispositivo.","That code is not a valid Orbital Dominion backup. Check that you copied all of it.":"Ese código no es una copia válida de Orbital Dominion. Comprueba que lo copiaste entero.","Progress restored.":"Progreso restaurado.","Layouts":"Disposiciones","Constellations":"Constelaciones","Other":"Otros","Random constellation":"Constelación al azar","✓ Beaten.":"✓ Superado.","Finish the campaign to unlock":"Termina la campaña para desbloquearlo","Fog of war":"Niebla de guerra","Supply lines":"Líneas de suministro","Orbiting planets":"Planetas en órbita","Core world":"Mundo núcleo","Surrounded":"Rodeado","Fortified rivals":"Rivales fortificados","Objective:":"Objetivo:","Easy":"Fácil","Normal":"Normal","Hard":"Difícil","1 lifetime win":"1 victoria en total","Skins":"Aspectos","Always available":"Siempre disponible","Seasonal · available until 5 January":"De temporada · disponible hasta el 5 de enero","on by default right now":"activado por defecto ahora mismo","Seasonal · returns 10 December":"De temporada · vuelve el 10 de diciembre","unlocked":"desbloqueado","Win 1 battle":"Gana 1 batalla","Equipped":"Equipado","Equip":"Equipar","Locked":"Bloqueado","Themes":"Temas","Pure black space. Planets are white circles that fill in white when you take them; rivals keep their colours; ships are outlined triangles.":"Espacio negro puro. Los planetas son círculos blancos que se rellenan de blanco al conquistarlos; los rivales conservan sus colores; las naves son triángulos de contorno.","The exact inverse: pure white space with black circles and black fills for you, rivals still in colour.":"El inverso exacto: espacio blanco puro con círculos negros y rellenos negros para ti; los rivales siguen en color.","Unlocked":"Desbloqueado","Back to Space":"Volver a Espacio","Music":"Música","Playing":"Sonando","Play":"Reproducir","Generated music: the endless ambient synths the game makes itself.":"Música generada: los sintetizadores ambientales sin fin que crea el propio juego.","Play generated music":"Reproducir música generada","Shuffle soundtrack":"Banda sonora aleatoria","Effects":"Efectos","Achievements":"Logros","Battles played":"Batallas jugadas","Victories":"Victorias","Defeats":"Derrotas","Fastest victory":"Victoria más rápida","Enemy ships destroyed":"Naves enemigas destruidas","Planets captured":"Planetas capturados","Ships built":"Naves construidas","Campaign stars":"Estrellas de campaña","Tap again to reset":"Toca otra vez para reiniciar","Reset stats":"Reiniciar estadísticas","1 custom planet image loaded. Planets will use it.":"1 imagen de planeta personalizada cargada. Los planetas la usarán.","No custom images loaded, so planets are drawn for you.":"No hay imágenes personalizadas, así que los planetas se dibujan solos.","Planet image":"Imagen de planeta","Your planets glow in your colour. Click your home planet to select it.":"Tus planetas brillan con tu color. Haz clic en tu planeta natal para seleccionarlo.","Your planets glow in your colour. Tap your home planet to select it.":"Tus planetas brillan con tu color. Toca tu planeta natal para seleccionarlo.","Right-click a nearby grey planet to send ships there. The number under it is how many ships it takes.":"Haz clic derecho en un planeta gris cercano para enviarle naves. El número que tiene debajo es cuántas naves hacen falta.","Now tap a nearby grey planet to send ships there. The number under it is how many ships it takes.":"Ahora toca un planeta gris cercano para enviarle naves. El número que tiene debajo es cuántas naves hacen falta.","Your ships are on their way. When enough arrive, the planet is yours and starts building ships too.":"Tus naves van en camino. Cuando lleguen suficientes, el planeta será tuyo y también empezará a construir naves.","Tip: right-click empty space to gather ships there as a fleet. Click the fleet later to send it on.":"Consejo: haz clic derecho en el espacio vacío para reunir naves allí como una flota. Luego haz clic en la flota para enviarla.","Tip: tap empty space to gather ships there as a fleet. Tap the fleet later to send it on.":"Consejo: toca el espacio vacío para reunir naves allí como una flota. Luego toca la flota para enviarla.","Once a planet has 20 ships, select it and press Upgrade. It builds faster and its shield gets stronger.":"Cuando un planeta tenga 20 naves, selecciónalo y pulsa Mejorar. Construirá más rápido y su escudo será más fuerte.","Everyone gets the same map today; beat it as fast as you can.":"Hoy todos tienen el mismo mapa; gánalo lo más rápido que puedas.","Map:":"Mapa:","Rivals:":"Rivales:","Fog of war:":"Niebla de guerra:","on":"activada","off":"desactivada","Normal difficulty":"Dificultad normal","Not beaten yet today.":"Hoy aún no lo has superado.","Skirmish":"Escaramuza","<b>Campaign complete! New themes: Minimalist B and Minimalist W</b> · pick them under Settings or Unlocks.":"<b>¡Campaña completada! Nuevos temas: Minimalist B y Minimalist W</b> · elígelos en Ajustes o Desbloqueos.","now in the soundtrack shuffle; pick it under Unlocks or Settings.":"ya está en la banda sonora aleatoria; elígela en Desbloqueos o Ajustes.","The newest skin is equipped; change it under Unlocks.":"Se ha equipado el aspecto más nuevo; cámbialo en Desbloqueos.","Set it up under Unlocks.":"Configúralo en Desbloqueos.","Victory":"Victoria","Defeat":"Derrota","lost 1 planet":"1 planeta perdido","Your fleet is now {0}":"Tu flota ahora es de color {0}","Now playing: {0}":"Sonando: {0}","(win {0} battles)":"(gana {0} batallas)","{0} empire eliminated":"Imperio {0} eliminado","You own {0} planets.":"Tienes {0} planetas.","Survive · {0} left":"Sobrevive · quedan {0}","Own {0} planets · {1}/{2}":"Ten {0} planetas · {1}/{2}","Hold the Core · {0}/{1}s":"Mantén el Núcleo · {0}/{1} s","Conquer all · {0} left":"Conquístalo todo · quedan {0}","Eliminate all rivals · {0}":"Elimina a todos los rivales · {0}","Survive for {0}.":"Sobrevive {0}.","Own {0} planets at the same time.":"Ten {0} planetas a la vez.","Capture the Core world and hold it for {0} seconds.":"Captura el mundo Núcleo y mantenlo durante {0} segundos.","Eliminate every rival within {0}.":"Elimina a todos los rivales en menos de {0}.","{0} worlds · {1} ships · {2}":"{0} mundos · {1} naves · {2}","{0} fleets":"{0} flotas","{0} ships":"{0} naves","{0} planets":"{0} planetas","{0} ships ready":"{0} naves listas","Lv {0}":"Nv {0}","building <b>{0}</b>":"construye <b>{0}</b>","Upgrade {0}":"Mejorar {0}","Fleet routed through {0} waypoints":"Flota enviada por {0} puntos de ruta","{0} planets upgraded":"{0} planetas mejorados","Building {0}":"Construyendo {0}","Group {0}: 1 planet":"Grupo {0}: 1 planeta","Group {0}: {1} planets":"Grupo {0}: {1} planetas","{0} planet":"Planeta {0}","Level {0} · {1} ships · shield {2}/{3}":"Nivel {0} · {1} naves · escudo {2}/{3}","{0} ships/s":"{0} naves/s","{0} capturing: {1}/{2}":"{0} está capturando: {1}/{2}","Capture with {0} ships":"Captura con {0} naves","{0} · up to {1} players":"{0} · hasta {1} jugadores","Room for {0} empires, so up to {1} rivals.":"Caben {0} imperios, así que hasta {1} rivales.","Room for {0} empires, so up to 1 rival.":"Caben {0} imperios, así que solo 1 rival.","{0} of {1} maps beaten.":"{0} de {1} mapas superados.","{0} of {1} stars. ★ win · ★ beat the par time · ★ never lose a planet.":"{0} de {1} estrellas. ★ gana · ★ supera el tiempo objetivo · ★ no pierdas ningún planeta.","Constellation: {0}":"Constelación: {0}","Mission {0}":"Misión {0}","Par time {0}":"Tiempo objetivo {0}","{0} lifetime wins":"{0} victorias en total","{0} of {1} achievements.":"{0} de {1} logros.","Next skin at {0} wins: {1}.":"Próximo aspecto con {0} victorias: {1}.","Achievement: {0}":"Logro: {0}","Win {0} battles":"Gana {0} batallas","{0} preview":"Vista previa de {0}","Unlock: {0} achievement":"Desbloqueo: logro {0}","Reward: {0}":"Recompensa: {0}","{0} custom planet images loaded. Planets will use these.":"{0} imágenes de planeta personalizadas cargadas. Los planetas las usarán.","{0} to win. Watch out for the {1} empire. Good luck, commander!":"{0} para ganar. Cuidado con el imperio {1}. ¡Buena suerte, comandante!","Your best today: <b>{0}</b>. Try to beat it.":"Tu mejor tiempo de hoy: <b>{0}</b>. Intenta superarlo.","Daily wins so far: <b>{0}</b>.":"Victorias diarias hasta ahora: <b>{0}</b>.","Resume battle · {0} · {1}":"Reanudar batalla · {0} · {1}","reward: {0}":"recompensa: {0}","New skin: {0}":"Nuevo aspecto: {0}","New song: {0}":"Nueva canción: {0}","{0} more wins to unlock <b>{1}</b>.":"Te faltan {0} victorias para desbloquear <b>{1}</b>.","1 more win to unlock <b>{0}</b>.":"Te falta 1 victoria para desbloquear <b>{0}</b>.","Time {0}":"Tiempo {0}","{0} enemy ships destroyed":"{0} naves enemigas destruidas","{0} planets captured":"{0} planetas capturados","par {0}":"objetivo {0}","lost {0} planets":"{0} planetas perdidos","Land Grab":"Toma de tierras","Your first command. Learn the basics: select your world, send ships, take planets. Own 8 planets at the same time to win.":"Tu primer mando. Aprende lo básico: selecciona tu mundo, envía naves, toma planetas. Ten 8 planetas a la vez para ganar.","First Light":"Primera luz","A lone rival has settled nearby. Take every one of its planets.":"Un rival solitario se ha instalado cerca. Toma todos sus planetas.","Into the Dark":"Hacia la oscuridad","Fog of war hides what you cannot see. Fast scouts make good eyes.":"La niebla de guerra oculta lo que no puedes ver. Los exploradores rápidos son buenos ojos.","The Rush":"La embestida","Two aggressors are coming straight for you. Hold out for 3 minutes.":"Dos agresores vienen directo hacia ti. Resiste 3 minutos.","Shell Game":"El caparazón","A turtle hides behind fully upgraded shields. Bombers crack shields four times faster.":"Una tortuga se esconde tras escudos totalmente mejorados. Los bombarderos rompen escudos cuatro veces más rápido.","The Core":"El Núcleo","An ancient Core world sits in the centre. Capture it and hold it for 30 seconds.":"Un antiguo mundo Núcleo se alza en el centro. Captúralo y mantenlo durante 30 segundos.","Long Haul":"La larga marcha","Supply lines are on: ships far from your worlds slowly break down. Advance step by step.":"Las líneas de suministro están activadas: las naves lejos de tus mundos se deterioran poco a poco. Avanza paso a paso.","Orbital Dance":"Danza orbital","The planets circle a star, inner ones faster. Distances keep changing.":"Los planetas giran alrededor de una estrella, los interiores más rápido. Las distancias cambian sin parar.","Three Fronts":"Tres frentes","Three rivals at once. Let them wear each other down.":"Tres rivales a la vez. Deja que se desgasten entre ellos.","Blackout":"Apagón","Fog of war and supply lines together. Know where you are flying.":"Niebla de guerra y líneas de suministro a la vez. Sabe bien adónde vuelas.","Blitz":"Guerra relámpago","Conquer the whole galaxy within 9 minutes. Your rival is reckless; punish it.":"Conquista toda la galaxia en menos de 9 minutos. Tu rival es temerario; castígalo.","Siege":"Asedio","Two fortress empires with fully upgraded homeworlds.":"Dos imperios fortaleza con mundos natales totalmente mejorados.","Encircled":"Cercado","You start in the middle with rivals on every side. Survive 3½ minutes.":"Empiezas en el centro con rivales por todos lados. Sobrevive 3½ minutos.","Clockwork":"Relojería","A turning system. Own 12 planets at the same time.":"Un sistema que gira. Ten 12 planetas a la vez.","Gauntlet":"Prueba de fuego","Three hard rivals hidden in the fog.":"Tres rivales difíciles ocultos en la niebla.","Dominion":"Dominio","Everything at once: four rivals, fog of war, supply lines. Take the galaxy.":"Todo a la vez: cuatro rivales, niebla de guerra y líneas de suministro. Toma la galaxia.","The Ring":"El Anillo","Constellations begin. Twelve worlds in a perfect circle around a Core. Go left, go right, or go through the middle.":"Empiezan las constelaciones. Doce mundos en un círculo perfecto alrededor de un Núcleo. Ve por la izquierda, por la derecha o por el centro.","Crossroads":"Encrucijada","Four arms meet at one Core. Whoever holds the centre can strike anywhere.":"Cuatro brazos se unen en un Núcleo. Quien domine el centro puede atacar en cualquier parte.","Spiral Arms":"Brazos espirales","Two arms wind out from a Forge at the heart of the galaxy.":"Dos brazos se despliegan desde una Forja en el corazón de la galaxia.","The Lattice":"La Retícula","A perfect grid, an empire in every corner. Survive 4 minutes.":"Una cuadrícula perfecta, un imperio en cada esquina. Sobrevive 4 minutos.","Hourglass":"Reloj de arena","Two halves joined by a single Bastion. Hold the neck.":"Dos mitades unidas por un único Bastión. Controla el cuello.","Twin Galaxies":"Galaxias gemelas","Two spiral clusters with only thin bridges between them, hidden in the fog.":"Dos cúmulos en espiral unidos solo por puentes estrechos, ocultos en la niebla.","Honeycomb":"Panal","Three empires around rings of worlds, a Core in the middle.":"Tres imperios alrededor de anillos de mundos, con un Núcleo en el centro.","The Chain":"La Cadena","One long zig-zag line with supply lines on. Every step forward counts.":"Una larga línea en zigzag con las líneas de suministro activadas. Cada paso adelante cuenta.","Trinity":"Trinidad","A triangle with an empire in every corner. Take the Core and hold it.":"Un triángulo con un imperio en cada esquina. Toma el Núcleo y mantenlo.","Archipelago":"Archipiélago","Four island clusters in the dark, a Core between them.":"Cuatro grupos de islas en la oscuridad, con un Núcleo entre ellos.","Diamond":"Diamante","A fortified rival on the far point of the diamond.":"Un rival fortificado en la punta lejana del diamante.","Pentagram":"Pentagrama","The final constellation: five empires on the points of a star.":"La constelación final: cinco imperios en las puntas de una estrella.","Classic":"Clásico","Sleek fighters and your own home world.":"Cazas elegantes y tu propio mundo natal.","Obsidian Circuit":"Circuito de obsidiana","Dark cube ships with blue lights, launched from a circuit-grid citadel.":"Naves cúbicas oscuras con luces azules, lanzadas desde una ciudadela de circuitos.","Globule":"Glóbulo","Pulsating oily blobs of every size, born from a quivering blob of a home world.":"Gotas aceitosas palpitantes de todos los tamaños, nacidas de un mundo natal que tiembla como gelatina.","Mycelium":"Micelio","A fleet of very silly mushrooms, sprouting from a hairy fungal world.":"Una flota de hongos muy graciosos que brotan de un mundo fúngico y peludo.","Dust Armada":"Armada del polvo","Grey wedge-shaped battleships rising from a sun-baked desert world.":"Acorazados grises en forma de cuña que surgen de un mundo desértico abrasado por el sol.","Origami":"Origami","Folded paper cranes launched from a crumpled-paper world.":"Grullas de papel plegado lanzadas desde un mundo de papel arrugado.","Synthwave":"Synthwave","Neon wireframe ships over a glowing grid world.":"Naves de neón en malla de alambre sobre un mundo de cuadrícula luminosa.","Koi Pond":"Estanque koi","Little koi swimming out from a lily-pad world.":"Pequeñas carpas koi que nadan desde un mundo de nenúfares.","Candy":"Caramelo","Gummy ships and a frosted, sprinkled donut world.":"Naves de gominola y un mundo de dónut glaseado con chispas.","Brass ships ticking out of a world of turning gears.":"Naves de latón que hacen tictac desde un mundo de engranajes giratorios.","Crystal":"Cristal","Prism ships from a cracked-open geode world.":"Naves prismáticas que salen de un mundo geoda partido por la mitad.","8-bit":"8 bits","Pixel ships and a blocky pixel planet.":"Naves de píxeles y un planeta pixelado en bloques.","Cartographer":"Cartógrafo","Golden ships from a world engraved like an old atlas.":"Naves doradas desde un mundo grabado como un atlas antiguo.","Celestial":"Celestial","Starlight ships circling a miniature sun.":"Naves de luz estelar que giran alrededor de un sol en miniatura.","Christmas":"Navidad","A fleet of little Santa hats, launched from a shiny red Christmas bauble.":"Una flota de gorritos de Papá Noel lanzados desde una brillante bola de Navidad roja.","New Year Fireworks":"Fuegos de Año Nuevo","Rockets with sparkler tails, a home world ringed by fireworks, and every explosion a firework.":"Cohetes con estelas de bengala, un mundo natal rodeado de fuegos artificiales y cada explosión convertida en fuego artificial.","Untouchable":"Intocable","Win a battle without losing a planet.":"Gana una batalla sin perder ningún planeta.","Gold planet rings":"Anillos dorados de planeta","Veteran":"Veterano","Win a battle on Hard.":"Gana una batalla en Difícil.","Veteran engine trails":"Estelas de motor de veterano","Lightning War":"Golpe relámpago","Win a battle in under 4 minutes.":"Gana una batalla en menos de 4 minutos.","Warp-streak engine trails":"Estelas de motor warp","Thousand Suns":"Mil soles","Destroy 1,000 enemy ships.":"Destruye 1000 naves enemigas.","Firework explosions":"Explosiones de fuegos artificiales","Empire Builder":"Constructor de imperios","Capture 250 planets.":"Captura 250 planetas.","A banner over your home world":"Un estandarte sobre tu mundo natal","Daily Pilot":"Piloto diario","Win 5 daily challenges.":"Gana 5 desafíos diarios.","Rainbow engine trails":"Estelas de motor arcoíris","Beat all 20 skirmish maps.":"Supera los 20 mapas de escaramuza.","Cartographer skin":"Aspecto Cartógrafo","Star Collector":"Coleccionista de estrellas","Earn 3 stars on every campaign mission.":"Consigue 3 estrellas en todas las misiones de la campaña.","Celestial skin":"Aspecto Celestial","Ring":"Anillo","Cross":"Cruz","Spiral":"Espiral","Lattice":"Retícula","Twin galaxies":"Galaxias gemelas","Chain":"Cadena","Wheel":"Rueda","Infinity":"Infinito","Arena":"Arena","Pinwheel":"Molinete","Forge":"Forja","Bastion":"Bastión","Core":"Núcleo","Aggressor":"Agresor","Turtle":"Tortuga","Opportunist":"Oportunista","Fighter":"Caza","Fighters":"Cazas","Scout":"Explorador","Scouts":"Exploradores","Cruiser":"Crucero","Cruisers":"Cruceros","Bomber":"Bombardero","Bombers":"Bombarderos","Neutral":"Neutral","You":"Tú","Crimson":"Carmesí","Verdant":"Esmeralda","Amber":"Ámbar","Violet":"Violeta","Engine trail":"Estela del motor","Explosions":"Explosiones","Planet rings":"Anillos de planeta","Home banner":"Estandarte natal","Off":"No","Team colour":"Color del equipo","Warp streaks":"Rayos warp","Rainbow":"Arcoíris","Pixel":"Píxel","Fireworks":"Fuegos artificiales","Gold":"Oro","Banner":"Estandarte","Orbiting star":"Estrella orbital","Azure":"Celeste","Rose":"Rosa","Teal":"Turquesa","Tangerine":"Mandarina","Pearl":"Perla","Pause":"Pausa","Fleet size to send":"Tamaño de la flota a enviar","Game speed":"Velocidad del juego","Hide this message":"Ocultar este mensaje","Sound effects volume":"Volumen de efectos","Music volume":"Volumen de la música","Your colour":"Tu color","Backup code":"Código de copia","Skip":"Omitir","Rally":"Reunir","View":"Vista","Build fleets on your worlds, send them out to capture new planets, and wipe out every rival empire.":"Construye flotas en tus mundos, envíalas a capturar nuevos planetas y acaba con todos los imperios rivales.","Play in a new tab":"Jugar en una pestaña nueva","Back up progress":"Hacer copia del progreso","Resume battle":"Reanudar batalla","Campaign":"Campaña","Unlocks":"Desbloqueos","Stats":"Estadísticas","Settings":"Ajustes","How to play":"Cómo jugar","Replay the tutorial":"Repetir el tutorial","Back":"Volver","Start mission":"Empezar misión","Rivals":"Rivales","Difficulty":"Dificultad","Galaxy size":"Tamaño de la galaxia","Small":"Pequeña","Medium":"Mediana","Large":"Grande","Map":"Mapa","On":"Sí","Launch":"Lanzar","Start today's challenge":"Empezar el desafío de hoy","Saved in this browser only.":"Se guarda solo en este navegador.","Language":"Idioma","Auto":"Automático","Sound effects":"Efectos de sonido","Soundtrack":"Banda sonora","Generated":"Generada","Theme":"Tema","Space":"Espacio","Screen shake":"Vibración de pantalla","Planet images":"Imágenes de planetas","Load PNGs…":"Cargar PNG…","Progress backup":"Copia de progreso","Copy code":"Copiar código","Restore":"Restaurar","Restore this code":"Restaurar este código","Close":"Cerrar","Next mission":"Siguiente misión","Play again":"Jugar de nuevo","Menu":"Menú","Paused":"En pausa","Resume":"Reanudar","Quit to menu":"Salir al menú","<b>Tap</b> your planet to select it, then <b>tap</b> any planet to send ships. Or <b>swipe</b> from your planet to the target and release. Giving an order clears the selection.":"<b>Toca</b> tu planeta para seleccionarlo y luego <b>toca</b> cualquier planeta para enviar naves. O <b>desliza</b> desde tu planeta hasta el objetivo y suelta. Al dar una orden se borra la selección.","A quick <b>double-tap</b> anywhere selects all your planets, fleets and ships in flight.":"Un <b>doble toque</b> rápido en cualquier lugar selecciona todos tus planetas, flotas y naves en vuelo.","<b>Tap empty space</b> with something selected to gather ships there as a fleet. <b>Tap a fleet</b> to select it, then send it on like a planet.":"<b>Toca el espacio vacío</b> con algo seleccionado para reunir allí las naves como una flota. <b>Toca una flota</b> para seleccionarla y envíala como si fuera un planeta.","<b>Drag on empty space</b> to box-select planets, fleets and ships in flight (ships in flight stop and form a fleet). <b>Clear</b> deselects.":"<b>Arrastra en el espacio vacío</b> para seleccionar con un recuadro planetas, flotas y naves en vuelo (las naves en vuelo se detienen y forman una flota). <b>Quitar</b> deselecciona.","The <b>%</b> buttons set how much of each fleet leaves.":"Los botones de <b>%</b> fijan qué parte de cada flota sale.","<b>Left-click</b> selects a planet or fleet, <b>Shift-click</b> adds, <b>drag a box</b> selects planets, fleets and ships in flight, a quick <b>double-click</b> anywhere selects everything. Giving an order clears the selection.":"<b>Clic izquierdo</b> selecciona un planeta o una flota, <b>Mayús+clic</b> añade, <b>arrastrar un recuadro</b> selecciona planetas, flotas y naves en vuelo, y un <b>doble clic</b> rápido en cualquier lugar lo selecciona todo. Al dar una orden se borra la selección.","<b>Right-click</b> a planet to send ships there, or <b>right-click empty space</b> to gather them there as a fleet. <b>Shift+right-click</b> several planets to plot waypoints, then release Shift: ships fly through each waypoint to the last one.":"<b>Clic derecho</b> en un planeta para enviarle naves, o <b>clic derecho en el espacio vacío</b> para reunirlas allí como una flota. <b>Mayús+clic derecho</b> en varios planetas traza puntos de ruta; al soltar Mayús, las naves pasan por cada punto hasta el último.","<b>Wheel</b> zooms, <b>middle-drag</b>, <b>arrow keys</b> or pushing the mouse to the screen edge pans, <b>H</b> resets, click the <b>minimap</b> to jump.":"La <b>rueda</b> hace zoom; <b>arrastrar con el botón central</b>, las <b>flechas</b> o llevar el ratón al borde de la pantalla desplaza la vista; <b>H</b> la restablece; haz clic en el <b>minimapa</b> para saltar.","<b>Ctrl+1–9</b> saves a control group, <b>1–9</b> recalls it, twice jumps there. Z X C V set fleet size, F cycles game speed.":"<b>Ctrl+1–9</b> guarda un grupo de control, <b>1–9</b> lo recupera y pulsarlo dos veces salta allí. Z X C V fijan el tamaño de la flota y F cambia la velocidad del juego.","<b>Ship classes</b> (Build button): Fighters are all-round. Scouts are fast and cheap but weak. Cruisers are slow, tough, fire fast and count triple when capturing. Bombers can't shoot, but smash shields 4× harder.":"<b>Clases de nave</b> (botón Construir): los Cazas son equilibrados. Los Exploradores son rápidos y baratos, pero débiles. Los Cruceros son lentos y resistentes, disparan rápido y cuentan triple al capturar. Los Bombarderos no disparan, pero destrozan escudos 4× más fuerte.","Neutral planets need the number shown to capture. Enemy planets must lose their orbiting ships, then their shield ring, then be captured.":"Los planetas neutrales necesitan el número indicado para capturarlos. Los planetas enemigos deben perder sus naves en órbita, luego su anillo de escudo y después ser capturados.","Ships shoot enemies in range, in flight and in orbit.":"Las naves disparan a los enemigos a su alcance, en vuelo y en órbita.","<b>Upgrade</b> spends orbiting ships to raise a planet's level (faster production, stronger shield).":"<b>Mejorar</b> gasta naves en órbita para subir el nivel de un planeta (producción más rápida, escudo más fuerte).","<b>Speed</b>: slow the battle down to 0.5× to plan, or speed it up to 1.5× or 2×.":"<b>Velocidad</b>: ralentiza la batalla a 0.5× para planear, o acelérala a 1.5× o 2×.","<b>Rally</b>: new ships from the selected planets fly to a target automatically.":"<b>Reunir</b>: las naves nuevas de los planetas seleccionados vuelan solas hacia un objetivo.","<b>Fog of war</b> hides what your planets and ships can't see. <b>Supply lines</b> make ships far from your worlds slowly break down.":"La <b>niebla de guerra</b> oculta lo que tus planetas y naves no ven. Las <b>líneas de suministro</b> hacen que las naves lejos de tus mundos se deterioren poco a poco.","Special worlds: <b>⚒ Forge</b> builds 60% faster, <b>⛨ Bastion</b> defenders dodge a third of hits, <b>✦ Core</b> builds twice as fast.":"Mundos especiales: la <b>⚒ Forja</b> construye un 60% más rápido, los defensores del <b>⛨ Bastión</b> esquivan un tercio de los impactos y el <b>✦ Núcleo</b> construye el doble de rápido."," (win {0} battles)":" (gana {0} batallas)","1 world":"1 mundo","{0} worlds":"{0} mundos","1 ship":"1 nave","Ships and fleet size":"Naves y tamaño de flota","Four ship classes":"Cuatro clases de nave","All-round. A good choice for most battles.":"Equilibrado. Una buena opción para casi todas las batallas.","Fast and cheap, but fragile. Great for grabbing far-away planets.":"Rápido y barato, pero frágil. Ideal para tomar planetas lejanos.","Slow and tough, and fires fast. Counts triple when capturing.":"Lento y resistente, y dispara rápido. Cuenta triple al capturar.","Can't shoot, but smashes enemy shields 4× harder.":"No dispara, pero destroza los escudos enemigos 4× más fuerte.","Select a planet and press Build to change what it makes. The small icon under each of your planets shows what it is building.":"Selecciona un planeta y pulsa Construir para cambiar lo que fabrica. El pequeño icono bajo cada uno de tus planetas muestra lo que está construyendo.","How many ships to send":"Cuántas naves enviar","These buttons set how much of a planet's fleet leaves when you send it. The rest stays home to defend.":"Estos botones fijan qué parte de la flota de un planeta sale al enviarla. El resto se queda en casa para defender.","A planet with 20 ships sends:":"Un planeta con 20 naves envía:","{0} sent":"{0} enviadas","Got it":"Entendido","Credits":"Créditos","A game by":"Un juego de","Design and direction":"Diseño y dirección","Code, art and translation":"Código, arte y traducción","Claude, an AI model by Anthropic":"Claude, un modelo de IA de Anthropic","Employee of the month":"Empleado del mes","Generated music: made by the game itself":"Música generada: creada por el propio juego","Planet captured and planet lost sounds: Pixabay (pixabay.com)":"Sonidos de planeta capturado y planeta perdido: Pixabay (pixabay.com)","All other sounds are synthesized by the game":"Todos los demás sonidos los sintetiza el juego","Fonts":"Tipografías","Inspired by":"Inspirado en","Special thanks":"Agradecimientos especiales","Many special thanks":"Muchísimos agradecimientos especiales","My wife and son":"Mi esposa y mi hijo","Thank you for playing!":"¡Gracias por jugar!","Restart":"Reiniciar","Tap again to restart":"Toca otra vez para reiniciar","Click again to restart":"Haz clic otra vez para reiniciar","Supporter Pack":"Pack de apoyo","Full Game":"Juego completo","No purchases found on this Google account.":"No hay compras en esta cuenta de Google.","Payment pending. It unlocks as soon as Google confirms it.":"Pago pendiente. Se desbloquea en cuanto Google lo confirme.","The purchase did not go through.":"La compra no se ha completado.","Google Play is not available right now. Try again later.":"Google Play no está disponible ahora. Inténtalo más tarde.","You already own this.":"Ya lo tienes.","Owned":"Comprado","The whole campaign: missions 11 to 28, plus the Earth skin and the Solar System skirmish map.":"La campaña completa: misiones 11 a 28, más la apariencia Tierra y el mapa de escaramuza Sistema Solar.","Everything in the Full Game, plus four supporter skins (Shattered Core, The Living Eye, Hologram, Retro-Chrome) and three hard orbit missions. Thank you for supporting a one-person studio!":"Todo lo del juego completo, más cuatro apariencias de apoyo (Núcleo Roto, El Ojo Viviente, Holograma, Retro-Cromo) y tres misiones orbitales difíciles. ¡Gracias por apoyar a un estudio de una sola persona!","One-time purchases. No ads, no subscriptions. Purchases are tied to your Google account.":"Compras únicas. Sin anuncios ni suscripciones. Las compras van ligadas a tu cuenta de Google.","Bonus":"Extra","Solar System · 1 rival":"Sistema Solar · 1 rival","Earth against Mars in a scale model of our solar system. Jupiter is a Forge, Saturn a Bastion.":"La Tierra contra Marte en una maqueta de nuestro sistema solar. Júpiter es una Forja y Saturno un Bastión.","Part of the Full Game.":"Incluido en el juego completo.","Part of the Full Game":"Incluido en el juego completo","Part of the Supporter Pack":"Incluido en el pack de apoyo","Supporter missions":"Misiones de apoyo","Fast orbits":"Órbitas rápidas","Elliptical orbits":"Órbitas elípticas","Bonus skin":"Apariencia extra","Full Game · unlocked":"Juego completo · desbloqueada","Supporter Pack · unlocked":"Pack de apoyo · desbloqueada","Shop":"Tienda","Checking your purchases…":"Comprobando tus compras…","{0} unlocked. Thank you!":"{0} desbloqueado. ¡Gracias!","Supporter mission S{0}":"Misión de apoyo S{0}","Earth":"Tierra","Our own blue planet, defended by moon rockets, Voyager probes, space shuttles and the ISS.":"Nuestro planeta azul, defendido por cohetes lunares, sondas Voyager, transbordadores espaciales y la ISS.","Shattered Core":"Núcleo Roto","A world broken into floating chunks around a blinding molten core, with ships of glowing magma.":"Un mundo partido en fragmentos flotantes alrededor de un núcleo fundido cegador, con naves de magma incandescente.","The Living Eye":"El Ojo Viviente","A fleshy world with one huge, restless eye, and a fleet of eyeballs that never blink.":"Un mundo carnoso con un enorme ojo inquieto y una flota de globos oculares que nunca parpadean.","Hologram":"Holograma","A tactical projection in glowing cyan lines, scanlines and drifting data points.":"Una proyección táctica de líneas cian brillantes, líneas de escaneo y datos flotantes.","Retro-Chrome":"Retro-Cromo","Mirror-polished 1950s chrome, Art Deco fins and neon-red rocket exhaust.":"Cromo pulido como un espejo de los años 50, aletas art déco y escape de cohete rojo neón.","Missions 1 to 10 are free. Unlock the rest once, keep it forever.":"Las misiones 1 a 10 son gratis. Desbloquea el resto una vez y es tuyo para siempre.","Restore purchases":"Restaurar compras","Event Horizon":"Horizonte de sucesos","Gravity Well":"Pozo gravitatorio","Collapse":"Colapso","The orbits spin faster and faster around a hungry star, and the fog hides everything. Three hard rivals.":"Las órbitas giran cada vez más rápido alrededor de una estrella hambrienta y la niebla lo oculta todo. Tres rivales difíciles.","Stretched, elliptical orbits and three fortified empires. Supply lines are on. Own 15 planets at the same time.":"Órbitas elípticas y alargadas y tres imperios fortificados. Las líneas de suministro están activas. Ten 15 planetas a la vez.","The last stand: four fortified rivals, fog of war, supply lines and a system that never stops turning.":"La última batalla: cuatro rivales fortificados, niebla de guerra, líneas de suministro y un sistema que nunca deja de girar.","Mercury":"Mercurio","Venus":"Venus","Moon":"Luna","Mars":"Marte","Phobos":"Fobos","Asteroid":"Asteroide","Jupiter":"Júpiter","Io":"Ío","Europa":"Europa","Ganymede":"Ganímedes","Callisto":"Calisto","Saturn":"Saturno","Titan":"Titán","Uranus":"Urano","Neptune":"Neptuno","Triton":"Tritón","Sun":"Sol","Bonus missions":"Misiones extra","Bonus mission S{0}":"Misión extra S{0}","Free to play":"Gratis","Missions 1 to 10, every skirmish map except the Solar System, the daily challenge and all skins you earn by playing.":"Misiones 1 a 10, todos los mapas de escaramuza excepto el Sistema Solar, el desafío diario y todas las apariencias que ganas jugando.","Unlock the rest of the campaign, once.":"Desbloquea el resto de la campaña, una sola vez.","The minimalist themes, earned by finishing the campaign":"Los temas minimalistas, que se ganan al terminar la campaña","The Earth skin and the Solar System skirmish map":"La apariencia Tierra y el mapa de escaramuza Sistema Solar","Solar System map":"Mapa Sistema Solar","Best value · includes future updates":"Mejor opción · incluye futuras actualizaciones","Everything, now and later.":"Todo, ahora y en el futuro.","Everything in the Full Game":"Todo lo del juego completo","Four supporter skins":"Cuatro apariencias de apoyo","Three hard bonus missions in orbit":"Tres misiones extra difíciles en órbita","A full unlock for all future updates: every new skin, map and mission that is added later is included at no extra cost.":"Desbloqueo total de todas las futuras actualizaciones: cada nueva apariencia, mapa y misión que se añada estará incluida sin coste extra.","Orbital Dominion is made by one person. The Supporter Pack is the best way to say thanks and keep new updates coming.":"Orbital Dominion lo hace una sola persona. El pack de apoyo es la mejor forma de dar las gracias y que sigan llegando actualizaciones.","One-time purchases. No ads, no subscriptions. Already own the Full Game? The Supporter Pack adds the supporter skins, the bonus missions and all future updates. Purchases are tied to your Google account and come back with Restore purchases on a new phone.":"Compras únicas. Sin anuncios ni suscripciones. ¿Ya tienes el juego completo? El pack de apoyo añade las apariencias de apoyo, las misiones extra y todas las futuras actualizaciones. Las compras van ligadas a tu cuenta de Google y vuelven con Restaurar compras en un móvil nuevo.","Missions 11 to 28 are part of the Full Game":"Las misiones 11 a 28 forman parte del juego completo","Tap to see what is included, with previews.":"Toca para ver qué incluye, con vistas previas.","See how to continue the campaign":"Cómo seguir la campaña","\"{0}\" is a supporter mission, part of the Supporter Pack.":"\"{0}\" es una misión de apoyo, incluida en el pack de apoyo.","Mission {0}, \"{1}\", is part of the Full Game.":"La misión {0}, \"{1}\", forma parte del juego completo.","Buy for {0}":"Comprar por {0}","{0} more campaign missions (11 to 28)":"{0} misiones más de campaña (11 a 28)","Missions 1 to 10 are free. Here is exactly what each unlock adds, before you buy.":"Las misiones 1 a 10 son gratis. Aquí ves exactamente qué añade cada desbloqueo antes de comprar.","The Ancients":"Los Antiguos","Missions 1 to 10, Ancients missions A1 to A7, every skirmish map except the Solar System, the daily challenge and all skins you earn by playing.":"Misiones 1 a 10, misiones de Los Antiguos A1 a A7, todos los mapas de escaramuza excepto el Sistema Solar, el desafío diario y todas las apariencias que ganas jugando.","New expansion":"Nueva expansión","A second campaign of relic worlds and new powers.":"Una segunda campaña de mundos reliquia y nuevos poderes.","Ancients missions A8 to A15, including the grand finale":"Misiones de Los Antiguos A8 a A15, con el gran final","Four relic worlds with their own powers: force walls, the Planet Breaker, flagships and shields":"Cuatro mundos reliquia con sus propios poderes: muros de fuerza, el Rompeplanetas, naves insignia y escudos","Shattered nebulae that slow every fleet flying through them":"Nebulosas rotas que frenan a toda flota que las cruza","Included in the Supporter Pack":"Incluida en el pack de apoyo","The Ancients expansion: all 15 missions":"La expansión Los Antiguos: las 15 misiones","One-time purchases. No ads, no subscriptions. Already own the Full Game? The Supporter Pack adds the supporter skins, the bonus missions, The Ancients and all future updates. Purchases are tied to your Google account and come back with Restore purchases on a new phone.":"Compras únicas. Sin anuncios ni suscripciones. ¿Ya tienes el juego completo? El pack de apoyo añade las apariencias de apoyo, las misiones extra, Los Antiguos y todas las futuras actualizaciones. Las compras van ligadas a tu cuenta de Google y vuelven con Restaurar compras en un móvil nuevo.","Your flagship was destroyed.":"Tu nave insignia ha sido destruida.","Your shield took the blast and collapsed.":"Tu escudo encajó el disparo y se vino abajo.","Your flagship is ready. Select it, then pick a destination.":"Tu nave insignia está lista. Selecciónala y elige un destino.","Shattered nebulae fade in and out every 15 seconds. Ships inside one move three times slower.":"Las nebulosas rotas aparecen y desaparecen cada 15 segundos. Las naves que están dentro van tres veces más lentas.","Select it and press the gold button (Q).":"Selecciónalo y pulsa el botón dorado (Q).","Select it and press the gold button.":"Selecciónalo y pulsa el botón dorado.","Every relic is yours.":"Todas las reliquias son tuyas.","<b>Force wall:</b> hold the mouse button and draw across the enemy's path":"<b>Muro de fuerza:</b> mantén pulsado el ratón y dibuja sobre la ruta del enemigo","<b>Force wall:</b> draw across the enemy's path with your finger":"<b>Muro de fuerza:</b> dibuja con el dedo sobre la ruta del enemigo","<b>Planet Breaker:</b> click the planet to destroy":"<b>Rompeplanetas:</b> haz clic en el planeta que quieres destruir","<b>Planet Breaker:</b> tap the planet to destroy":"<b>Rompeplanetas:</b> toca el planeta que quieres destruir","<b>Shield:</b> click one of your planets":"<b>Escudo:</b> haz clic en uno de tus planetas","<b>Shield:</b> tap one of your planets":"<b>Escudo:</b> toca uno de tus planetas","Flagship":"Nave insignia","Flagships":"Naves insignia","right-click a destination":"clic derecho en un destino","tap a destination":"toca un destino","Relic":"Reliquia","Flagship in service":"Nave insignia en servicio","Force wall":"Muro de fuerza","Fire Planet Breaker":"Disparar el Rompeplanetas","Shield a planet":"Proteger un planeta","Charging…":"Cargando…","Force wall raised":"Muro de fuerza levantado","Too short: draw a longer wall, away from planets":"Demasiado corto: dibuja un muro más largo, lejos de los planetas","Cancelled":"Cancelado","That planet cannot be targeted":"No se puede apuntar a ese planeta","Pick one of your own planets":"Elige uno de tus planetas","Hold the mouse button and draw the wall":"Mantén pulsado el ratón y dibuja el muro","Draw the wall with your finger":"Dibuja el muro con el dedo","Click the planet to destroy":"Haz clic en el planeta que quieres destruir","Tap the planet to destroy":"Toca el planeta que quieres destruir","Click one of your planets to shield it":"Haz clic en uno de tus planetas para protegerlo","Tap one of your planets to shield it":"Toca uno de tus planetas para protegerlo","Part of The Ancients":"Incluida en Los Antiguos","Missions A8 to A15 are part of The Ancients":"Las misiones A8 a A15 forman parte de Los Antiguos","Shattered nebulae":"Nebulosas rotas","Ancients mission A{0}, \"{1}\", is part of The Ancients.":"La misión A{0}, \"{1}\", forma parte de Los Antiguos.","The {0} Planet Breaker is aiming at one of your worlds!":"¡El Rompeplanetas {0} apunta a uno de tus mundos!","The {0} empire launched a flagship!":"¡El imperio {0} ha lanzado una nave insignia!","Wall Forge: spend {0} ships to draw a force wall for {1} seconds. Enemy ships that fly into it are destroyed, so they must fly around it.":"Forja de Muros: gasta {0} naves para dibujar un muro de fuerza durante {1} segundos. Las naves enemigas que lo tocan se destruyen, así que deben rodearlo.","Planet Breaker: spend {0} ships to wipe out a planet. Every ship around it is destroyed and it turns neutral. A shield stops the blast. It wakes up {1} seconds into a battle.":"Rompeplanetas: gasta {0} naves para arrasar un planeta. Todas las naves a su alrededor se destruyen y queda neutral. Un escudo detiene el disparo. Despierta a los {1} segundos de batalla.","Ancient Shipyard: spend {0} ships to build a flagship. Send it anywhere; it launches fighters or scouts and attacks the world it reaches.":"Astillero Antiguo: gasta {0} naves para construir una nave insignia. Mándala a donde quieras; lanza cazas o exploradores y ataca el mundo al que llega.","Shield Array: spend {0} ships to shield one of your planets for {1} seconds. The shield absorbs {2} damage.":"Matriz de Escudos: gasta {0} naves para proteger uno de tus planetas durante {1} segundos. El escudo absorbe {2} de daño.","The {0} is yours.":"{0}: es tuyo.","Hold the {0} · {1}/{2}s":"Conserva: {0} · {1}/{2} s","Hold every relic · {0}/{1}s":"Conserva todas las reliquias · {0}/{1} s","Capture the {0} and hold it for {1} seconds.":"Captura {0} y consérvalo durante {1} segundos.","Capture every ancient relic and hold them all for {0} seconds.":"Captura todas las reliquias antiguas y consérvalas durante {0} segundos.","hull {0}/{1}":"casco {0}/{1}","{0} escorts":"{0} escoltas","Escorts: {0}":"Escoltas: {0}","Flagship ready in {0}s":"Nave insignia lista en {0} s","Build flagship · {0}":"Construir nave insignia · {0}","Waking up · {0}s":"Despertando · {0} s","Shield up for {0} seconds":"Escudo activo durante {0} segundos","The flagship now launches {0}":"La nave insignia lanza ahora {0}","The Planet Breaker wakes up in {0} s":"El Rompeplanetas despierta en {0} s","Ready again in {0} s":"Listo de nuevo en {0} s","Needs {0} ships in orbit":"Necesita {0} naves en órbita","Flagship under construction · {0} s":"Nave insignia en construcción · {0} s","{0} of {1} stars. Ancient relics, force walls, flagships and shattered nebulae.":"{0} de {1} estrellas. Reliquias antiguas, muros de fuerza, naves insignia y nebulosas rotas.","Ancients mission A{0}":"Misión de Los Antiguos A{0}","Power":"Poder","Drifting Veils":"Velos a la deriva","Strange nebulae drift between the worlds here, fading in and out. Ships caught inside crawl at a third of their speed. Time your attacks for when the way is clear.":"Aquí flotan extrañas nebulosas entre los mundos, que aparecen y desaparecen. Las naves atrapadas dentro van a un tercio de su velocidad. Ataca cuando el camino esté despejado.","The Shield Array":"La Matriz de Escudos","An ancient Shield Array sits between you and your rivals. Take it, and you can wrap any of your worlds in a shield that swallows attacks for a full minute.":"Una antigua Matriz de Escudos se alza entre tus rivales y tú. Captúrala y podrás envolver cualquiera de tus mundos en un escudo que absorbe ataques durante un minuto entero.","Wall of Light":"Muro de luz","The Breaker":"El Rompeplanetas","Shipwrights":"Constructores navales","An Ancient Shipyard lies halfway to your rival. Capture it to build a flagship: a slow giant that you steer yourself, launching fighters or scouts as it goes.":"Un Astillero Antiguo está a medio camino de tu rival. Captúralo para construir una nave insignia: un gigante lento que diriges tú mismo y que lanza cazas o exploradores a su paso.","Clockwork Veil":"Velo de relojería","A Shield Array has taken the place of the sun, and nebulae drift across the turning orbits. Own twelve planets at the same time.":"Una Matriz de Escudos ocupa el lugar del sol y las nebulosas cruzan las órbitas en movimiento. Ten doce planetas a la vez.","Their Wall":"Su muro","This time your rival controls a Wall Forge, and it will use it. Ships that fly into a wall are lost, so route your fleets around it: send them to empty space first, then on to the target.":"Esta vez tu rival controla una Forja de Muros y la usará. Las naves que chocan con un muro se pierden, así que rodéalo: envía tus flotas primero al espacio vacío y luego al objetivo.","Gravity's Edge":"Al borde de la gravedad","Your rivals hold a Planet Breaker and will not hesitate to use it. Capture the Breaker and keep it for thirty seconds.":"Tus rivales tienen un Rompeplanetas y no dudarán en usarlo. Captúralo y consérvalo durante treinta segundos.","Flagship Duel":"Duelo de naves insignia","Two shipyards, two flagships, and fog everywhere. Build yours before your rival rules the dark.":"Dos astilleros, dos naves insignia y niebla por todas partes. Construye la tuya antes de que tu rival domine la oscuridad.","The Long Dark":"La larga oscuridad","Three empires, thick fog and a field of nebulae. A Shield Array in the middle keeps whoever holds it alive. Own fifteen planets at the same time.":"Tres imperios, niebla espesa y un campo de nebulosas. Una Matriz de Escudos en el centro mantiene con vida a quien la controle. Ten quince planetas a la vez.","Twin Relics":"Reliquias gemelas","A Wall Forge on one flank, a Shield Array on the other. Walls to stop them, shields to hold. Two relics, two rivals.":"Una Forja de Muros en un flanco y una Matriz de Escudos en el otro. Muros para frenarlos, escudos para resistir. Dos reliquias, dos rivales.","Siege of the Ancients":"El asedio de los Antiguos","A Planet Breaker turns at the heart of this system, and two fortified empires hide behind a Shield Array. A shield stops the Breaker's blast, so strike when it is down.":"Un Rompeplanetas gira en el corazón de este sistema y dos imperios fortificados se esconden tras una Matriz de Escudos. Un escudo detiene el disparo del Rompeplanetas, así que golpea cuando esté caído.","Armada":"Armada","A wheel of worlds with an Ancient Shipyard at its hub and a Wall Forge close to home. Three empires race for the flagship.":"Una rueda de mundos con un Astillero Antiguo en el centro y una Forja de Muros cerca de casa. Tres imperios compiten por la nave insignia.","Relic Hunt":"Caza de reliquias","All four relics are scattered across this map. Capture every one of them and hold them all for forty-five seconds.":"Las cuatro reliquias están repartidas por este mapa. Captúralas todas y consérvalas durante cuarenta y cinco segundos.","The First Empire":"El Primer Imperio","The grand finale. The Planet Breaker turns at the centre of an ancient system, with every other relic in its orbit. Four fortified empires, fog and drifting nebulae. Take it all.":"El gran final. El Rompeplanetas gira en el centro de un sistema antiguo, con las demás reliquias en su órbita. Cuatro imperios fortificados, niebla y nebulosas a la deriva. Conquístalo todo.","Wall Forge":"Forja de Muros","Planet Breaker":"Rompeplanetas","Ancient Shipyard":"Astillero Antiguo","Shield Array":"Matriz de Escudos","You start in the middle, with two aggressive empires closing in. Your Wall Forge draws walls of light that destroy every enemy ship flying into them. Hold out for four minutes.":"Empiezas en el centro, con dos imperios agresivos acercándose. Tu Forja de Muros traza muros de luz que destruyen toda nave enemiga que los toque. Resiste cuatro minutos.","Two fortified empires hide behind their defences. You hold a Planet Breaker: it can wipe out a whole world in one shot, if you feed it enough ships. Do not let them take it from you.":"Dos imperios fortificados se esconden tras sus defensas. Tienes un Rompeplanetas: puede arrasar un mundo entero de un disparo si le das suficientes naves. No dejes que te lo quiten."}/*END_I18N_ES*/};
 let LANG='en';
 function T(s,...v){
   let key=s;
@@ -512,9 +522,26 @@ const LEVELS = [
   {n:'Event Horizon', bonus:1, b:'The orbits spin faster and faster around a hungry star, and the fog hides everything. Three hard rivals.', riv:['aggressor','opportunist','aggressor'], diff:2, size:1, fog:1, lay:'rings', spin:1.7, goal:{type:'conquer'}, par:840},
   {n:'Gravity Well', bonus:1, b:'Stretched, elliptical orbits and three fortified empires. Supply lines are on. Own 15 planets at the same time.', riv:['turtle','aggressor','opportunist'], diff:2, size:2, sup:1, eLvl:2, lay:'rings', ecc:.72, goal:{type:'planets',n:15}, par:720},
   {n:'Collapse', bonus:1, b:'The last stand: four fortified rivals, fog of war, supply lines and a system that never stops turning.', riv:['aggressor','opportunist','turtle','aggressor'], diff:2, size:2, fog:1, sup:1, eLvl:1, lay:'rings', spin:1.3, goal:{type:'conquer'}, par:1260},
+  // The Ancients: relic worlds and shattered nebulae
+  {anc:1, n:'Drifting Veils', b:'Strange nebulae drift between the worlds here, fading in and out. Ships caught inside crawl at a third of their speed. Time your attacks for when the way is clear.', riv:['opportunist'], diff:1, size:0, neb:4, goal:{type:'conquer'}, par:300},
+  {anc:1, n:'The Shield Array', b:'An ancient Shield Array sits between you and your rivals. Take it, and you can wrap any of your worlds in a shield that swallows attacks for a full minute.', riv:['opportunist','turtle'], diff:1, size:1, neb:2, relics:[{k:'array',at:'near',costK:.5}], goal:{type:'conquer'}, par:420},
+  {anc:1, n:'Wall of Light', b:'You start in the middle, with two aggressive empires closing in. Your Wall Forge draws walls of light that destroy every enemy ship flying into them. Hold out for four minutes.', riv:['aggressor','aggressor'], diff:1, size:1, lay:'center', relics:[{k:'wall',at:'near',owner:1,ships:12}], goal:{type:'survive',t:240}, par:240},
+  {anc:1, n:'The Breaker', b:'Two fortified empires hide behind their defences. You hold a Planet Breaker: it can wipe out a whole world in one shot, if you feed it enough ships. Do not let them take it from you.', riv:['turtle','turtle'], diff:1, size:1, eLvl:1, neb:2, relics:[{k:'breaker',at:'near',owner:1,ships:20}], goal:{type:'conquer'}, par:540},
+  {anc:1, n:'Shipwrights', b:'An Ancient Shipyard lies halfway to your rival. Capture it to build a flagship: a slow giant that you steer yourself, launching fighters or scouts as it goes.', riv:['opportunist'], diff:1, size:1, shape:'hourglass', neb:3, relics:[{k:'yard',at:'mid',costK:.8}], goal:{type:'conquer'}, par:480},
+  {anc:1, n:'Clockwork Veil', b:'A Shield Array has taken the place of the sun, and nebulae drift across the turning orbits. Own twelve planets at the same time.', riv:['aggressor','opportunist'], diff:1, size:1, lay:'rings', spin:1.2, neb:5, relics:[{k:'array',at:'center',costK:.8}], goal:{type:'planets',n:12}, par:420},
+  {anc:1, n:'Their Wall', b:'This time your rival controls a Wall Forge, and it will use it. Ships that fly into a wall are lost, so route your fleets around it: send them to empty space first, then on to the target.', riv:['turtle'], diff:1, size:1, neb:2, relics:[{k:'wall',at:'home',owner:2,ships:12}], goal:{type:'conquer'}, par:480},
+  {anc:1, n:"Gravity's Edge", b:'Your rivals hold a Planet Breaker and will not hesitate to use it. Capture the Breaker and keep it for thirty seconds.', riv:['opportunist','turtle'], diff:2, size:1, neb:3, relics:[{k:'breaker',at:'home',owner:2,ships:14}], goal:{type:'relics',k:'breaker',hold:30}, par:480},
+  {anc:1, n:'Flagship Duel', b:'Two shipyards, two flagships, and fog everywhere. Build yours before your rival rules the dark.', riv:['aggressor'], diff:2, size:1, fog:1, neb:2, relics:[{k:'yard',at:'near',costK:.8},{k:'yard',at:'home',owner:2,ships:18}], goal:{type:'conquer'}, par:600},
+  {anc:1, n:'The Long Dark', b:'Three empires, thick fog and a field of nebulae. A Shield Array in the middle keeps whoever holds it alive. Own fifteen planets at the same time.', riv:['turtle','opportunist','aggressor'], diff:2, size:2, fog:1, neb:6, relics:[{k:'array',at:'mid'}], goal:{type:'planets',n:15}, par:600},
+  {anc:1, n:'Twin Relics', b:'A Wall Forge on one flank, a Shield Array on the other. Walls to stop them, shields to hold. Two relics, two rivals.', riv:['aggressor','opportunist'], diff:2, size:2, neb:3, relics:[{k:'wall',at:'near',side:-130},{k:'array',at:'far',side:130}], goal:{type:'conquer'}, par:720},
+  {anc:1, n:'Siege of the Ancients', b:'A Planet Breaker turns at the heart of this system, and two fortified empires hide behind a Shield Array. A shield stops the Breaker\'s blast, so strike when it is down.', riv:['turtle','turtle'], diff:2, size:2, eLvl:2, lay:'rings', neb:3, relics:[{k:'breaker',at:'center'},{k:'array',at:'home',owner:2,ships:12}], goal:{type:'conquer'}, par:900},
+  {anc:1, n:'Armada', b:'A wheel of worlds with an Ancient Shipyard at its hub and a Wall Forge close to home. Three empires race for the flagship.', riv:['aggressor','opportunist','aggressor'], diff:2, size:2, shape:'wheel', neb:4, relics:[{k:'yard',at:'center'},{k:'wall',at:'near'}], goal:{type:'conquer'}, par:900},
+  {anc:1, n:'Relic Hunt', b:'All four relics are scattered across this map. Capture every one of them and hold them all for forty-five seconds.', riv:['opportunist','aggressor','turtle'], diff:2, size:2, neb:4, relics:[{k:'wall',at:'mid',side:-150},{k:'array',at:'mid',side:150},{k:'breaker',at:'far',ri:1},{k:'yard',at:'far',ri:2}], goal:{type:'relics',hold:45}, par:720},
+  {anc:1, n:'The First Empire', b:'The grand finale. The Planet Breaker turns at the centre of an ancient system, with every other relic in its orbit. Four fortified empires, fog and drifting nebulae. Take it all.', riv:['aggressor','opportunist','turtle','aggressor'], diff:2, size:2, fog:1, eLvl:1, lay:'rings', spin:1.1, neb:6, relics:[{k:'breaker',at:'center'},{k:'wall',at:'near'},{k:'array',at:'mid',ri:1},{k:'yard',at:'far',ri:2}], goal:{type:'conquer'}, par:1200},
 ];
-const CAMP_N=28, FREE_N=10;
-const lvNum=i=>i>=CAMP_N?'S'+(i-CAMP_N+1):i+1;
+const CAMP_N=28, FREE_N=10, ANC0=LEVELS.findIndex(L=>L.anc), ANC_N=LEVELS.length-ANC0, ANC_FREE=7;
+const grp=i=>LEVELS[i].anc?'anc':LEVELS[i].bonus?'bonus':'main';
+const lvNum=i=>i>=ANC0?'A'+(i-ANC0+1):i>=CAMP_N?'S'+(i-CAMP_N+1):i+1;
 
 // Shaped maps (Cosmos-style constellations). Coordinates are in [-1,1], long axis = x.
 // Each returns {pts:[[x,y,r,type?]], homes:[point index per player, in order]}.
@@ -610,11 +637,11 @@ const campDone=()=>!!(typeof progress!=='undefined' && progress.stars[CAMP_N-1])
 // In-app purchases (Google Play build only). Everywhere else everything is unlocked.
 const STORE=!!window.ODBilling;
 let OWNED=new Set((()=>{ try{ return JSON.parse(ls.get('od-owned')||'[]'); }catch(_){ return []; } })());
-let PRICES={full_game:'€1,99', supporter_pack:'€4,99'};
+let PRICES={full_game:'€1,99', supporter_pack:'€4,99', ancients:'€2,99'};
 // The Supporter Pack is a lifetime unlock: gate any future paid content on owns('supporter_pack') OR its own product id.
-function owns(id){ if(!STORE) return true; if(OWNED.has(id)) return true; return id==='full_game' && OWNED.has('supporter_pack'); }
-const lvLocked=i=>{ const L=LEVELS[i]; return L.bonus ? !owns('supporter_pack') : i>=FREE_N && !owns('full_game'); };
-const PROD_NAME=id=>id==='supporter_pack'?T('Supporter Pack'):T('Full Game');
+function owns(id){ if(!STORE) return true; if(OWNED.has(id)) return true; return (id==='full_game'||id==='ancients') && OWNED.has('supporter_pack'); }
+const lvLocked=i=>{ const L=LEVELS[i]; return L.anc ? i-ANC0>=ANC_FREE && !owns('ancients') : L.bonus ? !owns('supporter_pack') : i>=FREE_N && !owns('full_game'); };
+const PROD_NAME=id=>id==='supporter_pack'?T('Supporter Pack'):id==='ancients'?T('The Ancients'):T('Full Game');
 window.__odStore=function(d){
   try{ if(typeof d==='string') d=JSON.parse(d); }catch(_){ return; }
   if(d.prices) Object.assign(PRICES,d.prices);
@@ -630,16 +657,16 @@ function buy(id){ sfx.click(); if(owns(id)){ toast(T('You already own this.')); 
 let shopFrom='main';
 function openShop(from){ if(!STORE) return; shopFrom=from||'main'; show('shop'); }
 let shopWhy='';
-function openShopFor(i){ const L=LEVELS[i]; shopWhy=L.bonus?T`"${L.n}" is a supporter mission, part of the Supporter Pack.`:T`Mission ${i+1}, "${L.n}", is part of the Full Game.`; openShop('camp'); }
+function openShopFor(i){ const L=LEVELS[i]; shopWhy=L.anc?T`Ancients mission A${i-ANC0+1}, "${L.n}", is part of The Ancients.`:L.bonus?T`"${L.n}" is a supporter mission, part of the Supporter Pack.`:T`Mission ${i+1}, "${L.n}", is part of the Full Game.`; openShop('camp'); }
 function renderShop(){
-  const fullOwn=owns('full_game'), supOwn=owns('supporter_pack');
+  const fullOwn=owns('full_game'), supOwn=owns('supporter_pack'), ancOwn=owns('ancients');
   const btn=(id,own)=>`<button class="big${own?' alt':''}" data-buy="${id}" ${own?'disabled':''}>${own?T('Owned'):T`Buy for ${esc(PRICES[id]||'')}`}</button>`;
   const skin=id=>{ const k=SKINS.find(x=>x.id===id); return `<figure><canvas width="240" height="144" data-p="${id}"></canvas><figcaption>${esc(k.name)}</figcaption></figure>`; };
   const orb=(m,cap)=>`<figure><canvas width="240" height="144" data-mo="${m}"></canvas><figcaption>${esc(cap)}</figcaption></figure>`;
   const more=LEVELS.slice(FREE_N,CAMP_N).map(L=>L.n);
   $('shopList').innerHTML=
     (shopWhy?`<p class="shopwhy">${esc(shopWhy)}</p>`:'')
-   +`<div class="shopfree"><b>${esc(T('Free to play'))}</b><span>${esc(T('Missions 1 to 10, every skirmish map except the Solar System, the daily challenge and all skins you earn by playing.'))}</span></div>`
+   +`<div class="shopfree"><b>${esc(T('Free to play'))}</b><span>${esc(T('Missions 1 to 10, Ancients missions A1 to A7, every skirmish map except the Solar System, the daily challenge and all skins you earn by playing.'))}</span></div>`
    +`<div class="shopc${fullOwn?' own':''}">
       <div class="shoph"><div><b>${esc(T('Full Game'))}</b><p>${esc(T('Unlock the rest of the campaign, once.'))}</p></div>${btn('full_game',fullOwn)}</div>
       <ul class="shopinc"><li>${esc(T`${CAMP_N-FREE_N} more campaign missions (11 to 28)`)}<small>${esc(more.slice(0,4).join(' · ')+' · …')}</small></li>
@@ -647,23 +674,33 @@ function renderShop(){
         <li>${esc(T('The Earth skin and the Solar System skirmish map'))}</li></ul>
       <div class="shopprev">${skin(16)}${orb('solar',T('Solar System map'))}</div>
     </div>`
+   +`<div class="shopc anc${ancOwn?' own':''}">
+      <span class="shopbadge new">${esc(T('New expansion'))}</span>
+      <div class="shoph"><div><b>${esc(T('The Ancients'))}</b><p>${esc(T('A second campaign of relic worlds and new powers.'))}</p></div>${btn('ancients',ancOwn)}</div>
+      <ul class="shopinc"><li>${esc(T('Ancients missions A8 to A15, including the grand finale'))}<small>${esc(LEVELS.slice(ANC0+ANC_FREE).map(L=>L.n).slice(0,4).join(' · ')+' · …')}</small></li>
+        <li>${esc(T('Four relic worlds with their own powers: force walls, the Planet Breaker, flagships and shields'))}</li>
+        <li>${esc(T('Shattered nebulae that slow every fleet flying through them'))}</li>
+        <li>${esc(T('Included in the Supporter Pack'))}</li></ul>
+      <div class="shopprev">${['wall','breaker','yard','array'].map(k=>`<figure><canvas width="240" height="144" data-rp="${k}"></canvas><figcaption>${esc(T(RELIC[k].name))}</figcaption></figure>`).join('')}</div>
+    </div>`
    +`<div class="shopc best${supOwn?' own':''}">
       <span class="shopbadge">${esc(T('Best value · includes future updates'))}</span>
       <div class="shoph"><div><b>${esc(T('Supporter Pack'))}</b><p>${esc(T('Everything, now and later.'))}</p></div>${btn('supporter_pack',supOwn)}</div>
       <ul class="shopinc"><li>${esc(T('Everything in the Full Game'))}</li>
         <li>${esc(T('Four supporter skins'))}</li>
         <li>${esc(T('Three hard bonus missions in orbit'))}</li>
+        <li>${esc(T('The Ancients expansion: all 15 missions'))}</li>
         <li class="fut">${esc(T('A full unlock for all future updates: every new skin, map and mission that is added later is included at no extra cost.'))}</li></ul>
       <div class="shopprev">${skin(17)}${skin(18)}${skin(19)}${skin(20)}</div>
-      <div class="shopprev three">${LEVELS.slice(CAMP_N).map((L,j)=>orb('S'+(j+1),'S'+(j+1)+' · '+L.n)).join('')}</div>
+      <div class="shopprev three">${LEVELS.slice(CAMP_N,ANC0).map((L,j)=>orb('S'+(j+1),'S'+(j+1)+' · '+L.n)).join('')}</div>
       <p class="shopthx">${esc(T('Orbital Dominion is made by one person. The Supporter Pack is the best way to say thanks and keep new updates coming.'))}</p>
     </div>`
-   +`<p class="sub" style="font-size:13px">${esc(T('One-time purchases. No ads, no subscriptions. Already own the Full Game? The Supporter Pack adds the supporter skins, the bonus missions and all future updates. Purchases are tied to your Google account and come back with Restore purchases on a new phone.'))}</p>`;
+   +`<p class="sub" style="font-size:13px">${esc(T('One-time purchases. No ads, no subscriptions. Already own the Full Game? The Supporter Pack adds the supporter skins, the bonus missions, The Ancients and all future updates. Purchases are tied to your Google account and come back with Restore purchases on a new phone.'))}</p>`;
   $('shopList').querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>buy(b.dataset.buy)));
   shopWhy='';
   stopPreviews();
   const cvs=[...$('shopList').querySelectorAll('canvas')];
-  const loop=()=>{ const t=performance.now()/1000; cvs.forEach(c=>{ const r=c.getBoundingClientRect(); if(r.bottom>0&&r.top<innerHeight){ if(c.dataset.mo) drawMiniOrbit(c,c.dataset.mo,t); else drawPreview(c,+c.dataset.p,t); } }); prevRAF=requestAnimationFrame(loop); };
+  const loop=()=>{ const t=performance.now()/1000; cvs.forEach(c=>{ const r=c.getBoundingClientRect(); if(r.bottom>0&&r.top<innerHeight){ if(c.dataset.mo) drawMiniOrbit(c,c.dataset.mo,t); else if(c.dataset.rp) drawRelicPreview(c,c.dataset.rp,t); else drawPreview(c,+c.dataset.p,t); } }); prevRAF=requestAnimationFrame(loop); };
   loop();
 }
 // Little animated orbit maps for the shop: the Solar System and the three supporter missions.
@@ -873,6 +910,9 @@ const sfx = {
   shield(){ if(thr('sh',.15)){ tone({f:180,f2:620,dur:.7,vol:.1}); tone({f:360,f2:1240,dur:.7,vol:.04,type:'triangle'}); } },
   shock(){ if(thr('sk',.15)){ noise({dur:1,vol:.4,freq:1200,f2:80}); tone({f:140,f2:30,dur:.9,vol:.22}); } },
   warp(){ if(thr('wp',.25)) tone({f:1200,f2:120,dur:.45,vol:.06}); },
+  wall(){ if(thr('wall',.2)){ tone({f:90,f2:520,type:'sawtooth',dur:.5,vol:.05,lp:1800}); tone({f:1400,f2:900,dur:.35,vol:.03,delay:.1}); } },
+  charge(){ if(thr('chg',.3)){ tone({f:60,f2:900,type:'sawtooth',dur:2.4,vol:.07,lp:1400}); tone({f:120,f2:1800,dur:2.4,vol:.03}); } },
+  shatter(){ if(thr('shat',.2)){ noise({dur:.6,vol:.2,freq:3000,f2:600,white:true}); tone({f:900,f2:200,dur:.5,vol:.05}); } },
   send(){ if(thr('send',.12)) tone({f:200,f2:420,type:'triangle',dur:.14,vol:.05}); },
   click(){ if(thr('click',.03)) tone({f:720,dur:.05,vol:.03}); },
   win(){ [523,659,784,1046,1318].forEach((f,i)=>tone({f,type:'triangle',dur:.7,vol:.09,delay:i*.12})); },
@@ -1041,7 +1081,7 @@ function renderDisc(t){
 function genTextures(){
   if(customSkins.length) return;
   let budget = DESK ? 2 : 1;
-  for(const p of planets){ if(!p.tex){ makeTexture(p); if(--budget<=0) return; } }
+  for(const p of planets){ if(!p.tex && !isRelic(p)){ makeTexture(p); if(--budget<=0) return; } }
 }
 
 // =============== SPRITES / BACKGROUND ===============
@@ -1600,7 +1640,7 @@ function makePlanet(x,y,r,owner,type){
   return p;
 }
 function buildMap(){
-  planets=[]; ships=[]; sparks=[]; flashes=[]; beams=[]; star=null; core=null; fleets=[]; selFleets.clear();
+  planets=[]; ships=[]; sparks=[]; flashes=[]; beams=[]; star=null; core=null; fleets=[]; selFleets.clear(); walls=[]; nebs=[];
   seed = G.seed || ((Date.now()%2147483646)+1); G.mapSeed=seed;
   const ins=hudInsets(), base=G.lay==='solar' ? (DESK?1120:900) : SIZES[G.size], aspect=(VH-ins.top-ins.bot)/(VW-(DESK?24:12));
   if(aspect>=1){ world.w=base; world.h=base*aspect; } else { world.h=base; world.w=base/aspect; }
@@ -1683,7 +1723,10 @@ function buildMap(){
       if(ok(x,y,r)) planets.push(makePlanet(x,y,r,0,typeRoll()));
     }
   }
+  if(G.relics) placeRelics(homes);
+  if(G.neb) placeNebulae(homes);
   planets.forEach((p,i)=>{ p.id=i; });
+  for(const p of planets) if(p.relicStart){ for(let i=0;i<p.relicStart;i++) spawnShip(p,true); delete p.relicStart; }
   for(const h of homes){
     h.home=h.owner===1;
     if(h.owner>=2 && G.eLvl){ h.level=G.eLvl; h.hp=maxHp(h); }
@@ -1706,7 +1749,8 @@ function spawnShip(p, instant){
   return s;
 }
 function launch(s, target, from){
-  s.st=1; s.p=target; s.j=rr(-1,1);
+  s.st=1; s.p=target; s.j=rr(-1,1); s.wp=null;
+  if(walls.length && aiCtrl(s.o)){ const w=detour(from?from.x:s.x,from?from.y:s.y,target.x,target.y,s.o); if(w) s.wp=[w]; }
   if(from && from.gate!==null){
     const g=planets[from.gate];
     if(g && g.owner===s.o && g!==from && (g===target || dist(g,target)+60<dist(from,target))){
@@ -1735,6 +1779,7 @@ function sendPath(from, path, frac){
 function kill(s, by, quiet){
   if(s.dead) return; s.dead=true;
   if(by===1 && s.o!==1) run.kills++;
+  if(s.c==='flagship'){ if(s.F) s.F.flag=null; if(selFlag===s) selFlag=null; flashes.push({x:s.x,y:s.y,r:8,t:0,life:1,grow:70,c:FACTIONS[s.o].color,w:5}); if(s.vis){ sfx.bigBoom(); addShake(8); } if(s.o===1) toast(T('Your flagship was destroyed.')); }
   if(!quiet && s.vis && sparks.length<500){
     const bs=(SKIN()===15 && cosNow('boom')==='classic')?'fireworks':cosNow('boom'), n=bs==='fireworks'?12:(s.c==='cruiser'?8:4);
     for(let i=0;i<n;i++){ const a=Math.random()*7, sp=bs==='fireworks'?30+Math.random()*55:10+Math.random()*50;
@@ -1750,7 +1795,7 @@ function setOwner(p, f){
   if(old===1 && f!==1) { run.lost++; sfx.lost(); }
   p.owner=f; p.rally=null; unlink(p);
   if(f){ p.hp=maxHp(p); p.prog=0; p.progBy=0; p.acc=0; p.build='fighter'; }
-  if(f===1){ run.captured++; sfx.capture(); }
+  if(f===1){ run.captured++; sfx.capture(); if(isRelic(p)) relicHint(p.type); }
   selected.delete(p);
   if(p.vis){ flashes.push({x:p.x,y:p.y,r:p.r,t:0,life:.8,grow:40,c:f?FACTIONS[f].color:'#ffffff'}); addShake(f===1||old===1?5:2); }
 }
@@ -1758,7 +1803,7 @@ function arrive(s, p){
   const C=CLASSES[s.c];
   if(p.owner===s.o){ s.st=0; s.path=null; s.or=p.r+ORBIT_GAP+rnd()*14; s.a=Math.atan2(s.y-p.y,s.x-p.x); p.orbit.push(s); return; }
   if(p.owner!==0){
-    if(p.shieldT>0){ kill(s,p.owner); return; }
+    if(p.shieldT>0){ kill(s,p.owner); if(p.shieldHp>0){ p.shieldHp-=C.siege+C.hp; if(p.shieldHp<=0){ p.shieldT=0; flashes.push({x:p.x,y:p.y,r:p.r+20,t:0,life:.7,grow:30,c:'#ffffff',w:4}); if(p.vis) sfx.shatter(); } } return; }
     p.orbit=p.orbit.filter(d=>!d.dead);
     while(!s.dead && p.orbit.length){
       const d=p.orbit[p.orbit.length-1];
@@ -1780,7 +1825,7 @@ function arrive(s, p){
 }
 function orbitValue(p){ return p.orbit.reduce((a,s)=>a+(s.dead?0:CLASSES[s.c].cost),0); }
 function upgrade(p){
-  if(p.level>=3) return false;
+  if(p.level>=3 || isRelic(p)) return false;
   p.orbit=p.orbit.filter(s=>!s.dead);
   const cost=UP_COST[p.level]; if(orbitValue(p)<cost) return false;
   let paid=0; while(paid<cost && p.orbit.length){ const s=p.orbit.pop(); s.dead=true; paid+=CLASSES[s.c].cost; }
@@ -1817,6 +1862,444 @@ function linkWarp(a,b){
 }
 function addShake(v){ if(settings.shake && !reduceMotion) shake=Math.min(14,shake+v); }
 
+// =============== THE ANCIENTS: relic worlds, force walls, flagships, shattered nebulae ===============
+const RELIC={
+  wall:   {name:'Wall Forge',       cost:10, cd:30, dur:25, cap:30, len:DESK?340:300, col:'#5ff3ff'},
+  breaker:{name:'Planet Breaker',   cost:34, cd:60, aim:2.5, cap:45, warm:90, col:'#ff4d5e'},
+  yard:   {name:'Ancient Shipyard', cost:30, build:8, cap:60, col:'#7dffb0'},
+  array:  {name:'Shield Array',     cost:12, cd:20, dur:60, shp:50, cap:36, col:'#8fb7ff'},
+};
+Object.assign(TYPES,{wall:{prod:.6,label:'Wall Forge',g:'▦ '}, breaker:{prod:.6,label:'Planet Breaker',g:'◎ '}, yard:{prod:.6,label:'Ancient Shipyard',g:'⚓ '}, array:{prod:.6,label:'Shield Array',g:'⬡ '}});
+CLASSES.flagship={name:'Flagship', pl:'Flagships', cost:30, hp:50, dmg:1.5, cd:.45, range:58, speed:15, cap:10, siege:10, size:2.4};
+const FLAG_ESC=16, NEB_CYCLE=30;
+let walls=[], nebs=[], powMode=null, wallDraft=null, selFlag=null, relicSeen={};
+const isRelic=p=>!!(p && RELIC[p.type]);
+const flagOf=o=>ships.find(s=>s.c==='flagship' && s.o===o && !s.dead);
+function payShips(p,cost){ p.orbit=p.orbit.filter(s=>!s.dead); let paid=0; while(paid<cost && p.orbit.length){ const s=p.orbit.pop(); s.dead=true; paid+=CLASSES[s.c].cost; } }
+function canPower(p){
+  const R=RELIC[p&&p.type]; if(!R||!p.owner) return false;
+  if(p.type==='yard') return !flagOf(p.owner) && !(p.yardT>0) && orbitValue(p)>=R.cost;
+  if(p.type==='breaker' && (p.aimT>0 || time<RELIC.breaker.warm)) return false;
+  return !(p.relCd>0) && orbitValue(p)>=R.cost;
+}
+// --- geometry ---
+function segX(ax,ay,bx,by,cx,cy,dx,dy){
+  const d=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx); if(Math.abs(d)<1e-9) return false;
+  const t=((cx-ax)*(dy-cy)-(cy-ay)*(dx-cx))/d, u=((cx-ax)*(by-ay)-(cy-ay)*(bx-ax))/d;
+  return t>=0 && t<=1 && u>=0 && u<=1;
+}
+const polyLen=pts=>{ let L=0; for(let i=1;i<pts.length;i++) L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y); return L; };
+function crossesWall(ax,ay,bx,by,o){
+  for(const W of walls){
+    if(W.o===o) continue;
+    if(Math.max(ax,bx)<W.x0||Math.min(ax,bx)>W.x1||Math.max(ay,by)<W.y0||Math.min(ay,by)>W.y1) continue;
+    for(let i=1;i<W.pts.length;i++){ const a=W.pts[i-1], b=W.pts[i]; if(segX(ax,ay,bx,by,a.x,a.y,b.x,b.y)) return W; }
+  }
+  return null;
+}
+// A wall may not run through a planet: keep the longest stretch clear of every planet, capped to the forge's reach
+function cleanWall(raw){
+  const R=RELIC.wall, out=[]; let best=[], cur=[], L=0;
+  for(const q of raw){
+    const clear=planets.every(p=>Math.hypot(p.x-q.x,p.y-q.y)>p.r+16);
+    if(clear) cur.push({x:Math.max(4,Math.min(world.w-4,q.x)),y:Math.max(4,Math.min(world.h-4,q.y))});
+    else { if(polyLen(cur)>polyLen(best)) best=cur; cur=[]; }
+  }
+  if(polyLen(cur)>polyLen(best)) best=cur;
+  for(const q of best){
+    if(out.length){ const a=out[out.length-1], d=Math.hypot(q.x-a.x,q.y-a.y); if(d<14) continue; if(L+d>R.len){ const k=(R.len-L)/d; out.push({x:a.x+(q.x-a.x)*k,y:a.y+(q.y-a.y)*k}); break; } L+=d; }
+    out.push(q);
+  }
+  return out;
+}
+function castWall(p,pts){
+  if(!canPower(p) || p.type!=='wall') return false;
+  pts=cleanWall(pts); if(pts.length<2 || polyLen(pts)<40) return false;
+  payShips(p,RELIC.wall.cost); p.relCd=RELIC.wall.cd;
+  const xs=pts.map(q=>q.x), ys=pts.map(q=>q.y);
+  const W={o:p.owner,pts,t:0,life:RELIC.wall.dur,x0:Math.min(...xs)-2,x1:Math.max(...xs)+2,y0:Math.min(...ys)-2,y1:Math.max(...ys)+2};
+  walls.push(W);
+  for(const q of pts) if(Math.random()<.5) flashes.push({x:q.x,y:q.y,r:2,t:0,life:.5,grow:14,c:RELIC.wall.col});
+  if(p.owner===1||p.vis) sfx.wall();
+  aiDodge(W);
+  return true;
+}
+// Ships flying for a computer player look for a way round a wall that is in their way
+function detour(ax,ay,bx,by,o){
+  const W=crossesWall(ax,ay,bx,by,o); if(!W) return null;
+  const A=W.pts[0], B=W.pts[W.pts.length-1], mx=(A.x+B.x)/2, my=(A.y+B.y)/2, opts=[];
+  for(const E of [A,B]){ const dx=E.x-mx, dy=E.y-my, d=Math.hypot(dx,dy)||1; const w={x:E.x+dx/d*46,y:E.y+dy/d*46};
+    w.x=Math.max(6,Math.min(world.w-6,w.x)); w.y=Math.max(6,Math.min(world.h-6,w.y));
+    const ok=!crossesWall(ax,ay,w.x,w.y,o) && !crossesWall(w.x,w.y,bx,by,o);
+    opts.push({w,ok,c:Math.hypot(w.x-ax,w.y-ay)+Math.hypot(bx-w.x,by-w.y)}); }
+  opts.sort((a,b)=>(b.ok-a.ok)||(a.c-b.c));
+  return opts[0].w;
+}
+const aiCtrl=o=>o!==1 || AUTOP;
+function aiDodge(W){
+  const k=[.4,.7,.9][G.diff];
+  for(const s of ships){ if(s.dead||s.st!==1||s.o===W.o||!aiCtrl(s.o)||s.wp) continue;
+    if(crossesWall(s.x,s.y,s.p.x,s.p.y,s.o) && rnd()<k){ const w=detour(s.x,s.y,s.p.x,s.p.y,s.o); if(w) s.wp=[w]; } }
+}
+// --- Planet Breaker ---
+function fireBreaker(p,t){
+  if(!canPower(p) || p.type!=='breaker' || !t || t===p) return false;
+  payShips(p,RELIC.breaker.cost); p.relCd=RELIC.breaker.cd; p.aimT=RELIC.breaker.aim; p.aimAt=t.id;
+  if(p.owner===1||t.owner===1||p.vis) sfx.charge();
+  if(t.owner===1 && p.owner!==1) toast(T`The ${FACTIONS[p.owner].name} Planet Breaker is aiming at one of your worlds!`);
+  return true;
+}
+function breakPlanet(t,by,src){
+  if(t.shieldT>0){ t.shieldT=0; t.shieldHp=0; flashes.push({x:t.x,y:t.y,r:t.r+20,t:0,life:.9,grow:50,c:'#ffffff',w:5}); if(t.vis) sfx.shatter(); if(t.owner===1) toast(T('Your shield took the blast and collapsed.')); return; }
+  for(const s of t.orbit) if(!s.dead) kill(s,by,true);
+  t.orbit=[];
+  if(t.owner) setOwner(t,0);
+  t.level=1; t.hp=0; t.prog=0; t.progBy=0; t.aimT=0; t.yardT=0; t.relCd=0;
+  t.cost=isRelic(t) ? Math.round(RELIC[t.type].cap*.6) : Math.round(t.r*.45+4);
+  for(let i=0;i<3;i++) flashes.push({x:t.x,y:t.y,r:t.r*.6,t:-i*.12,life:1.1,grow:70+i*30,c:i?RELIC.breaker.col:'#ffffff',w:6-i});
+  if(t.vis && sparks.length<500) for(let i=0;i<40;i++){ const a=Math.random()*7, sp=30+Math.random()*90; sparks.push({x:t.x+Math.cos(a)*t.r*.6,y:t.y+Math.sin(a)*t.r*.6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:.6+Math.random()*.5,c:i%3?'#ff8a5a':'#ffffff',k:'classic'}); }
+  if(t.vis){ sfx.bigBoom(); addShake(12); }
+}
+// --- Ancient Shipyard and its flagship ---
+function buildFlag(p){
+  if(!canPower(p) || p.type!=='yard') return false;
+  payShips(p,RELIC.yard.cost); p.yardT=RELIC.yard.build; p.yardO=p.owner;
+  if(p.owner===1) sfx.upgrade();
+  return true;
+}
+function spawnFlag(p){
+  const a=-Math.PI/2, x=p.x+Math.cos(a)*(p.r+30), y=p.y+Math.sin(a)*(p.r+30);
+  const s={x,y,vx:0,vy:0,o:p.owner,c:'flagship',hp:CLASSES.flagship.hp,cd:0,st:3,p,path:null,a:0,or:0,w:0,h:a,j:0,sz:.5,dead:false,oos:false,vis:true,tx:x,ty:y,tgt:null,esc:'fighter',spawnT:2,atkT:0};
+  const F={id:++fleetSeq,x,y,o:p.owner,ships:[],flag:s}; s.F=F; fleets.push(F); ships.push(s);
+  flashes.push({x,y,r:10,t:0,life:.9,grow:50,c:FACTIONS[p.owner].color,w:4});
+  if(p.owner===1){ sfx.capture(); toast(T('Your flagship is ready. Select it, then pick a destination.')); }
+  else if(p.vis) toast(T`The ${FACTIONS[p.owner].name} empire launched a flagship!`);
+  return s;
+}
+function moveFlag(s,p,x,y){
+  if(!s||s.dead) return;
+  s.tgt=p||null; s.atkT=.5;
+  if(!p){ s.tx=Math.max(20,Math.min(world.w-20,x)); s.ty=Math.max(20,Math.min(world.h-20,y)); }
+  if(s.o===1){ flashes.push({x:p?p.x:s.tx,y:p?p.y:s.ty,r:p?p.r:6,t:.4,life:.7,grow:24,c:FACTIONS[1].color}); sfx.send(); }
+}
+function neutralize(p){ p.level=Math.max(1,p.level-1); p.hp=0; p.prog=0; p.progBy=0; p.cost=Math.round(p.r*.4+4)+(p.type==='core'?15:0)+(isRelic(p)?Math.round(RELIC[p.type].cap*.4):0); setOwner(p,0); }
+function flagTick(s,dt){
+  const F=s.F, C=CLASSES.flagship;
+  if(s.tgt && s.tgt.owner!==undefined){ const q=s.tgt, ang=Math.atan2(s.y-q.y,s.x-q.x)+.35*dt; s.tx=q.x+Math.cos(ang)*(q.r+40); s.ty=q.y+Math.sin(ang)*(q.r+40); }
+  let dx=s.tx-s.x, dy=s.ty-s.y; const d=Math.hypot(dx,dy);
+  const slow=nebs.length&&nebSlow(s.x,s.y)?1/3:1, sp=C.speed*slow*(s.oos?.85:1);
+  if(d>3){ dx/=d; dy/=d; let ax=dx, ay=dy;
+    for(const q of planets){ if(q===s.tgt) continue; const ex=s.x-q.x, ey=s.y-q.y, ed=Math.hypot(ex,ey), lim=q.r+26; if(ed<lim){ const f=(lim-ed)/lim*2; ax+=ex/ed*f; ay+=ey/ed*f; } }
+    const al=Math.hypot(ax,ay)||1, k=Math.min(1,dt*2), v=Math.min(sp,d*2);
+    s.vx+=(ax/al*v-s.vx)*k; s.vy+=(ay/al*v-s.vy)*k;
+  } else { s.vx*=.8; s.vy*=.8; }
+  s.x+=s.vx*dt; s.y+=s.vy*dt;
+  s.x=Math.max(6,Math.min(world.w-6,s.x)); s.y=Math.max(6,Math.min(world.h-6,s.y));
+  F.x=s.x; F.y=s.y;
+  // escorts: a new fighter or scout every few seconds
+  s.spawnT-=dt;
+  if(s.spawnT<=0){ s.spawnT=s.esc==='scout'?2.4:3.4;
+    F.ships=F.ships.filter(x=>!x.dead);
+    if(F.ships.length<FLAG_ESC && counts[s.o]<SHIP_CAP){ const c=s.esc, a=rnd()*7;
+      const e={x:s.x+Math.cos(a)*14,y:s.y+Math.sin(a)*14,vx:0,vy:0,o:s.o,c,hp:CLASSES[c].hp,cd:rnd(),st:2,p:s.p,path:null,a,or:0,w:1,h:a,j:rr(-1,1),sz:rnd(),dead:false,oos:false,vis:true};
+      ships.push(e); joinFleet(e,F); e.or+=30; counts[s.o]++; if(s.o===1) run.built++; } }
+  // at an enemy or neutral world: escorts attack, and the flagship's guns wear the world down once its defenders are gone
+  const q=s.tgt;
+  if(q && q.owner!==s.o && Math.hypot(s.x-q.x,s.y-q.y)<q.r+70){
+    s.atkT-=dt;
+    if(s.atkT<=0){ s.atkT=1.5; F.ships=F.ships.filter(x=>!x.dead);
+      const need=q.owner ? 4 : 1;
+      if(F.ships.length>=need) F.ships.splice(0).forEach(x=>{ x.fleet=null; launch(x,q,null); }); }
+    if(q.owner && q.shieldT<=0 && !q.orbit.some(x=>!x.dead)){
+      q.hp-=1.2*dt; q.lastHit=time;
+      if(s.vis && Math.random()<dt*6 && beams.length<400) beams.push({x1:s.x,y1:s.y,x2:q.x+rr(-q.r,q.r)*.5,y2:q.y+rr(-q.r,q.r)*.5,t:0,c:FACTIONS[s.o].color});
+      if(q.hp<=0) neutralize(q);
+    }
+  }
+}
+// --- Shield Array ---
+function castShield(p,t){
+  if(!canPower(p) || p.type!=='array' || !t || t.owner!==p.owner) return false;
+  payShips(p,RELIC.array.cost); p.relCd=RELIC.array.cd;
+  t.shieldT=RELIC.array.dur; t.shieldHp=RELIC.array.shp;
+  flashes.push({x:t.x,y:t.y,r:t.r+6,t:0,life:.8,grow:30,c:RELIC.array.col,w:4});
+  if(p.vis||t.vis) sfx.shield();
+  return true;
+}
+// --- shattered nebulae: on for 15 s, off for 15 s, fading in and out over 4 s; ships inside move three times slower ---
+function nebAlpha(n){ const c=((time+n.ph)%NEB_CYCLE+NEB_CYCLE)%NEB_CYCLE; return c<4?c/4:c<15?1:c<19?1-(c-15)/4:0; }
+function nebSlow(x,y){ for(const n of nebs){ if(nebAlpha(n)<.35) continue; const R=n.r*.85; if((x-n.x)**2+(y-n.y)**2<R*R) return true; } return false; }
+function nebTick(dt){
+  for(const n of nebs){ n.x+=n.vx*dt; n.y+=n.vy*dt;
+    if(n.x<n.r*.5||n.x>world.w-n.r*.5) n.vx*=-1; if(n.y<n.r*.5||n.y>world.h-n.r*.5) n.vy*=-1; }
+}
+const RELIC_DESC={
+  wall:()=>T`Wall Forge: spend ${RELIC.wall.cost} ships to draw a force wall for ${RELIC.wall.dur} seconds. Enemy ships that fly into it are destroyed, so they must fly around it.`,
+  breaker:()=>T`Planet Breaker: spend ${RELIC.breaker.cost} ships to wipe out a planet. Every ship around it is destroyed and it turns neutral. A shield stops the blast. It wakes up ${RELIC.breaker.warm} seconds into a battle.`,
+  yard:()=>T`Ancient Shipyard: spend ${RELIC.yard.cost} ships to build a flagship. Send it anywhere; it launches fighters or scouts and attacks the world it reaches.`,
+  array:()=>T`Shield Array: spend ${RELIC.array.cost} ships to shield one of your planets for ${RELIC.array.dur} seconds. The shield absorbs ${RELIC.array.shp} damage.`,
+  neb:()=>T('Shattered nebulae fade in and out every 15 seconds. Ships inside one move three times slower.'),
+};
+let relicHintT=0;
+function relicHint(k){
+  progress.rs=progress.rs||{}; if(progress.rs[k] || tut) return; progress.rs[k]=1; save('od-progress',progress);
+  $('hintText').textContent=RELIC_DESC[k]()+' '+(DESK?T('Select it and press the gold button (Q).'):T('Select it and press the gold button.'));
+  $('hint').hidden=false; clearTimeout(relicHintT); relicHintT=setTimeout(()=>{ if(!tut) $('hint').hidden=true; },11000);
+}
+function relicTick(dt){
+  for(const p of planets){
+    if(p.relCd>0) p.relCd-=dt;
+    if(p.type==='breaker' && p.aimT>0){
+      if(!p.owner){ p.aimT=0; continue; }
+      p.aimT-=dt; if(p.aimT<=0){ p.aimT=0; const t=planets[p.aimAt]; if(t) breakPlanet(t,p.owner,p); }
+    }
+    if(p.type==='yard' && p.yardT>0){ if(p.owner!==p.yardO){ p.yardT=0; continue; } p.yardT-=dt; if(p.yardT<=0){ p.yardT=0; spawnFlag(p); } }
+  }
+  for(const W of walls) W.t+=dt;
+  if(walls.length) walls=walls.filter(W=>W.t<W.life);
+  if(nebs.length) nebTick(dt);
+}
+// --- map setup: relics replace the neutral world closest to where they belong; nebulae drift in the gaps ---
+function placeRelics(homes){
+  const me=homes.find(h=>h.owner===1), cx=world.w/2, cy=world.h/2;
+  const lerp=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});
+  for(const R of G.relics){
+    const riv=homes.filter(h=>h.owner>=2).sort((a,b)=>dist(a,me)-dist(b,me)), foe=(R.vs&&homes.find(h=>h.owner===R.vs))||riv[R.ri||0]||riv[0];
+    let pt;
+    if(R.at==='center') pt={x:cx,y:cy};
+    else if(R.at==='home'){ const h=homes.find(x=>x.owner===(R.owner||1)); pt=lerp(h,{x:cx,y:cy},.4); }
+    else pt=lerp(me,foe,{near:.3,mid:.5,far:.7}[R.at]||.5);
+    if(R.side){ const dx=foe.x-me.x, dy=foe.y-me.y, d=Math.hypot(dx,dy)||1; pt.x+=-dy/d*R.side; pt.y+=dx/d*R.side; }
+    let p;
+    if(R.at==='center' && star){
+      p=makePlanet(cx,cy,DESK?40:36,0,R.k); star.ghost=true; planets.push(p);
+    } else {
+      const pool=planets.filter(q=>!q.owner && !q.home && q.type!=='core' && !isRelic(q)).sort((a,b)=>Math.hypot(a.x-pt.x,a.y-pt.y)-Math.hypot(b.x-pt.x,b.y-pt.y));
+      p=pool[0]; if(!p) continue;
+      const RR=DESK?34:31;
+      // clear neutral clutter round the relic so it can be full size
+      planets=planets.filter(q=>q===p || q.owner || q.home || q.type==='core' || isRelic(q) || dist(p,q)>q.r+RR+26);
+      let room=1e9; for(const q of planets) if(q!==p) room=Math.min(room,dist(p,q)-q.r-20);
+      p.type=R.k; p.r=Math.max(p.r,Math.min(RR,room));
+    }
+    p.kind='moon'; p.tex=null; p.level=1;
+    p.cost=Math.round(RELIC[R.k].cap*(R.costK||1));
+    if(R.owner){ p.owner=R.owner; p.hp=maxHp(p); p.seenOwner=R.owner; p.relicStart=R.ships||10; }
+  }
+}
+function placeNebulae(homes){
+  const n=G.neb, me=homes.find(h=>h.owner===1), base=DESK?96:80;
+  for(let i=0,k=0;i<n&&k<3000;k++){
+    let x, y;
+    if(rnd()<.7 && homes.length>1){ const o=homes[1+Math.floor(rnd()*(homes.length-1))], t=rr(.25,.75); x=me.x+(o.x-me.x)*t+rr(-90,90); y=me.y+(o.y-me.y)*t+rr(-90,90); }
+    else { x=rr(60,world.w-60); y=rr(60,world.h-60); }
+    const r=base*rr(.75,1.25);
+    if(x<r*.5||y<r*.5||x>world.w-r*.5||y>world.h-r*.5) continue;
+    if(planets.some(p=>Math.hypot(p.x-x,p.y-y)<p.r+r*.55)) continue;
+    if(nebs.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+r*.6)) continue;
+    const a=rnd()*7, v=G.nebDrift==null?3:G.nebDrift;
+    nebs.push({x,y,r,ph:(i%2)*15+rr(0,5),vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:Math.floor(rnd()*1e6)}); i++;
+  }
+}
+
+// Computer players use the relics they hold
+function aiRelics(f,mine,incE,incM,avail){
+  const diff=G.diff, eager=[.3,.6,.9][diff];
+  // keep relics charged: nearby worlds send spare ships to any relic that needs more to fire
+  for(const p of mine){
+    if(!isRelic(p) || incE.get(p) || (p.type==='yard'&&(flagOf(f)||p.yardT>0)) || p.relCd>10) continue;
+    let need=Math.ceil(RELIC[p.type].cost+4-orbitValue(p)-(incM.get(p)||0)); if(need<=0) continue;
+    for(const q of mine.filter(q=>q!==p && !isRelic(q) && !incE.get(q)).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,3)){ if(need<=0) break; const n=Math.min(avail(q),need); if(n>2){ send(q,p,0,n); need-=n; } }
+  }
+  for(const p of mine){
+    if(!isRelic(p) || !canPower(p) || rnd()>eager) continue;
+    if(p.type==='wall'){
+      // block the biggest stream of enemy ships heading for one of our worlds
+      let best=null, bn=0;
+      for(const [t,n] of incE) if(t.owner===f && n>bn && n>=6){ bn=n; best=t; }
+      if(!best) continue;
+      let sx=0, sy=0, k=0;
+      for(const s of ships){ if(s.dead||s.st!==1||s.o===f) continue; const tg=s.path&&s.path.length?s.path[s.path.length-1]:s.p; if(tg!==best) continue; if(Math.hypot(s.x-best.x,s.y-best.y)<best.r+70) continue; sx+=s.x; sy+=s.y; k++; }
+      if(k<4) continue;
+      sx/=k; sy/=k; const dx=sx-best.x, dy=sy-best.y, d=Math.hypot(dx,dy)||1, ux=dx/d, uy=dy/d;
+      const at=Math.max(best.r+45,Math.min(d*.45,d-30)), mx=best.x+ux*at, my=best.y+uy*at, L=Math.min(RELIC.wall.len*.8,160+bn*5);
+      castWall(p,[{x:mx-uy*L/2,y:my+ux*L/2},{x:mx,y:my},{x:mx+uy*L/2,y:my-ux*L/2}]);
+    } else if(p.type==='breaker'){
+      if(orbitValue(p)<RELIC.breaker.cost+4 || rnd()>[.5,.6,.75][diff]) continue;
+      let best=null, bs=0;
+      for(const q of planets){ if(!q.owner||q.owner===f||q.shieldT>0) continue;
+        const sc=q.orbit.length+q.level*6+(isRelic(q)?20:0)+(q.owner===1?4:0)-(q.home&&time<240?30:0);
+        if(sc>bs){ bs=sc; best=q; } }
+      if(best && bs>=16) fireBreaker(p,best);
+    } else if(p.type==='array'){
+      // shield the world an enemy Planet Breaker is aiming at, or the one about to be overrun
+      let t=planets.find(q=>q.owner===f && !(q.shieldT>0) && planets.some(b=>b.type==='breaker' && b.aimT>0 && b.aimAt===q.id && b.owner!==f));
+      if(!t){ let bn=0; for(const [q,n] of incE){ if(q.owner!==f || q.shieldT>0) continue; const have=q.orbit.length+(incM.get(q)||0); if(n>Math.max(8,have*.8) && n>bn){ bn=n; t=q; } } }
+      if(t) castShield(p,t);
+    } else if(p.type==='yard'){
+      if(orbitValue(p)>=RELIC.yard.cost+6) buildFlag(p);
+    }
+  }
+  // flagship: head for the nearest world worth taking, a little bolder than the fleets
+  const fs=flagOf(f);
+  if(fs && (!fs.tgt || fs.tgt.owner===f || rnd()<.08)){
+    let best=null, bs=-1e9;
+    for(const q of planets){ if(q.owner===f) continue;
+      const need=q.owner? q.orbit.length+q.hp/1.5 : q.cost;
+      const sc=-Math.hypot(q.x-fs.x,q.y-fs.y)/40 - need/3 + (isRelic(q)?6:0) + (q.owner===1?2:0);
+      if(sc>bs){ bs=sc; best=q; } }
+    if(best) moveFlag(fs,best);
+  }
+}
+
+// --- drawing the Ancients ---
+const NEB_SPR={};
+function nebSprite(s){
+  if(NEB_SPR[s%6]) return NEB_SPR[s%6];
+  const S=256, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d');
+  let sd=s%6+3; const r=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
+  const pal=[['120,80,255','70,220,255'],['255,90,200','120,80,255'],['70,220,255','90,255,170']][s%3];
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<14;i++){ const x=S/2+(r()-.5)*S*.5, y=S/2+(r()-.5)*S*.5, R=S*(.12+r()*.22), col=i%2?pal[0]:pal[1];
+    const gr=g.createRadialGradient(x,y,0,x,y,R); gr.addColorStop(0,`rgba(${col},.22)`); gr.addColorStop(1,`rgba(${col},0)`); g.fillStyle=gr; g.beginPath(); g.arc(x,y,R,0,7); g.fill(); }
+  // shattered: bright shards and dark cracks
+  g.globalCompositeOperation='source-over';
+  for(let i=0;i<9;i++){ const a=r()*7, d=S*(.08+r()*.3), x=S/2+Math.cos(a)*d, y=S/2+Math.sin(a)*d, z=S*(.03+r()*.05);
+    g.fillStyle=`rgba(${pal[i%2]},.35)`; g.beginPath(); g.moveTo(x,y-z); g.lineTo(x+z*.6,y+z*.2); g.lineTo(x-z*.2,y+z*.9); g.lineTo(x-z*.7,y-z*.1); g.closePath(); g.fill(); }
+  g.strokeStyle='rgba(2,3,10,.55)'; g.lineWidth=2;
+  for(let i=0;i<5;i++){ let x=S/2+(r()-.5)*S*.4, y=S/2+(r()-.5)*S*.4; g.beginPath(); g.moveTo(x,y); for(let k=0;k<4;k++){ x+=(r()-.5)*S*.18; y+=(r()-.5)*S*.18; g.lineTo(x,y); } g.stroke(); }
+  // soft edge
+  g.globalCompositeOperation='destination-in'; const e=g.createRadialGradient(S/2,S/2,S*.2,S/2,S/2,S/2); e.addColorStop(0,'rgba(0,0,0,1)'); e.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=e; g.fillRect(0,0,S,S);
+  return NEB_SPR[s%6]=c;
+}
+function drawNebulae(inv,MN){
+  for(const n of nebs){ const a=nebAlpha(n); if(a<=.01) continue;
+    if(MN){ ctx.strokeStyle=`rgba(255,255,255,${.35*a})`; ctx.lineWidth=1.2*inv; ctx.setLineDash([3*inv,5*inv]); ctx.beginPath(); ctx.arc(n.x,n.y,n.r*.85,0,7); ctx.stroke(); ctx.setLineDash([]); continue; }
+    ctx.globalAlpha=a*.9; const z=n.r*2.3; ctx.drawImage(nebSprite(n.s),n.x-z/2,n.y-z/2,z,z); ctx.globalAlpha=1;
+    if(a>.35){ ctx.strokeStyle=`rgba(190,170,255,${.18*a})`; ctx.lineWidth=1*inv; ctx.setLineDash([2*inv,6*inv]); ctx.beginPath(); ctx.arc(n.x,n.y,n.r*.85,0,7); ctx.stroke(); ctx.setLineDash([]); }
+  }
+}
+function drawRelic(g,p,x,y,r,t,MN){
+  const k=p.type, R=RELIC[k], col=MN?'#ffffff':R.col;
+  g.save();
+  if(k==='wall'){
+    const gr=g.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r); gr.addColorStop(0,MN?'#222':'#1f4a55'); gr.addColorStop(1,MN?'#000':'#04121a');
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.clip();
+    const hs=r*.32, wave=t*1.6;
+    for(let row=-4;row<=4;row++) for(let c=-4;c<=4;c++){ const hx=x+c*hs*1.5, hy=y+row*hs*1.732+(c%2?hs*.866:0);
+      if(Math.hypot(hx-x,hy-y)>r+hs) continue; const br=.25+.55*Math.max(0,Math.sin(wave-(hx-x+hy-y)/r*1.8));
+      g.strokeStyle=hexA(col,br); g.lineWidth=Math.max(.8,r*.04); g.beginPath();
+      for(let i=0;i<6;i++){ const a=i*Math.PI/3; g.lineTo(hx+Math.cos(a)*hs*.92,hy+Math.sin(a)*hs*.92); } g.closePath(); g.stroke(); }
+    g.restore(); g.save();
+    g.strokeStyle=hexA(col,.8); g.lineWidth=Math.max(1,r*.05); g.beginPath(); g.arc(x,y,r,0,7); g.stroke();
+  } else if(k==='breaker'){
+    const ch=p.owner? Math.min(1,orbitValue(p)/R.cost) : .2, aim=p.aimT>0;
+    const gr=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r); gr.addColorStop(0,MN?'#333':'#5b5f6b'); gr.addColorStop(.7,MN?'#111':'#22242c'); gr.addColorStop(1,'#07080b');
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+    // plated bands
+    g.strokeStyle='rgba(0,0,0,.55)'; g.lineWidth=Math.max(.8,r*.035);
+    for(const k2 of [-.55,-.2,.2,.55]){ g.beginPath(); g.ellipse(x,y+k2*r,r*Math.sqrt(1-k2*k2),r*.12,0,0,Math.PI); g.stroke(); }
+    // rune ring
+    g.save(); g.translate(x,y); g.rotate(t*.3);
+    for(let i=0;i<16;i++){ const a=i*Math.PI/8, on=(i/16)<ch; g.strokeStyle=on?hexA(col,.95):'rgba(120,40,50,.5)'; g.lineWidth=Math.max(1,r*.07);
+      g.beginPath(); g.arc(0,0,r*.78,a+.05,a+.3); g.stroke(); }
+    g.restore();
+    // the eye
+    const er=r*(.22+.06*Math.sin(t*(aim?18:2))), eg=g.createRadialGradient(x,y,0,x,y,er*2.2);
+    eg.addColorStop(0,'#ffffff'); eg.addColorStop(.3,hexA(col,aim?1:.5+.5*ch)); eg.addColorStop(1,hexA(col,0));
+    g.fillStyle=eg; g.beginPath(); g.arc(x,y,er*2.2,0,7); g.fill();
+  } else if(k==='yard'){
+    // open core: a wireframe shell you can see through, a cyber-textured core and rotating scaffolds
+    const cg=g.createRadialGradient(x,y,0,x,y,r*.5); cg.addColorStop(0,'#ffffff'); cg.addColorStop(.35,hexA(col,.9)); cg.addColorStop(1,hexA(col,0));
+    g.fillStyle=cg; g.beginPath(); g.arc(x,y,r*.5,0,7); g.fill();
+    g.save(); g.beginPath(); g.arc(x,y,r*.34,0,7); g.clip(); g.strokeStyle='rgba(0,40,20,.55)'; g.lineWidth=Math.max(.6,r*.025);
+    for(let i=-3;i<=3;i++){ g.beginPath(); g.moveTo(x-r*.4,y+i*r*.1); g.lineTo(x-r*.1,y+i*r*.1); g.lineTo(x,y+i*r*.1+r*.05); g.lineTo(x+r*.4,y+i*r*.1+r*.05); g.stroke(); }
+    g.restore();
+    g.strokeStyle=hexA(col,.55); g.lineWidth=Math.max(.8,r*.03);
+    for(let i=0;i<6;i++){ const ph=i*Math.PI/6+t*.25, w=Math.abs(Math.cos(ph))*r; g.beginPath(); g.ellipse(x,y,Math.max(.5,w),r,0,0,7); g.stroke(); }
+    for(const la of [-.6,-.3,0,.3,.6]){ g.beginPath(); g.ellipse(x,y+la*r,r*Math.sqrt(1-la*la),r*.1,0,0,7); g.stroke(); }
+    g.strokeStyle=hexA(col,.95); g.lineWidth=Math.max(1.2,r*.06);
+    for(let i=0;i<3;i++){ const a=t*.6+i*2.094; g.beginPath(); g.arc(x,y,r*1.08,a,a+.7); g.stroke();
+      const ax=x+Math.cos(a+.35)*r*1.08, ay=y+Math.sin(a+.35)*r*1.08; g.fillStyle=Math.sin(t*6+i)>0?'#ffffff':col; g.beginPath(); g.arc(ax,ay,Math.max(1.2,r*.06),0,7); g.fill(); }
+    if(p.yardT>0){ const pr=1-p.yardT/RELIC.yard.build; g.strokeStyle='#ffffff'; g.lineWidth=Math.max(1.5,r*.08); g.beginPath(); g.arc(x,y,r*.62,-Math.PI/2,-Math.PI/2+pr*Math.PI*2); g.stroke(); }
+  } else if(k==='array'){
+    const gr=g.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r); gr.addColorStop(0,MN?'#333':'#3d5f9a'); gr.addColorStop(1,MN?'#000':'#0b1430');
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+    g.strokeStyle=hexA(col,.35); g.lineWidth=Math.max(.8,r*.03); g.beginPath(); g.arc(x,y,r*.7,0,7); g.stroke();
+    const pts=[]; for(let i=0;i<3;i++){ const a=t*.5+i*2.094; pts.push([x+Math.cos(a)*r*1.3,y+Math.sin(a)*r*1.3]); }
+    g.strokeStyle=hexA(col,.3+.2*Math.sin(t*3)); g.beginPath(); pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.closePath(); g.stroke();
+    for(const q of pts){ g.fillStyle='#dfe8ff'; g.beginPath(); g.moveTo(q[0],q[1]-r*.16); g.lineTo(q[0]+r*.09,q[1]); g.lineTo(q[0],q[1]+r*.16); g.lineTo(q[0]-r*.09,q[1]); g.closePath(); g.fill();
+      g.fillStyle=col; g.beginPath(); g.arc(q[0],q[1],r*.05,0,7); g.fill(); }
+    g.strokeStyle=hexA(col,.5+.3*Math.sin(t*2)); g.lineWidth=Math.max(1,r*.05); g.beginPath(); g.arc(x,y,r*.98,Math.PI*1.1,Math.PI*1.9); g.stroke();
+  }
+  g.restore();
+}
+function drawWalls(inv,MN){
+  for(const W of walls){
+    const fade=Math.min(1,(W.life-W.t)/2.5)*Math.min(1,W.t*4), col=MN?'#ffffff':FACTIONS[W.o].color;
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.strokeStyle=hexA(col,.18*fade); ctx.lineWidth=14*inv+6; ctx.beginPath(); W.pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke();
+    ctx.strokeStyle=hexA(col,.85*fade); ctx.lineWidth=3*inv+1.5; ctx.stroke();
+    ctx.strokeStyle=`rgba(255,255,255,${(.6+.3*Math.sin(time*9))*fade})`; ctx.lineWidth=1.2*inv; ctx.stroke();
+    ctx.lineCap='butt'; ctx.lineJoin='miter';
+    // timer at the middle of the wall
+    const m=W.pts[Math.floor(W.pts.length/2)], left=Math.ceil(W.life-W.t);
+    ctx.font=`700 ${11*inv}px "Exo 2", sans-serif`; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.lineWidth=3*inv; ctx.strokeStyle='rgba(0,0,0,.8)'; ctx.strokeText(left+'s',m.x,m.y-8*inv); ctx.fillStyle=hexA(col,fade); ctx.fillText(left+'s',m.x,m.y-8*inv);
+  }
+}
+function drawAims(inv){
+  for(const p of planets){ if(p.type!=='breaker'||!(p.aimT>0)) continue; const t=planets[p.aimAt]; if(!t) continue;
+    const k=1-p.aimT/RELIC.breaker.aim, col=RELIC.breaker.col;
+    ctx.strokeStyle=hexA(col,.25+.6*k); ctx.lineWidth=(1+k*5)*inv; ctx.setLineDash(k<.8?[10*inv,6*inv]:[]); ctx.lineDashOffset=-time*60*inv;
+    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(t.x,t.y); ctx.stroke(); ctx.setLineDash([]);
+    const R=t.r+12+20*(1-k); ctx.strokeStyle=hexA(col,.9); ctx.lineWidth=2*inv; ctx.beginPath(); ctx.arc(t.x,t.y,R,0,7); ctx.stroke();
+    for(let i=0;i<4;i++){ const a=i*Math.PI/2+time; ctx.beginPath(); ctx.moveTo(t.x+Math.cos(a)*(R-6),t.y+Math.sin(a)*(R-6)); ctx.lineTo(t.x+Math.cos(a)*(R+8),t.y+Math.sin(a)*(R+8)); ctx.stroke(); }
+  }
+}
+function drawFlag(s,S,X,Y,MN){
+  const col=MN?'#ffffff':FACTIONS[s.o].color, c=Math.cos(s.h), n=Math.sin(s.h), z=DESK?1.7:1.9;
+  ctx.setTransform(S*c*z,S*n*z,-S*n*z,S*c*z,X+s.x*S,Y+s.y*S);
+  // engine glow
+  const eg=ctx.createRadialGradient(-17,0,0,-17,0,10); eg.addColorStop(0,'rgba(255,255,255,.95)'); eg.addColorStop(.4,hexA(col,.7)); eg.addColorStop(1,hexA(col,0));
+  ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(-17,0,10,0,7); ctx.fill();
+  ctx.fillStyle=MN?'#000':'#1b2131'; ctx.strokeStyle=col; ctx.lineWidth=1.3;
+  ctx.beginPath(); ctx.moveTo(20,0); ctx.lineTo(8,-5); ctx.lineTo(-2,-11); ctx.lineTo(-14,-11); ctx.lineTo(-11,-5); ctx.lineTo(-16,-4); ctx.lineTo(-16,4); ctx.lineTo(-11,5); ctx.lineTo(-14,11); ctx.lineTo(-2,11); ctx.lineTo(8,5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=hexA(col,.85); ctx.fillRect(-9,-1.4,22,2.8);
+  ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(9,0,1.8,0,7); ctx.fill();
+  ctx.fillStyle=col; for(const yy of [-7.5,7.5]) for(const xx of [-8,-3,2]) ctx.fillRect(xx,yy-.8,2.4,1.6);
+  ctx.setTransform(S,0,0,S,X,Y);
+  // hull bar
+  const w=34, h=3.5, x0=s.x-w/2, y0=s.y-38;
+  ctx.fillStyle='rgba(0,0,0,.7)'; ctx.fillRect(x0-1,y0-1,w+2,h+2); ctx.fillStyle=col; ctx.fillRect(x0,y0,w*Math.max(0,s.hp)/CLASSES.flagship.hp,h);
+  if(s===selFlag){ ctx.strokeStyle=`rgba(255,255,255,${.6+.4*Math.sin(time*6)})`; ctx.lineWidth=2/scale; ctx.setLineDash([5/scale,4/scale]); ctx.beginPath(); ctx.arc(s.x,s.y,42,0,7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle=hexA(col,.5); ctx.beginPath(); const tx=s.tgt?s.tgt.x:s.tx, ty=s.tgt?s.tgt.y:s.ty; ctx.moveTo(s.x,s.y); ctx.lineTo(tx,ty); ctx.stroke(); }
+}
+function drawShieldTimer(p,inv){
+  if(!(p.shieldT>0) || !p.vis || !(p.shieldHp>0)) return;
+  const x=p.x+p.r+14, y=p.y-p.r-6, txt=fmt(Math.ceil(p.shieldT)), k=p.shieldHp/RELIC.array.shp;
+  ctx.font=`700 ${11*inv}px "Exo 2", sans-serif`; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.lineWidth=3*inv; ctx.strokeStyle='rgba(0,0,0,.8)'; ctx.strokeText('⬡ '+txt,x,y); ctx.fillStyle=RELIC.array.col; ctx.fillText('⬡ '+txt,x,y);
+  ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(x,y+7*inv,30*inv,3*inv); ctx.fillStyle=RELIC.array.col; ctx.fillRect(x,y+7*inv,30*inv*k,3*inv);
+}
+function drawWallDraft(inv){
+  if(!wallDraft || wallDraft.length<2) return;
+  const L=polyLen(wallDraft), ok=L>=40, col=ok?RELIC.wall.col:'#ff6a6a';
+  ctx.strokeStyle=hexA(col,.85); ctx.lineWidth=3*inv; ctx.setLineDash([7*inv,5*inv]); ctx.lineCap='round';
+  ctx.beginPath(); wallDraft.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap='butt';
+  const e=wallDraft[wallDraft.length-1]; ctx.font=`700 ${12*inv}px "Exo 2", sans-serif`; ctx.textAlign='center'; ctx.textBaseline='bottom';
+  ctx.fillStyle=col; ctx.fillText(Math.round(L/RELIC.wall.len*100)+'%',e.x,e.y-14*inv);
+}
+// small previews for the shop and briefing
+function drawRelicPreview(cvs,k,t){
+  const g=cvs.getContext('2d'), W=cvs.width, H=cvs.height;
+  g.setTransform(1,0,0,1,0,0); const bg=g.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.6); bg.addColorStop(0,'#0c1224'); bg.addColorStop(1,'#020308'); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  if(k==='neb'){ const z=H*1.1; g.globalAlpha=.6+.4*Math.sin(t*.6); g.drawImage(nebSprite(1),W/2-z/2,H/2-z/2,z,z); g.globalAlpha=1;
+    for(let i=0;i<5;i++){ const x=((t*(i%2?14:34)+i*60)%(W+40))-20, y=H*(.25+i*.12); g.fillStyle=i%2?'#ff5a5a':'#4fc3ff'; g.beginPath(); g.arc(x,y,2.4,0,7); g.fill(); } return; }
+  const fake={type:k,owner:1,orbit:[],aimT:0,yardT:0};
+  drawRelic(g,fake,W/2,H/2,H*.3,t,false);
+}
+
 // =============== AI ===============
 function pickMix(mix){ let r=rnd(), acc=0; for(const [k,w] of mix){ acc+=w; if(r<=acc) return k; } return mix[0][0]; }
 function strength(f){ let s=0; for(const sh of ships) if(sh.o===f) s+=CLASSES[sh.c].cost; for(const p of planets) if(p.owner===f) s+=p.r/7*p.level; return s; }
@@ -1827,7 +2310,9 @@ function aiThink(f){
   for(const s of ships){ if(s.dead||s.st!==1) continue; const t=s.path&&s.path.length?s.path[s.path.length-1]:s.p;
     if(s.o===f) incM.set(t,(incM.get(t)||0)+s.hp); else if(t.owner===f) incE.set(t,(incE.get(t)||0)+s.hp); }
   const reserve=p=>Math.round(P.reserve*.6)+p.level+(diff===0?3:0);
-  const avail=p=>Math.max(0,p.orbit.length-reserve(p));
+  const keep=p=>isRelic(p)&&!(p.type==='yard'&&(flagOf(f)||p.yardT>0))&&!(p.relCd>12)?Math.ceil(RELIC[p.type].cost/.9)+2:0;
+  const avail=p=>Math.max(0,p.orbit.length-reserve(p)-keep(p));
+  if(G.relics || flagOf(f)) aiRelics(f,mine,incE,incM,avail);
   // builds
   for(const p of mine) if(rnd()<.25) p.build=pickMix(P.mix);
   // defend
@@ -1855,7 +2340,7 @@ function aiThink(f){
     if(p.owner && p.owner===leader) bias*=1.6;
     if(p.owner && time-p.lastHit<6) bias*=P.weakBias;
     if(p.owner && time<P.patience && need>6) bias*=.05;
-    const value=(p.r/28)*(p.type==='forge'?1.4:p.type==='core'?2.2:1)*(G.sup && d>SUP_R?.5:1);
+    const value=(p.r/28)*(p.type==='forge'?1.4:p.type==='core'?2.2:isRelic(p)?2:1)*(G.sup && d>SUP_R?.5:1);
     return {p,need,d,score:value*bias/(Math.max(1,need)+d/18+6)};
   }).filter(c=>c.need>0);
   // frontier: planets within reach; if nothing is in reach, only the closest ones
@@ -1910,6 +2395,7 @@ function update(dt){
     p.acc+=prodRate(p)*dt; const cost=CLASSES[p.build].cost;
     while(p.acc>=cost){ p.acc-=cost; if(counts[p.owner]<SHIP_CAP){ spawnShip(p); counts[p.owner]++; } }
   }
+  if(G.relics||nebs.length||walls.length) relicTick(dt);
   // supply lines
   if(G.sup){ supT-=dt; if(supT<=0){ supT=.5;
     const own={}; for(const p of planets) if(p.owner) (own[p.owner]||(own[p.owner]=[])).push(p);
@@ -1925,30 +2411,38 @@ function update(dt){
       s.a+=s.w*dt*(28/s.or);
       const tx=p.x+Math.cos(s.a)*s.or, ty=p.y+Math.sin(s.a)*s.or, k=Math.min(1,dt*4);
       s.x+=(tx-s.x)*k; s.y+=(ty-s.y)*k;
+    } else if(s.st===3){ flagTick(s,dt);
     } else if(s.st===2){
       const F=s.fleet;
       s.a+=s.w*dt*.6*(20/(s.or+12));
-      const tx=F.x+Math.cos(s.a)*s.or, ty=F.y+Math.sin(s.a)*s.or, dx=tx-s.x, dy=ty-s.y, d=Math.hypot(dx,dy), sp=C.speed*(s.oos?.85:1);
+      const tx=F.x+Math.cos(s.a)*s.or, ty=F.y+Math.sin(s.a)*s.or, dx=tx-s.x, dy=ty-s.y, d=Math.hypot(dx,dy), sp=C.speed*(s.oos?.85:1)*(nebs.length&&nebSlow(s.x,s.y)?1/3:1);
       if(d>6){ const k=Math.min(1,dt*3); s.vx+=(dx/d*sp-s.vx)*k; s.vy+=(dy/d*sp-s.vy)*k; s.x+=s.vx*dt; s.y+=s.vy*dt; }
       else { const k=Math.min(1,dt*3); s.x+=dx*k; s.y+=dy*k; s.vx*=.8; s.vy*=.8; }
     } else {
-      let dx=p.x-s.x, dy=p.y-s.y; const d=Math.hypot(dx,dy)||1;
+      const wp=s.wp&&s.wp.length?s.wp[0]:null;
+      let dx=(wp||p).x-s.x, dy=(wp||p).y-s.y; const d=Math.hypot(dx,dy)||1;
+      if(wp){ if(d<22){ s.wp.shift(); if(!s.wp.length) s.wp=null; } }
+      else {
       if(s.path && s.path.length && d<p.r+24){ s.p=s.path.shift(); continue; }
       if(p.owner===s.o && d<p.r+16){ arrive(s,p); continue; }
       if(d<p.r+10){ arrive(s,p); continue; }
+      }
       dx/=d; dy/=d;
       let ax=dx-dy*s.j*.25, ay=dy+dx*s.j*.25;
       for(const q of planets){ if(q===p) continue; const ex=s.x-q.x, ey=s.y-q.y, ed=Math.hypot(ex,ey), lim=q.r+16; if(ed<lim){ const f=(lim-ed)/lim*2.2; ax+=ex/ed*f; ay+=ey/ed*f; } }
-      if(star){ const ex=s.x-star.x, ey=s.y-star.y, ed=Math.hypot(ex,ey), lim=star.r+30; if(ed<lim){ const f=(lim-ed)/lim*3; ax+=ex/ed*f; ay+=ey/ed*f; } }
-      const al=Math.hypot(ax,ay)||1, sp=C.speed*(s.oos?.85:1), k=Math.min(1,dt*3);
+      if(star && !star.ghost){ const ex=s.x-star.x, ey=s.y-star.y, ed=Math.hypot(ex,ey), lim=star.r+30; if(ed<lim){ const f=(lim-ed)/lim*3; ax+=ex/ed*f; ay+=ey/ed*f; } }
+      const al=Math.hypot(ax,ay)||1, sp=C.speed*(s.oos?.85:1)*(nebs.length&&nebSlow(s.x,s.y)?1/3:1), k=Math.min(1,dt*3);
       s.vx+=(ax/al*sp-s.vx)*k; s.vy+=(ay/al*sp-s.vy)*k; s.x+=s.vx*dt; s.y+=s.vy*dt;
     }
+    if(walls.length && s.st!==0 && !s.dead){ const W=crossesWall(ox,oy,s.x,s.y,s.o);
+      if(W){ if(s.c==='flagship'){ s.x=ox; s.y=oy; s.vx=s.vy=0; s.hp-=6*dt; if(s.hp<=0) kill(s,W.o); } else { kill(s,W.o); continue; } } }
     const mx=s.x-ox, my=s.y-oy;
     if(mx*mx+my*my>1e-4){ const th=Math.atan2(my,mx); let dh=th-s.h; dh=Math.atan2(Math.sin(dh),Math.cos(dh)); s.h+=dh*Math.min(1,dt*10); }
   }
   combat(dt);
   if(ships.some(s=>s.dead)) ships=ships.filter(s=>!s.dead);
-  if(fleets.length){ for(const F of fleets) F.ships=F.ships.filter(s=>!s.dead&&s.st===2&&s.fleet===F); fleets=fleets.filter(F=>F.ships.length); for(const F of [...selFleets]) if(!fleets.includes(F)) selFleets.delete(F); }
+  if(fleets.length){ for(const F of fleets) F.ships=F.ships.filter(s=>!s.dead&&s.st===2&&s.fleet===F); fleets=fleets.filter(F=>F.ships.length||(F.flag&&!F.flag.dead)); for(const F of [...selFleets]) if(!fleets.includes(F)) selFleets.delete(F); }
+  if(selFlag && selFlag.dead) selFlag=null;
   if(selShips.size) for(const sh of [...selShips]) if(sh.dead||sh.st!==1) selShips.delete(sh);
   for(const p of planets) if(p.orbit.length && p.orbit.some(s=>s.dead||s.p!==p||s.st!==0)) p.orbit=p.orbit.filter(s=>!s.dead&&s.p===p&&s.st===0);
   for(const sp of sparks){ sp.t+=dt; sp.x+=sp.vx*dt; sp.y+=sp.vy*dt; if(sp.k==='fireworks'){ sp.vx*=.965; sp.vy=sp.vy*.965+14*dt; } } sparks=sparks.filter(sp=>sp.t<sp.life);
@@ -1997,6 +2491,7 @@ function checkGoal(dt){
   if(g.type==='planets' && planets.filter(p=>p.owner===1).length>=g.n) return end(true,T`You own ${g.n} planets.`);
   if(g.type==='core'){ coreHold = core && core.owner===1 ? coreHold+dt : 0; if(coreHold>=g.hold) return end(true,T('The Core is yours.')); }
   if(g.type==='timed' && time>=g.t) return end(false,T('Time ran out.'));
+  if(g.type==='relics'){ const rl=planets.filter(p=>isRelic(p)&&(!g.k||p.type===g.k)); coreHold = rl.length && rl.every(p=>p.owner===1) ? coreHold+dt : 0; if(coreHold>=g.hold) return end(true,g.k?T`The ${T(RELIC[g.k].name)} is yours.`:T('Every relic is yours.')); }
 }
 function goalText(){
   const g=G.goal;
@@ -2004,6 +2499,7 @@ function goalText(){
   if(g.type==='planets') return T`Own ${g.n} planets · ${planets.filter(p=>p.owner===1).length}/${g.n}`;
   if(g.type==='core') return T`Hold the Core · ${Math.floor(coreHold)}/${g.hold}s`;
   if(g.type==='timed') return T`Conquer all · ${fmt(Math.max(0,g.t-time))} left`;
+  if(g.type==='relics') return g.k?T`Hold the ${T(RELIC[g.k].name)} · ${Math.floor(coreHold)}/${g.hold}s`:T`Hold every relic · ${Math.floor(coreHold)}/${g.hold}s`;
   return T`Eliminate all rivals · ${fmt(time)}`;
 }
 function goalLong(g){
@@ -2011,6 +2507,7 @@ function goalLong(g){
   if(g.type==='planets') return T`Own ${g.n} planets at the same time.`;
   if(g.type==='core') return T`Capture the Core world and hold it for ${g.hold} seconds.`;
   if(g.type==='timed') return T`Eliminate every rival within ${fmt(g.t)}.`;
+  if(g.type==='relics') return g.k?T`Capture the ${T(RELIC[g.k].name)} and hold it for ${g.hold} seconds.`:T`Capture every ancient relic and hold them all for ${g.hold} seconds.`;
   return T('Eliminate every rival empire.');
 }
 
@@ -2038,6 +2535,7 @@ function drawMonoShips(onScreen,inv){
   ctx.lineJoin='round';
   const by={};
   for(const s of ships){ if(!s.vis || !onScreen(s.x,s.y,12)) continue; (by[s.o]=by[s.o]||[]).push(s); }
+  for(const o in by) by[o]=by[o].filter(s=>s.c!=='flagship');
   for(const o in by){
     ctx.strokeStyle=FACTIONS[o].color; ctx.lineWidth=Math.max(1.15*inv,.9); ctx.beginPath();
     for(const s of by[o]){ const k=CLASSES[s.c].size, L=14*k, W=8.5*k, c=Math.cos(s.h), n=Math.sin(s.h);
@@ -2060,13 +2558,14 @@ function draw(){
   const onScreen=(x,y,r)=>x+r>vx0&&x-r<vx1&&y+r>vy0&&y-r<vy1;
   // star
   const MN=MONO();
-  if(star && MN){
+  if(star && star.ghost){ ctx.strokeStyle=MN?'rgba(255,255,255,.1)':'rgba(140,170,255,.07)'; ctx.lineWidth=1*inv; const lanes=new Map(planets.filter(p=>p.lane).map(p=>[p.lane.R,p.lane.k||1])); for(const [R,k] of lanes){ ctx.beginPath(); ctx.ellipse(star.x,star.y,R,R*k,0,0,7); ctx.stroke(); } }
+  else if(star && MN){
     ctx.strokeStyle='rgba(255,255,255,.1)'; ctx.lineWidth=1*inv;
     const lanes=new Map(planets.filter(p=>p.lane).map(p=>[p.lane.R,p.lane.k||1])); for(const [R,k] of lanes){ ctx.beginPath(); ctx.ellipse(star.x,star.y,R,R*k,0,0,7); ctx.stroke(); }
     ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(star.x,star.y,star.r*.55,0,7); ctx.fill();
     ctx.strokeStyle='#fff'; ctx.lineWidth=1.6*inv; ctx.beginPath(); ctx.arc(star.x,star.y,star.r,0,7); ctx.stroke();
     ctx.strokeStyle=`rgba(255,255,255,${.25+.15*Math.sin(time*1.3)})`; ctx.beginPath(); ctx.arc(star.x,star.y,star.r*(1.35+.05*Math.sin(time*1.3)),0,7); ctx.stroke();
-  } else if(star){
+  } else if(star && !star.ghost){
     ctx.strokeStyle='rgba(140,170,255,.07)'; ctx.lineWidth=1*inv;
     const lanes=new Map(planets.filter(p=>p.lane).map(p=>[p.lane.R,p.lane.k||1])); for(const [R,k] of lanes){ ctx.beginPath(); ctx.ellipse(star.x,star.y,R,R*k,0,0,7); ctx.stroke(); }
     const pulse=1+Math.sin(time*1.3)*.04;
@@ -2076,6 +2575,7 @@ function draw(){
     g=ctx.createRadialGradient(star.x-star.r*.3,star.y-star.r*.3,0,star.x,star.y,star.r); g.addColorStop(0,'#fffbe8'); g.addColorStop(.6,'#ffd77a'); g.addColorStop(1,'#ff9a3c');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(star.x,star.y,star.r,0,7); ctx.fill();
   }
+  if(nebs.length) drawNebulae(inv,MN);
   // rally + gates
   ctx.lineWidth=1.4*inv; ctx.setLineDash([6*inv,6*inv]); ctx.lineDashOffset=-time*20*inv;
   for(const p of planets){ if(p.owner===1 && p.rally!==null){ const q=planets[p.rally]; ctx.strokeStyle=hexA(FACTIONS[1].color,.45); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); } }
@@ -2087,7 +2587,8 @@ function draw(){
   for(const p of planets){
     if(!onScreen(p.x,p.y,p.r*2.5)) continue;
     const ow=p.vis?p.owner:p.seenOwner, col=FACTIONS[ow].color;
-    if(MN){ drawMonoPlanet(p,ow,inv); }
+    if(isRelic(p)){ if(ow && !AMO() && !MN){ const g=ctx.createRadialGradient(p.x,p.y,p.r*.8,p.x,p.y,p.r*2.1); g.addColorStop(0,hexA(col,.22)); g.addColorStop(1,hexA(col,0)); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*2.1,0,7); ctx.fill(); } drawRelic(ctx,p,p.x,p.y,p.r,time,MN); }
+    else if(MN){ drawMonoPlanet(p,ow,inv); }
     else {
     if(ow && !AMO()){ const g=ctx.createRadialGradient(p.x,p.y,p.r*.8,p.x,p.y,p.r*2.1); g.addColorStop(0,hexA(col,.22)); g.addColorStop(1,hexA(col,0)); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*2.1,0,7); ctx.fill(); }
     const hs=p.home && p.owner===1 ? SKIN() : 0;
@@ -2132,7 +2633,8 @@ function draw(){
       ctx.fillStyle=col; ctx.beginPath(); ctx.arc(bx,by,br,0,7); ctx.fill(); ctx.lineWidth=1.5*inv; ctx.strokeStyle='rgba(0,0,0,.85)'; ctx.stroke();
       ctx.fillStyle='#04060d'; ctx.font=`800 ${br*1.1}px "Exo 2", sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(L===2?'II':'III',bx,by+br*.06);
     }
-    if(ow===1 && p.vis && p.level<3 && orbitValue(p)>=UP_COST[p.level]){
+    drawShieldTimer(p,inv);
+    if(ow===1 && p.vis && p.level<3 && !isRelic(p) && orbitValue(p)>=UP_COST[p.level]){
       // can be upgraded: a light sweeping round the rim and a twinkle
       const a=time*2.4, R2=p.r+2.5;
       for(let k=0;k<7;k++){ ctx.strokeStyle=`rgba(255,238,175,${.85*(1-k/7)})`; ctx.lineWidth=(2.6-k*.28)*inv; ctx.beginPath(); ctx.arc(p.x,p.y,R2,a-k*.16,a-k*.16+.22); ctx.stroke(); }
@@ -2158,9 +2660,10 @@ function draw(){
   }
   // ships
   const skinNow=SKIN();
-  if(MN){ drawMonoShips(onScreen,inv); ctx.setTransform(S,0,0,S,X,Y); }
+  if(MN){ drawMonoShips(onScreen,inv); ctx.setTransform(S,0,0,S,X,Y); for(const s of ships) if(s.c==='flagship' && s.vis) drawFlag(s,S,X,Y,true); }
   else for(const s of ships){
-    if(!s.vis || !onScreen(s.x,s.y,12)) continue;
+    if(!s.vis || !onScreen(s.x,s.y,30)) continue;
+    if(s.c==='flagship'){ drawFlag(s,S,X,Y,false); continue; }
     const sk=s.o===1?skinNow:0, k=CLASSES[s.c].size;
     if(s.oos) ctx.globalAlpha=.55+.45*Math.abs(Math.sin(time*8+s.j*5));
     if(sk===2){ const z=12*k*(.72+.65*s.sz), fr=Math.floor(time*8+s.sz*12)%12; ctx.setTransform(S,0,0,S,X+s.x*S,Y+s.y*S); ctx.drawImage(shipSprites.blob[fr],-z/2,-z/2,z,z); }
@@ -2179,6 +2682,8 @@ function draw(){
     ctx.globalAlpha=1;
   }
   ctx.setTransform(S,0,0,S,X,Y);
+  if(walls.length) drawWalls(inv,MN);
+  drawAims(inv);
   ctx.globalCompositeOperation='lighter';
   ctx.lineWidth=1.3*inv;
   for(const b of beams){ ctx.strokeStyle=hexA(b.c,1-b.t/.12); ctx.beginPath(); ctx.moveTo(b.x1,b.y1); ctx.lineTo(b.x2,b.y2); ctx.stroke(); }
@@ -2187,7 +2692,7 @@ function draw(){
     else if(sp.k==='fireworks'){ ctx.globalAlpha=k*(.6+.4*Math.sin(sp.t*40)); ctx.fillStyle=sp.c; ctx.beginPath(); ctx.arc(sp.x,sp.y,1.5*k+.5,0,7); ctx.fill(); ctx.globalAlpha=1; }
     else { ctx.fillStyle=hexA(sp.c,k); ctx.beginPath(); ctx.arc(sp.x,sp.y,1.8*k+.4,0,7); ctx.fill(); } }
   ctx.globalCompositeOperation='source-over';
-  for(const f of flashes){ const k=f.t/f.life; ctx.strokeStyle=hexA(MN?'#ffffff':f.c,1-k); ctx.lineWidth=(f.w||3)*inv; ctx.beginPath(); ctx.arc(f.x,f.y,f.r+k*f.grow,0,7); ctx.stroke(); }
+  for(const f of flashes){ if(f.t<0) continue; const k=f.t/f.life; ctx.strokeStyle=hexA(MN?'#ffffff':f.c,1-k); ctx.lineWidth=(f.w||3)*inv; ctx.beginPath(); ctx.arc(f.x,f.y,f.r+k*f.grow,0,7); ctx.stroke(); }
   // fog
   if(G.fog && fctx){
     fctx.globalCompositeOperation='source-over'; fctx.clearRect(0,0,fogCanvas.width,fogCanvas.height);
@@ -2223,13 +2728,14 @@ function draw(){
   if(selShips.size){ ctx.lineWidth=1.2*inv; ctx.strokeStyle=`rgba(255,255,255,${.55+.35*Math.sin(time*6)})`; ctx.beginPath(); for(const sh of selShips){ ctx.moveTo(sh.x+7,sh.y); ctx.arc(sh.x,sh.y,7,0,7); } ctx.stroke(); }
   // fleets
   for(const F of fleets){
-    if(F.o!==1) continue;
+    if(F.o!==1 || F.flag) continue;
     const sel=selFleets.has(F), R=10+Math.sqrt(F.ships.length)*3.4;
     ctx.lineWidth=(sel?2:1)*inv; ctx.strokeStyle=sel?`rgba(255,255,255,${.6+.4*Math.sin(time*6)})`:hexA(FACTIONS[1].color,.35);
     ctx.setLineDash([4*inv,4*inv]); ctx.lineDashOffset=-time*8*inv; ctx.beginPath(); ctx.arc(F.x,F.y,R+8,0,7); ctx.stroke(); ctx.setLineDash([]);
     const tag=String(F.ships.length); ctx.lineWidth=3*inv; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText(tag,F.x,F.y+R+12); ctx.fillStyle=FACTIONS[1].color; ctx.fillText(tag,F.x,F.y+R+12);
   }
   // pointer UI
+  drawWallDraft(inv);
   ctx.lineWidth=2*inv;
   if(pendingPath.length && selected.size){
     ctx.strokeStyle=hexA(FACTIONS[1].color,.8); ctx.setLineDash([8*inv,5*inv]);
@@ -2279,6 +2785,8 @@ function hud(){
   const sel=[...selected], fsel=[...selFleets], fcount=fsel.reduce((a,F)=>a+F.ships.length,0)+selShips.size;
   let info;
   if(rallyMode) info=DESK?T('<b>Rally:</b> click a destination (click the source to clear)'):T('<b>Rally:</b> tap a destination (tap the source to clear)');
+  else if(powMode) info=powMode.k==='wall'?(DESK?T('<b>Force wall:</b> hold the mouse button and draw across the enemy\'s path'):T('<b>Force wall:</b> draw across the enemy\'s path with your finger')):powMode.k==='aim'?(DESK?T('<b>Planet Breaker:</b> click the planet to destroy'):T('<b>Planet Breaker:</b> tap the planet to destroy')):(DESK?T('<b>Shield:</b> click one of your planets'):T('<b>Shield:</b> tap one of your planets'));
+  else if(selFlag) info=`<b>${T('Flagship')}</b> · ${T`hull ${Math.ceil(selFlag.hp)}/${CLASSES.flagship.hp}`} · ${T`${selFlag.F?selFlag.F.ships.length:0} escorts`} · `+(DESK?T('right-click a destination'):T('tap a destination'));
   else if((fsel.length||selShips.size) && !sel.length) info=`<b>${fsel.length?(fsel.length===1?T('Fleet'):T`${fsel.length} fleets`):T('Ships in flight')}</b> · ${T`${fcount} ships`} · `+(DESK?T('right-click a planet or empty space'):T('tap a planet or empty space'));
   else if(fsel.length) info=`<b>${sel.length>1?T`${sel.length} planets`:T('1 planet')} + ${fsel.length>1?T`${fsel.length} fleets`:T('1 fleet')}</b> · ${T`${sel.reduce((a,p)=>a+p.orbit.length,0)+fcount} ships ready`}`;
   else if(sel.length===1){ const p=sel[0]; info=`<b>${T`Lv ${p.level}`}</b>${TYPES[p.type].label?' · '+TYPES[p.type].label:''} · ${T`${p.orbit.length} ships`} · ${T`building <b>${CLASSES[p.build].pl}</b>`} ${shipsPerSec(p).toFixed(2)}/s${p.gate!==null?' · '+T('warp linked'):''}${p.rally!==null?' · '+T('rallying'):''}`; }
@@ -2290,7 +2798,16 @@ function hud(){
   $('buildBtn').disabled=!sel.length;
   const can=sel.filter(p=>p.level<3 && orbitValue(p)>=UP_COST[p.level]);
   $('upBtn').disabled=!can.length; $('upBtn').classList.toggle('ready', can.length>0);
-  setLabel('upBtn', sel.length===1 ? (sel[0].level>=3?T('Max'):T`Upgrade ${UP_COST[sel[0].level]}`) : T('Upgrade'));
+  setLabel('upBtn', sel.length===1 ? (isRelic(sel[0])?T('Relic'):sel[0].level>=3?T('Max'):T`Upgrade ${UP_COST[sel[0].level]}`) : T('Upgrade'));
+  { const rel=sel.length===1&&isRelic(sel[0])?sel[0]:null, pb=$('powBtn'), showP=!!(rel||selFlag);
+    if(pb.hidden===showP) pb.hidden=!showP;
+    if(showP){ let lab, en=true;
+      if(selFlag) lab=T`Escorts: ${CLASSES[selFlag.esc].pl}`;
+      else { const R=RELIC[rel.type]; en=canPower(rel);
+        if(rel.type==='yard') lab=rel.yardT>0?T`Flagship ready in ${Math.ceil(rel.yardT)}s`:flagOf(1)?T('Flagship in service'):T`Build flagship · ${R.cost}`;
+        else { const nm={wall:T('Force wall'),breaker:T('Fire Planet Breaker'),array:T('Shield a planet')}[rel.type];
+          lab=rel.type==='breaker'&&rel.aimT>0?T('Charging…'):rel.type==='breaker'&&time<RELIC.breaker.warm?T`Waking up · ${Math.ceil(RELIC.breaker.warm-time)}s`:rel.relCd>0?`${nm} · ${Math.ceil(rel.relCd)}s`:`${nm} · ${R.cost}`; } }
+      setLabel('powBtn',lab); pb.disabled=!en&&!selFlag&&!powMode; pb.classList.toggle('on',!!powMode); pb.classList.toggle('ready',en&&!powMode&&!selFlag); } }
   $('viewBtn').hidden=!DESK && cam.z<1.02;
   $('rallyBtn').disabled=!sel.length; $('rallyBtn').classList.toggle('on',rallyMode); 
 }
@@ -2299,10 +2816,11 @@ function hud(){
 let lastTap=null, pendingPath=[], groups={}, lastGroup={k:null,t:0}, mouseIn=false;
 const mouse={x:-1,y:-1}, keys=new Set();
 function hitPlanet(x,y){ let best=null,bd=1e9; for(const p of planets){ const d=Math.hypot(p.x-x,p.y-y), lim=p.r+(DESK?Math.max(8,12/scale):Math.max(14,22/scale)); if(d<lim&&d<bd){ bd=d; best=p; } } return best; }
-function hitFleet(x,y){ let best=null,bd=1e9; for(const F of fleets){ if(F.o!==1) continue; const d=Math.hypot(F.x-x,F.y-y), lim=10+Math.sqrt(F.ships.length)*3.4+(DESK?Math.max(6,10/scale):Math.max(12,20/scale)); if(d<lim&&d<bd){ bd=d; best=F; } } return best; }
+function hitFlag(x,y){ let best=null,bd=1e9; for(const s of ships){ if(s.c!=='flagship'||s.o!==1||s.dead) continue; const d=Math.hypot(s.x-x,s.y-y), lim=DESK?Math.max(30,16/scale):Math.max(34,28/scale); if(d<lim&&d<bd){ bd=d; best=s; } } return best; }
+function hitFleet(x,y){ let best=null,bd=1e9; for(const F of fleets){ if(F.o!==1||F.flag) continue; const d=Math.hypot(F.x-x,F.y-y), lim=10+Math.sqrt(F.ships.length)*3.4+(DESK?Math.max(6,10/scale):Math.max(12,20/scale)); if(d<lim&&d<bd){ bd=d; best=F; } } return best; }
 const anySel=()=>selected.size>0||selFleets.size>0||selShips.size>0;
 function takeSelShips(frac){ const arr=[...selShips].filter(s=>!s.dead&&s.st===1&&s.o===1); const n=Math.max(arr.length?1:0,Math.floor(arr.length*frac)); const out=arr.slice(0,n); out.forEach(s=>selShips.delete(s)); return out; }
-function clearSel(){ selected.clear(); selFleets.clear(); selShips.clear(); }
+function clearSel(){ selected.clear(); selFleets.clear(); selShips.clear(); selFlag=null; }
 function sendFrom(srcs, target, fsrcs, withShips=true){
   fsrcs=fsrcs||[...selFleets];
   let n=0; for(const p of srcs) if(p!==target && p.owner===1) n+=send(p,target,sendPct);
@@ -2330,7 +2848,7 @@ function commitPath(){
   if(n){ clearSel(); sfx.send(); toast(pendingPath.length>1?T`Fleet routed through ${pendingPath.length} waypoints`:T('Fleet routed through 1 waypoint')); }
   pendingPath=[];
 }
-function selectAll(){ clearSel(); planets.forEach(p=>{ if(p.owner===1) selected.add(p); }); fleets.forEach(F=>{ if(F.o===1) selFleets.add(F); }); ships.forEach(sh=>{ if(sh.o===1 && sh.st===1 && !sh.dead) selShips.add(sh); }); }
+function selectAll(){ clearSel(); planets.forEach(p=>{ if(p.owner===1) selected.add(p); }); fleets.forEach(F=>{ if(F.o===1&&!F.flag) selFleets.add(F); }); ships.forEach(sh=>{ if(sh.o===1 && sh.st===1 && !sh.dead) selShips.add(sh); }); }
 function modeTap(p){
   if(rallyMode){ if(p){ for(const s of selected) s.rally=(p===s)?null:p.id; toast(selected.has(p)?T('Rally cleared'):T('Rally point set')); } rallyMode=false; return true; }
   return false;
@@ -2347,8 +2865,15 @@ cv.addEventListener('pointerdown', e=>{
     if(touches.size===2){ const q=pinchState(); pinch={d0:q.d, z0:cam.z, w0:toWorld(q.mx,q.my)}; pointer=null; return; }
     if(touches.size>2) return;
   }
-  const w=toWorld(e.clientX,e.clientY), p=hitPlanet(w.x,w.y), fl=p?null:hitFleet(w.x,w.y);
+  const w=toWorld(e.clientX,e.clientY), fg=hitFlag(w.x,w.y), p=hitPlanet(w.x,w.y), fl=p?null:hitFleet(w.x,w.y);
+  if(powMode && powMode.k==='wall' && e.button!==2){
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+    pointer={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,moved:false,start:null,fstart:null,mode:'wall',sources:[],fsources:[],cam0:{x:cam.x,y:cam.y}};
+    wallDraft=[w]; return;
+  }
   if(DESK && e.button===2){
+    if(powMode){ powMode=null; wallDraft=null; return; }
+    if(selFlag){ moveFlag(selFlag,p,w.x,w.y); return; }
     if(rallyMode){ rallyMode=false; return; }
     if(!anySel()) return;
     if(p && e.shiftKey){ pendingPath.push(p); sfx.click(); return; }
@@ -2359,9 +2884,10 @@ cv.addEventListener('pointerdown', e=>{
     return;
   }
   try{ cv.setPointerCapture(e.pointerId); }catch(_){}
-  pointer={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,moved:false,start:p,fstart:fl,mode:null,sources:[],fsources:[],shift:e.shiftKey,cam0:{x:cam.x,y:cam.y}};
+  pointer={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,moved:false,start:p,fstart:fl,fg,mode:null,sources:[],fsources:[],shift:e.shiftKey,cam0:{x:cam.x,y:cam.y}};
   if(e.button===1){ pointer.mode='pan'; e.preventDefault(); }
-  else if(p && p.owner===1 && !rallyMode){ pointer.mode='drag'; if(selected.has(p)){ pointer.sources=[...selected]; pointer.fsources=[...selFleets]; pointer.ships=true; } else pointer.sources=[p]; }
+  else if(fg && !powMode){ pointer.mode='flag'; }
+  else if(p && p.owner===1 && !rallyMode && !powMode){ pointer.mode='drag'; if(selected.has(p)){ pointer.sources=[...selected]; pointer.fsources=[...selFleets]; pointer.ships=true; } else pointer.sources=[p]; }
   else if(fl && !rallyMode){ pointer.mode='drag'; if(selFleets.has(fl)){ pointer.sources=[...selected]; pointer.fsources=[...selFleets]; pointer.ships=true; } else pointer.fsources=[fl]; }
   else pointer.mode='box';
 });
@@ -2373,6 +2899,7 @@ cv.addEventListener('pointermove', e=>{
   if(!pointer||e.pointerId!==pointer.id) return;
   pointer.x=e.clientX; pointer.y=e.clientY;
   if(Math.hypot(pointer.x-pointer.sx,pointer.y-pointer.sy)>(DESK?6:10)) pointer.moved=true;
+  if(pointer.mode==='wall' && wallDraft){ const w=toWorld(pointer.x,pointer.y), a=wallDraft[wallDraft.length-1]; if(Math.hypot(w.x-a.x,w.y-a.y)>8 && polyLen(wallDraft)<RELIC.wall.len) wallDraft.push(w); return; }
   if(pointer.mode==='pan'){ cam.x=pointer.cam0.x-(pointer.x-pointer.sx)/scale; cam.y=pointer.cam0.y-(pointer.y-pointer.sy)/scale; fitWorld(); }
 });
 cv.addEventListener('pointerleave', ()=>{ hover=null; });
@@ -2380,6 +2907,9 @@ document.addEventListener('mouseout', e=>{ if(!e.relatedTarget) mouseIn=false; }
 function pointerEnd(e){
   if(!pointer||e.pointerId!==pointer.id) return;
   const P=pointer; pointer=null;
+  if(P.mode==='wall'){ const pm=powMode; powMode=null; const d=wallDraft; wallDraft=null;
+    if(pm && d && d.length>1){ if(castWall(pm.p,d)) toast(T('Force wall raised')); else toast(T('Too short: draw a longer wall, away from planets')); }
+    return; }
   if(state!=='play'||P.mode==='pan') return;
   const w=toWorld(e.clientX,e.clientY);
   if(!P.moved){
@@ -2387,6 +2917,14 @@ function pointerEnd(e){
     if(lastTap && now-lastTap.t<330 && Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){ lastTap=null; rallyMode=false; selectAll(); sfx.click(); toast(T('Everything selected')); return; }
     lastTap={t:now,x:e.clientX,y:e.clientY};
     const p=P.start, fl=P.fstart;
+    if(powMode){ const pm=powMode; powMode=null;
+      if(!p){ toast(T('Cancelled')); return; }
+      const ok=pm.k==='aim'?fireBreaker(pm.p,p):castShield(pm.p,p);
+      if(!ok) toast(pm.k==='aim'?T('That planet cannot be targeted'):T('Pick one of your own planets'));
+      else if(pm.k==='shield') toast(T`Shield up for ${RELIC.array.dur} seconds`);
+      return; }
+    if(P.fg){ if(selFlag===P.fg) selFlag=null; else { clearSel(); selFlag=P.fg; } sfx.click(); return; }
+    if(selFlag && !DESK){ moveFlag(selFlag,p,w.x,w.y); selFlag=null; return; }
     if(modeTap(p)) return;
     if(fl){
       if(DESK){ if(P.shift){ if(selFleets.has(fl)) selFleets.delete(fl); else selFleets.add(fl); } else { clearSel(); selFleets.add(fl); } }
@@ -2414,7 +2952,7 @@ function pointerEnd(e){
     const inBox=(x,y,r=0)=>x+r>x0 && x-r<x1 && y+r>y0 && y-r<y1;
     if(!P.shift){ clearSel(); }
     for(const p of planets) if(p.owner===1 && inBox(p.x,p.y,p.r)) selected.add(p);
-    for(const F of fleets) if(F.o===1 && inBox(F.x,F.y)) selFleets.add(F);
+    for(const F of fleets) if(F.o===1 && !F.flag && inBox(F.x,F.y)) selFleets.add(F);
     // ships in flight inside the box stop and form a fleet
     for(const sh of ships) if(sh.o===1 && !sh.dead && sh.st===1 && inBox(sh.x,sh.y)) selShips.add(sh);
     for(const F of [...selFleets]) if(!fleets.includes(F)) selFleets.delete(F);
@@ -2436,6 +2974,17 @@ $('allBtn').addEventListener('click', ()=>{ if(!DESK && anySel()){ clearSel(); r
 $('upBtn').addEventListener('click',()=>{ let n=0; for(const p of selected) if(upgrade(p)) n++; if(n) toast(n===1?T('Planet upgraded'):T`${n} planets upgraded`); });
 $('buildBtn').addEventListener('click',()=>{ const sel=[...selected]; if(!sel.length) return; const next=CLASS_ORDER[(CLASS_ORDER.indexOf(sel[0].build)+1)%CLASS_ORDER.length]; sel.forEach(p=>{ p.build=next; }); toast(T`Building ${CLASSES[next].pl}`); sfx.click(); });
 $('rallyBtn').addEventListener('click',()=>{ if(selected.size){ rallyMode=!rallyMode; warpMode=false; } });
+$('powBtn').addEventListener('click',()=>{
+  sfx.click();
+  if(selFlag){ selFlag.esc=selFlag.esc==='fighter'?'scout':'fighter'; toast(T`The flagship now launches ${CLASSES[selFlag.esc].pl}`); return; }
+  const p=[...selected].find(isRelic); if(!p) return;
+  if(powMode){ powMode=null; wallDraft=null; toast(T('Cancelled')); return; }
+  if(!canPower(p)){ toast(p.type==='breaker'&&time<RELIC.breaker.warm?T`The Planet Breaker wakes up in ${Math.ceil(RELIC.breaker.warm-time)} s`:p.relCd>0?T`Ready again in ${Math.ceil(p.relCd)} s`:T`Needs ${RELIC[p.type].cost} ships in orbit`); return; }
+  if(p.type==='wall'){ powMode={k:'wall',p}; toast(DESK?T('Hold the mouse button and draw the wall'):T('Draw the wall with your finger')); }
+  else if(p.type==='breaker'){ powMode={k:'aim',p}; toast(DESK?T('Click the planet to destroy'):T('Tap the planet to destroy')); }
+  else if(p.type==='array'){ powMode={k:'shield',p}; toast(DESK?T('Click one of your planets to shield it'):T('Tap one of your planets to shield it')); }
+  else if(p.type==='yard'){ if(buildFlag(p)) toast(T`Flagship under construction · ${RELIC.yard.build} s`); }
+});
 const SPEEDS=[.5,1,1.5,2];
 function setSpeed(v){ speed=v; document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===v)); }
 document.querySelectorAll('#spd button').forEach(b=>b.addEventListener('click',()=>{ setSpeed(+b.dataset.s); sfx.click(); }));
@@ -2462,9 +3011,10 @@ addEventListener('keydown', e=>{
   else if(k==='u') $('upBtn').click();
   else if(k==='b') $('buildBtn').click();
   else if(k==='r') $('rallyBtn').click();
+  else if(k==='q'){ if(!$('powBtn').hidden) $('powBtn').click(); }
   else if(k==='f') setSpeed(SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length]);
   else if(k==='h'||k==='home') $('viewBtn').click();
-  else if(k==='escape'){ clearSel(); rallyMode=warpMode=false; pendingPath=[]; }
+  else if(k==='escape'){ clearSel(); rallyMode=warpMode=false; pendingPath=[]; powMode=null; wallDraft=null; }
   else if(k==='+'||k==='=') zoomAt(1.25,VW/2,VH/2);
   else if(k==='-') zoomAt(.8,VW/2,VH/2);
   else if(k.length===1 && 'zxcv'.includes(k)) setPct([.25,.5,.75,1]['zxcv'.indexOf(k)]);
@@ -2485,6 +3035,7 @@ function tooltip(){
   if(!p.vis) h+=T('Hidden by fog of war');
   else if(p.owner) h+=T`Level ${p.level} · ${p.orbit.length} ships · shield ${Math.ceil(p.hp)}/${maxHp(p)}`+'<br>'+(p.owner===1?T`Building ${CLASSES[p.build].pl}`+' · ':'')+T`${shipsPerSec(p).toFixed(2)} ships/s`+(p.shieldT>0?'<br>'+T('Shield active'):'')+(p.gate!==null?'<br>'+T('Warp gate linked'):'');
   else h+=p.prog?T`${FACTIONS[p.progBy].name} capturing: ${Math.floor(p.prog)}/${p.cost}`:T`Capture with ${p.cost} ships`;
+  if(isRelic(p)) h+=`<br><span style="color:${RELIC[p.type].col}">${esc(RELIC_DESC[p.type]())}</span>`;
   t.innerHTML=h; t.hidden=false;
   t.style.left=Math.min(mouse.x+16,VW-t.offsetWidth-8)+'px'; t.style.top=Math.min(mouse.y+16,VH-t.offsetHeight-8)+'px';
 }
@@ -2632,29 +3183,48 @@ function syncSegs(){
 document.querySelectorAll('[data-opt]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ const k=s.dataset.opt; skirm[k]=k==='lay'?b.dataset.v:+b.dataset.v; save(DESK?'od-skirm-d':'od-skirm-m',skirm); syncSegs(); })));
 document.querySelectorAll('[data-set]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ settings[s.dataset.set]=+b.dataset.v; save('od-settings',settings); audioInit(); applyAudio(); applyTheme(); syncSegs(); renderTrackSel(); })));
 function starsHtml(n){ return [0,1,2].map(i=>`<span class="${i<n?'':'off'}">★</span>`).join(''); }
+let campTab='main';
 function renderCamp(){
+  $('tabMain').classList.toggle('on',campTab==='main'); $('tabAnc').classList.toggle('on',campTab==='anc');
+  const node=(L,i,num)=>{ const st=progress.stars[i]||0, pay=lvLocked(i), locked=!pay && !L.bonus && i>0 && i!==ANC0 && !progress.stars[i-1] && !progress.stars[i];
+    return `<button class="node${locked?' locked':''}${pay?' paid':''}" data-l="${i}" ${locked?'disabled':''}><span class="num">${pay?'🔒':num}</span><span class="nm">${esc(L.n)}<span>${esc(pay?(L.anc?T('Part of The Ancients'):L.bonus?T('Part of the Supporter Pack'):T('Part of the Full Game')):goalLong(L.goal))}</span></span><span class="stars">${starsHtml(st)}</span></button>`; };
+  const banner=STORE&&!owns('full_game')?`<button class="campbuy" data-shop="camp"><b>${esc(T('Missions 11 to 28 are part of the Full Game'))}</b><span>${esc(T('Tap to see what is included, with previews.'))}</span></button>`:'';
+  if(campTab==='anc'){
+    const tot=LEVELS.slice(ANC0).reduce((a,_,j)=>a+(progress.stars[ANC0+j]||0),0);
+    $('campSub').textContent=T`${tot} of ${ANC_N*3} stars. Ancient relics, force walls, flagships and shattered nebulae.`;
+    const ban=STORE&&!owns('ancients')?`<button class="campbuy" data-shop="camp"><b>${esc(T('Missions A8 to A15 are part of The Ancients'))}</b><span>${esc(T('Tap to see what is included, with previews.'))}</span></button>`:'';
+    $('path').innerHTML=LEVELS.slice(ANC0).map((L,j)=>(j===ANC_FREE?ban:'')+node(L,ANC0+j,'A'+(j+1))).join('');
+  } else {
   const total=LEVELS.slice(0,CAMP_N).reduce((a,_,i)=>a+(progress.stars[i]||0),0);
   $('campSub').textContent=T`${total} of ${CAMP_N*3} stars. ★ win · ★ beat the par time · ★ never lose a planet.`;
-  const node=(L,i,num)=>{ const st=progress.stars[i]||0, pay=lvLocked(i), locked=!pay && !L.bonus && i>0 && !progress.stars[i-1] && !progress.stars[i];
-    return `<button class="node${locked?' locked':''}${pay?' paid':''}" data-l="${i}" ${locked?'disabled':''}><span class="num">${pay?'🔒':num}</span><span class="nm">${esc(L.n)}<span>${esc(pay?(L.bonus?T('Part of the Supporter Pack'):T('Part of the Full Game')):goalLong(L.goal))}</span></span><span class="stars">${starsHtml(st)}</span></button>`; };
-  const banner=STORE&&!owns('full_game')?`<button class="campbuy" data-shop="camp"><b>${esc(T('Missions 11 to 28 are part of the Full Game'))}</b><span>${esc(T('Tap to see what is included, with previews.'))}</span></button>`:'';
   $('path').innerHTML=LEVELS.slice(0,CAMP_N).map((L,i)=>(i===FREE_N?banner:'')+node(L,i,i+1)).join('')
-    +(STORE||LEVELS.length>CAMP_N ? `<h3 class="camphd">${esc(STORE?T('Supporter missions'):T('Bonus missions'))}</h3>`+LEVELS.slice(CAMP_N).map((L,j)=>node(L,CAMP_N+j,'S'+(j+1))).join('') : '');
+    +`<h3 class="camphd">${esc(STORE?T('Supporter missions'):T('Bonus missions'))}</h3>`+LEVELS.slice(CAMP_N,ANC0).map((L,j)=>node(L,CAMP_N+j,'S'+(j+1))).join('');
+  }
   $('path').querySelectorAll('.node').forEach(b=>b.addEventListener('click',()=>{ sfx.click(); const i=+b.dataset.l; if(lvLocked(i)) openShopFor(i); else openBrief(i); }));
 }
 let briefLevel=0;
 function openBrief(i){
   if(lvLocked(i)){ openShopFor(i); return; }
-  briefLevel=i; const L=LEVELS[i];
+  briefLevel=i; const L=LEVELS[i]; campTab=L.anc?'anc':'main';
   const mods=[L.spin>1&&T('Fast orbits'), L.ecc&&T('Elliptical orbits'), L.fog&&T('Fog of war'), L.sup&&T('Supply lines'), L.lay==='rings'&&T('Orbiting planets'), L.lay==='core'&&T('Core world'), L.lay==='center'&&T('Surrounded'), L.eLvl&&T('Fortified rivals'), L.shape&&T`Constellation: ${SHAPE_MAPS[L.shape].name}`].filter(Boolean);
-  $('briefBody').innerHTML=`<p class="sub" style="margin:0">${L.bonus?(STORE?T`Supporter mission S${i-CAMP_N+1}`:T`Bonus mission S${i-CAMP_N+1}`):T`Mission ${i+1}`}</p><h2>${esc(L.n)}</h2><p>${esc(L.b)}</p>
+  $('briefBody').innerHTML=`<p class="sub" style="margin:0">${L.anc?T`Ancients mission A${i-ANC0+1}`:L.bonus?(STORE?T`Supporter mission S${i-CAMP_N+1}`:T`Bonus mission S${i-CAMP_N+1}`):T`Mission ${i+1}`}</p><h2>${esc(L.n)}</h2><p>${esc(L.b)}</p>
     <div class="goalbox"><b>${T('Objective:')}</b> ${esc(goalLong(L.goal))}<br><span style="color:var(--dim)">${T`Par time ${fmt(L.par)}`} · ${[T('Easy'),T('Normal'),T('Hard')][L.diff]}</span></div>
     <div>${L.riv.map((r,k)=>`<span class="chip" style="border-color:${FACTIONS[k+2].color}">${FACTIONS[k+2].name} · ${PERS[r].name}</span>`).join('')}</div>
     <div style="margin-top:6px">${mods.map(m=>`<span class="chip">${m}</span>`).join('')}</div>
+    ${relicBrief(L)}
     <p class="stars" style="font-size:22px;margin:10px 0 0">${starsHtml(progress.stars[i]||0)}</p>`;
-  show('brief');
+  show('brief'); startRelicPreviews($('briefBody'));
 }
 let prevRAF=0, prevArt={};
+function relicBrief(L){
+  if(!L.anc) return '';
+  const ks=[...new Set((L.relics||[]).map(r=>r.k))]; if(L.neb) ks.push('neb');
+  return `<div class="relbrief">${ks.map(k=>`<div><canvas width="96" height="96" data-rp="${k}"></canvas><p><b>${esc(k==='neb'?T('Shattered nebulae'):T(RELIC[k].name))}</b>${esc(RELIC_DESC[k]().replace(/^[^:]+: /,''))}</p></div>`).join('')}</div>`;
+}
+function startRelicPreviews(root){
+  const cvs=[...root.querySelectorAll('canvas[data-rp]')]; if(!cvs.length) return;
+  stopPreviews(); const loop=()=>{ const t=performance.now()/1000; cvs.forEach(c=>drawRelicPreview(c,c.dataset.rp,t)); prevRAF=requestAnimationFrame(loop); }; loop();
+}
 function stopPreviews(){ cancelAnimationFrame(prevRAF); prevRAF=0; }
 function drawPreview(cvs,id,t){
   const g=cvs.getContext('2d'), W=cvs.width, H=cvs.height; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H);
@@ -2782,9 +3352,10 @@ function snapshot(){
   const pid=p=>p?p.id:-1;
   return {v:1, G, time, world, cam:{x:cam.x,y:cam.y,z:cam.z}, seed, star, coreId:core?core.id:-1, energy, eliminated:[...eliminated], run, coreHold, fleetSeq,
     ai:aiState.map(a=>a?{pers:a.pers,t:a.t,stage:a.stage||null}:null),
-    planets:planets.map(p=>({x:r1(p.x),y:r1(p.y),r:p.r,owner:p.owner,type:p.type,level:p.level,hp:r1(p.hp),cost:p.cost,prog:p.prog,progBy:p.progBy,acc:r1(p.acc),rally:p.rally,kind:p.kind,seed:p.seed,lane:p.lane,name:p.name,home:!!p.home,build:p.build,lastHit:r1(p.lastHit),gate:p.gate,seenOwner:p.seenOwner,seenCount:p.seenCount})),
-    fleets:fleets.map(F=>({id:F.id,x:r1(F.x),y:r1(F.y),o:F.o})),
-    ships:ships.filter(s=>!s.dead).map(s=>[r1(s.x),r1(s.y),r1(s.vx),r1(s.vy),s.o,CLASS_ORDER.indexOf(s.c),r1(s.hp),s.st,pid(s.p),s.path?s.path.map(pid):0,r1(s.a),r1(s.or),r1(s.w),r1(s.h),r1(s.j),r1(s.sz),s.fleet?s.fleet.id:-1])};
+    planets:planets.map(p=>({x:r1(p.x),y:r1(p.y),r:p.r,owner:p.owner,type:p.type,level:p.level,hp:r1(p.hp),cost:p.cost,prog:p.prog,progBy:p.progBy,acc:r1(p.acc),rally:p.rally,kind:p.kind,seed:p.seed,lane:p.lane,name:p.name,home:!!p.home,build:p.build,lastHit:r1(p.lastHit),gate:p.gate,seenOwner:p.seenOwner,seenCount:p.seenCount,relCd:p.relCd||0,aimT:p.aimT||0,aimAt:p.aimAt,yardT:p.yardT||0,yardO:p.yardO,shieldT:p.shieldT||0,shieldHp:p.shieldHp||0})),
+    walls, nebs, flags:ships.filter(s=>s.c==='flagship'&&!s.dead).map(s=>({x:r1(s.x),y:r1(s.y),o:s.o,hp:r1(s.hp),h:r1(s.h),tx:r1(s.tx),ty:r1(s.ty),tgt:pid(s.tgt),esc:s.esc,fid:s.F?s.F.id:-1,spawnT:r1(s.spawnT)})),
+    fleets:fleets.filter(F=>!F.flag).map(F=>({id:F.id,x:r1(F.x),y:r1(F.y),o:F.o})).concat(fleets.filter(F=>F.flag).map(F=>({id:F.id,x:r1(F.x),y:r1(F.y),o:F.o,flag:1}))),
+    ships:ships.filter(s=>!s.dead&&s.c!=='flagship').map(s=>[r1(s.x),r1(s.y),r1(s.vx),r1(s.vy),s.o,CLASS_ORDER.indexOf(s.c),r1(s.hp),s.st,pid(s.p),s.path?s.path.map(pid):0,r1(s.a),r1(s.or),r1(s.w),r1(s.h),r1(s.j),r1(s.sz),s.fleet?s.fleet.id:-1])};
 }
 function saveGame(){ if(state!=='play'||!G) return; try{ ls.set(SAVE_KEY,JSON.stringify(snapshot())); }catch(_){} }
 function clearSave(){ ls.del(SAVE_KEY); }
@@ -2800,7 +3371,12 @@ function restoreGame(S){
     if(s.st===2){ const F=fb.get(a[16]); if(F){ s.fleet=F; F.ships.push(s); } else { s.st=1; } }
     if(s.st===0 && s.p) s.p.orbit.push(s);
     return s; }).filter(s=>s.p);
-  fleets=fleets.filter(F=>F.ships.length);
+  walls=S.walls||[]; nebs=S.nebs||[]; powMode=null; wallDraft=null; selFlag=null;
+  for(const q of S.flags||[]){ const F=fleets.find(x=>x.id===q.fid)||{id:++fleetSeq,x:q.x,y:q.y,o:q.o,ships:[]}; if(!fleets.includes(F)) fleets.push(F);
+    const s={x:q.x,y:q.y,vx:0,vy:0,o:q.o,c:'flagship',hp:q.hp,cd:0,st:3,p:planets[0],path:null,a:0,or:0,w:0,h:q.h,j:0,sz:.5,dead:false,oos:false,vis:true,tx:q.tx,ty:q.ty,tgt:q.tgt>=0?planets[q.tgt]:null,esc:q.esc||'fighter',spawnT:q.spawnT||2,atkT:0,F};
+    F.flag=s; ships.push(s); }
+  for(const F of fleets) if(F.flag===1) F.flag=null;
+  fleets=fleets.filter(F=>F.ships.length||(F.flag&&!F.flag.dead));
   sparks=[]; flashes=[]; beams=[]; clearSel(); rallyMode=false; pendingPath=[]; groups={}; shake=0; tut=null; $('hint').hidden=true;
   const skins=customSkins.filter(i=>i.complete&&i.naturalWidth); if(skins.length) planets.forEach((p,i)=>{ p.skin=skins[i%skins.length]; });
   state='play'; setSpeed(1); fitWorld(); computeVis(); hud(); paused=true; show('pause');
@@ -2813,7 +3389,7 @@ addEventListener('pagehide',saveGame);
 function startGame(cfg){
   G=cfg; lastG=cfg; audioInit(); AUTOP=false;
   state='play'; paused=false; time=0; setSpeed(1); coreHold=0;
-  clearSel(); rallyMode=warpMode=false; pendingPath=[]; groups={}; eliminated=new Set(); shake=0;
+  clearSel(); rallyMode=warpMode=false; pendingPath=[]; groups={}; eliminated=new Set(); shake=0; powMode=null; wallDraft=null; selFlag=null;
   run={kills:0,captured:0,lost:0,built:0};
   energy=[0,1,1,1,1,1];
   aiState=[null,null]; G.rivals.forEach((r,i)=>{ aiState[i+2]={pers:r,t:2+i*.5}; });
@@ -2821,7 +3397,7 @@ function startGame(cfg){
   clearSave(); tut=null; $('hint').hidden=true;
   if(cfg.level===0 && !progress.tutDone){ tut={i:0,t:0}; showHint(); }
 }
-function levelCfg(i){ const L=LEVELS[i]; return {level:i, rivals:L.riv.slice(), diff:L.diff, size:L.size, fog:!!L.fog, sup:!!L.sup, lay:L.lay||'random', goal:L.goal, par:L.par, eLvl:L.eLvl||0, seed:i*7919+13, shape:L.shape||null, spin:L.spin||1, ecc:L.ecc||1}; }
+function levelCfg(i){ const L=LEVELS[i]; return {level:i, rivals:L.riv.slice(), diff:L.diff, size:L.size, fog:!!L.fog, sup:!!L.sup, lay:L.shape?'shape':(L.lay||'random'), goal:L.goal, par:L.par, eLvl:L.eLvl||0, seed:i*7919+13, shape:L.shape||null, spin:L.spin||1, ecc:L.ecc||1, relics:L.relics?L.relics.map(r=>Object.assign({},r)):null, neb:L.neb||0}; }
 function skirmCfg(){
   const ks=Object.keys(PERS); let shape=null;
   if(skirm.lay==='shapes'){ const ok=Object.keys(SHAPE_MAPS).filter(k=>SHAPE_MAPS[k].max>=skirm.rivals+1); shape=ok[Math.floor(Math.random()*ok.length)]; }
@@ -2850,6 +3426,8 @@ $('restartBtn').addEventListener('click',()=>{
   clearTimeout(restartArm); resetRestartBtn(); startGame(restartCfg());
 });
 $('againBtn').addEventListener('click',()=>startGame(lastG.level!=null?levelCfg(lastG.level):lastG.daily?dailyCfg():skirmCfg()));
+$('tabMain').addEventListener('click',()=>{ sfx.click(); campTab='main'; renderCamp(); });
+$('tabAnc').addEventListener('click',()=>{ sfx.click(); campTab='anc'; renderCamp(); });
 $('nextBtn').addEventListener('click',()=>{ const i=lastG.level+1; if(lvLocked(i)) openShopFor(i); else openBrief(i); });
 $('endMenuBtn').addEventListener('click',()=>{ state='menu'; show(lastG.level!=null?'camp':'main'); });
 function end(win, why){
@@ -2887,7 +3465,7 @@ function end(win, why){
   $('endTitle').textContent=win?T('Victory'):T('Defeat'); $('endTitle').style.color=win?'#8fe3ff':'#ff7a7a';
   $('endStars').innerHTML=G.level!=null&&win?starsHtml(st):''; $('endStars').hidden=!(G.level!=null&&win);
   $('endSub').textContent=`${why} ${T`Time ${fmt(time)}`} · ${T`${run.kills} enemy ships destroyed`} · ${T`${run.captured} planets captured`}`+(G.level!=null&&win?' · '+T`par ${fmt(G.par)}`+(run.lost?' · '+(run.lost>1?T`lost ${run.lost} planets`:T('lost 1 planet')):''):'');
-  $('nextBtn').hidden=!(G.level!=null && win && G.level<LEVELS.length-1 && G.level!==CAMP_N-1);
+  $('nextBtn').hidden=!(G.level!=null && win && G.level<LEVELS.length-1 && G.level!==CAMP_N-1 && grp(G.level+1)===grp(G.level));
   $('nextBtn').textContent=G.level!=null && G.level+1<LEVELS.length && lvLocked(G.level+1) ? T('See how to continue the campaign') : T('Next mission');
   if(win) sfx.win(); else sfx.lose();
   setTimeout(()=>{ if(state==='end') show('end'); },900);

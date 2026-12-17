@@ -37,7 +37,7 @@ import java.util.Set;
  * Products (one-time, in-app): full_game, supporter_pack.
  */
 final class Billing implements PurchasesUpdatedListener {
-    static final List<String> PRODUCTS = Arrays.asList("full_game", "supporter_pack");
+    static final List<String> PRODUCTS = Arrays.asList("full_game", "supporter_pack", "ancients");
 
     private final Activity activity;
     private final WebView web;

@@ -638,7 +638,7 @@ const campDone=()=>!!(typeof progress!=='undefined' && progress.stars[CAMP_N-1])
 // In-app purchases (Google Play build only). Everywhere else everything is unlocked.
 const STORE=!!window.ODBilling;
 let OWNED=new Set((()=>{ try{ return JSON.parse(ls.get('od-owned')||'[]'); }catch(_){ return []; } })());
-let PRICES={full_game:'€1,99', supporter_pack:'€4,99', ancients:'€2,99'};
+let PRICES={full_game:'€1,50', supporter_pack:'€2,99', ancients:'€1,50'};
 // The Supporter Pack is a lifetime unlock: gate any future paid content on owns('supporter_pack') OR its own product id.
 function owns(id){ if(!STORE) return true; if(OWNED.has(id)) return true; return (id==='full_game'||id==='ancients') && OWNED.has('supporter_pack'); }
 const lvLocked=i=>{ const L=LEVELS[i]; return L.anc ? i-ANC0>=ANC_FREE && !owns('ancients') : L.bonus ? !owns('supporter_pack') : i>=FREE_N && !owns('full_game'); };
